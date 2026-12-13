@@ -10,7 +10,7 @@ npm test          # unit tests + Playwright overflow checks
 npm start         # http://127.0.0.1:8080
 ```
 
-`npm start` writes `dist/` and serves it. Source of truth for the UI is `public/` plus `public/data/apps.json`.
+`npm start` writes `dist/` (Coolify/nginx) and also works against `public/` (Cloudflare Pages). Source of truth for the UI is `public/` plus `public/data/apps.json`.
 
 ## App registry
 
@@ -61,9 +61,17 @@ The `Dockerfile` is a two-stage build: Node writes `dist/`, then **nginx:alpine*
 
 To change an app later, edit `public/data/apps.json` and push; Coolify rebuilds the static tree.
 
-### Cloudflare Pages (optional)
+### Cloudflare Pages
 
-Build command `npm run build`, output directory `dist`. `_redirects` is copied into `dist` for `/apps/*`.
+The Git-connected project **nates-portfolio** (`https://nates-portfolio.pages.dev`) publishes **`public/`** as the site root. That is set in-repo by `wrangler.toml`:
+
+```toml
+pages_build_output_dir = "public"
+```
+
+No build command is required. `public/_redirects` maps `/apps/<slug>` and `/apps/<slug>/` (including `?error=wrong-password`) to the spec page, and `/apps.json` to `/data/apps.json`.
+
+Photo and resume live in `public/` so they are at `/IMG_4760.JPG` and `/resume_202605.pdf`.
 
 ## Tests
 

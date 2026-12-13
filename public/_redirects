@@ -1,0 +1,9 @@
+# Cloudflare Pages: public/ is the site root.
+# Keep /apps.json working even though the registry file lives under /data/.
+/apps.json /data/apps.json 200
+
+# Spec pages: house-tracker redirects to /apps/<slug> and /apps/<slug>/ (with query).
+/apps /apps/index.html 200
+/apps/ /apps/index.html 200
+/apps/:slug /apps/index.html 200
+/apps/:slug/ /apps/index.html 200

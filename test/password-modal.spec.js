@@ -51,6 +51,11 @@ test("?app= auto-opens the modal and passes next as a hidden field", async ({ pa
   await expectPasswordForm(page, { next: "/map" });
 });
 
+test("unauthenticated house-tracker bounce URL auto-opens the modal", async ({ page }) => {
+  await page.goto("/?app=house-tracker&next=/");
+  await expectPasswordForm(page, { next: "/" });
+});
+
 test("wrong-password spec banner and Try again reopen the modal", async ({ page }) => {
   await page.goto("/apps/house-tracker/?error=wrong-password");
   await expect(
@@ -58,6 +63,16 @@ test("wrong-password spec banner and Try again reopen the modal", async ({ page 
   ).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
   await expectPasswordForm(page);
+});
+
+test("house-tracker redirect URL without trailing slash still shows the spec and banner", async ({
+  page,
+}) => {
+  await page.goto("/apps/house-tracker?error=wrong-password");
+  await expect(page.locator("h1")).toHaveText("House Tracker");
+  await expect(
+    page.getByText("That password wasn't right, but you can still check out how the app works")
+  ).toBeVisible();
 });
 
 test("focus stays inside the dialog when tabbing", async ({ page }) => {

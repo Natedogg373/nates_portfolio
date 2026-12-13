@@ -9,7 +9,7 @@ const apps = JSON.parse(
 ).apps;
 
 const WIDTHS = [320, 375, 430, 1280];
-const PAGES = ["/", ...apps.map((a) => `/apps/${a.slug}/`)];
+const PAGES = ["/", "/apps/house-tracker", ...apps.map((a) => `/apps/${a.slug}/`)];
 
 async function overflowAmount(page) {
   return page.evaluate(() => {

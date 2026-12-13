@@ -10,11 +10,6 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(src, dist, { recursive: true });
 
-const photo = join(root, "IMG_4760.JPG");
-const resume = join(root, "resume_202605.pdf");
-await cp(photo, join(dist, "IMG_4760.JPG"));
-await cp(resume, join(dist, "resume_202605.pdf"));
-
 const appsJson = JSON.parse(await readFile(join(src, "data", "apps.json"), "utf8"));
 const apps = appsJson.apps;
 await writeFile(join(dist, "apps.json"), JSON.stringify(appsJson, null, 2));
@@ -29,10 +24,5 @@ for (const app of apps) {
   );
   await writeFile(join(dir, "index.html"), html);
 }
-
-await writeFile(
-  join(dist, "_redirects"),
-  "/apps/* /apps/:splat/index.html 200\n"
-);
 
 console.log(`Built ${apps.length} app spec pages into dist/`);
