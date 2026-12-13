@@ -1,0 +1,15 @@
+{
+  "name": "nates-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/gate.test.js && playwright test",
+    "test:unit": "node --test test/gate.test.js",
+    "test:e2e": "npm run build && playwright test",
+    "start": "npm run build && python3 -m http.server 8080 --directory dist"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}
