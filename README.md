@@ -69,7 +69,7 @@ The Git-connected project **nates-portfolio** (`https://nates-portfolio.pages.de
 pages_build_output_dir = "public"
 ```
 
-No build command is required. `public/_redirects` maps `/apps/<slug>` and `/apps/<slug>/` (including `?error=wrong-password`) to the spec page, and `/apps.json` to `/data/apps.json`.
+No build command is required. Each app has a committed `public/apps/<slug>/index.html`, so Pages serves `/apps/<slug>` (redirecting to the trailing slash and keeping the query string) and `/apps/<slug>/` as the spec page. `public/_redirects` only maps `/apps.json` to `/data/apps.json`. Run `npm run build` after adding an app so those spec files are written.
 
 Photo and resume live in `public/` so they are at `/IMG_4760.JPG` and `/resume_202605.pdf`.
 

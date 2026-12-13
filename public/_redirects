@@ -2,8 +2,7 @@
 # Keep /apps.json working even though the registry file lives under /data/.
 /apps.json /data/apps.json 200
 
-# Spec pages: house-tracker redirects to /apps/<slug> and /apps/<slug>/ (with query).
-/apps /apps/index.html 200
-/apps/ /apps/index.html 200
-/apps/:slug /apps/index.html 200
-/apps/:slug/ /apps/index.html 200
+# Do not rewrite /apps/<slug> onto /apps/index.html. Pages turns that
+# rewrite into a 308 to /apps/, which drops the slug (and the spec).
+# Each app has public/apps/<slug>/index.html so /apps/<slug> and
+# /apps/<slug>/ both resolve, and query strings are kept.

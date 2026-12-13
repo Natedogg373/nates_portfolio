@@ -25,9 +25,16 @@ test("public/ is a complete static root for Pages", () => {
   }
 });
 
-test("_redirects covers house-tracker spec URLs with and without a trailing slash", () => {
+test("each app has a real Pages spec file and redirects do not strip the slug", () => {
+  const registry = JSON.parse(readFileSync(join(root, "public/data/apps.json"), "utf8"));
+  for (const app of registry.apps) {
+    const file = join(root, "public", "apps", app.slug, "index.html");
+    assert.equal(existsSync(file), true, `missing ${file}`);
+    const html = readFileSync(file, "utf8");
+    assert.match(html, new RegExp(`<title>${app.name} · Nate Smith</title>`));
+    assert.match(html, /id="spec-root"/);
+  }
   const redirects = readFileSync(join(root, "public/_redirects"), "utf8");
-  assert.match(redirects, /\/apps\/:slug\s+\/apps\/index\.html\s+200/);
-  assert.match(redirects, /\/apps\/:slug\/\s+\/apps\/index\.html\s+200/);
   assert.match(redirects, /\/apps\.json\s+\/data\/apps\.json\s+200/);
+  assert.doesNotMatch(redirects, /\/apps\/:slug\s+\/apps\/index\.html/);
 });
