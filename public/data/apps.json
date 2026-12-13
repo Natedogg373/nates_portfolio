@@ -1,0 +1,314 @@
+{
+  "apps": [
+    {
+      "name": "House Tracker",
+      "slug": "house-tracker",
+      "icon": { "emoji": "🏠", "gradient": ["#34c759", "#0a84ff"] },
+      "tagline": "Browse, rank, and decide on houses together.",
+      "access": "password",
+      "hosted": true,
+      "loginUrl": "https://projectserver.tail6f8e33.ts.net/auth/login",
+      "publicUrl": "https://projectserver.tail6f8e33.ts.net",
+      "privateUrl": "https://projectserver.tail6f8e33.ts.net",
+      "repoUrl": "https://github.com/Natedogg373/house-tracker",
+      "spec": {
+        "description": "A local web app for Nate and partner to browse houses they are considering. SQLite is the single source of truth for listings, price history, interest, and rankings. A House Tracker bot writes through an authenticated HTTP API so the site reflects changes immediately without a redeploy. Committed JSON files under data/houses remain a seed and backup import source. The live app is at https://projectserver.tail6f8e33.ts.net. Opening it from this site uses a password modal: the portfolio posts the password to the app’s /auth/login and never checks or stores it. The app sets its own cookie.",
+        "features": [
+          {
+            "title": "House Details",
+            "body": "Pick an address (deep link /?house=<slug>) to see photo, listing fields, and weekly price history versus a $700,000 budget line. List price is highlighted over or under budget. Missing photos fall back to an OpenStreetMap view plus a View on Zillow button. Not interested moves a house to the Graveyard list. Fill survey and survey answers live on this page. Metrics can be painted green / yellow / red against Prerequisites thresholds."
+          },
+          {
+            "title": "Map",
+            "body": "Leaflet + OpenStreetMap. Active house pins (not sold, not not-interested), school pins for the selected level, a school legend, and drawable geofences (rect, circle, polygon). Houses inside a saved area are flagged In area. Hover a pin for photo, price, address, and that level’s school; click through to House Details."
+          },
+          {
+            "title": "Rankings",
+            "body": "Preference order stored in SQLite (seeded from data/rankings.json). Drag the grip, use up/down arrows, or type a rank and press Enter. Sold and not-interested houses are hidden. New houses append; unknown slugs are ignored. Clicking a house opens House Details; each row also links to that house’s survey."
+          },
+          {
+            "title": "Schools",
+            "body": "School pins from data/schools.json with elementary / middle / high toggle (remembered in localStorage). Square markers for schools, round pins for houses. Rating colors: 7–10 green, 4–6 yellow, 1–3 red, unrated grey. Houses take their school’s color at the selected level. Click a school in the legend to show only houses zoned to it."
+          },
+          {
+            "title": "Commute",
+            "body": "Drive-time sampling from active houses to saved work locations. Add labeled addresses (geocoded on save), set weekday sampling windows (defaults 06:30–09:30 house→work and 15:00–18:00 work→house, 30-minute slots, America/Chicago), and sample live-traffic times via TomTom (default) or Google Routes. House Details shows a compact median morning / afternoon summary. Missed slots while the server is down are not backfilled."
+          },
+          {
+            "title": "House Survey",
+            "body": "Standardized visit checklist in SQLite. Fill / View has a searchable address picker and collapsible questions (yes/no, number, rating, date, short text, multiple choice) with notes. Edit survey organizes questions into sections. Seeded once from data/survey-seed.json. Answers also appear on House Details."
+          },
+          {
+            "title": "Prerequisites",
+            "body": "Hard filters that mirror Zillow-style search: max price, square footage, beds, baths, garage spaces, lot acres, year built, HOA monthly, stories, pool, property tax, and minimum school ratings. Each row has an enable toggle; a global tolerance % (default 10) paints matching metrics. School ratings use a fixed ±1 yellow band."
+          },
+          {
+            "title": "Graveyard",
+            "body": "Sold listings (word match, so “Sold (10/1/2026)” counts) plus No longer interested. Sold cards show original list price, lowest list price, sale price or Unknown, and days on market. Move back to interested sends a reactivate webhook; the bot re-checks Zillow before restoring interest."
+          },
+          {
+            "title": "Add house",
+            "body": "Submit a Zillow URL or street address to the House Tracker bot webhook. The bot writes listings through the authenticated House data API (PUT/PATCH/POST/DELETE under /api/data/houses/…)."
+          },
+          {
+            "title": "Price history",
+            "body": "Weekly points keyed by Monday (series starts 2026-01-05). A null price means the house was not listed that week; the chart leaves a gap. salePrice and soldDate may appear when a close can be read from Zillow."
+          }
+        ],
+        "screenshots": [
+          {
+            "name": "House Details",
+            "caption": "Listing fields, photo or OSM fallback, $700K budget line, survey answers, commute medians, and Not interested."
+          },
+          {
+            "name": "Map",
+            "caption": "Active houses, school pins by level, rating colors, geofences, and In area flags."
+          },
+          {
+            "name": "Rankings",
+            "caption": "Drag-and-drop / typed rank order for houses still in play."
+          },
+          {
+            "name": "Survey",
+            "caption": "Per-house visit checklist with sectioned questions and notes."
+          },
+          {
+            "name": "Commute",
+            "caption": "Work locations, sampling windows, drive-time charts, and CSV export of samples."
+          },
+          {
+            "name": "Graveyard",
+            "caption": "Sold and no-longer-interested houses, with reactivation via the bot."
+          }
+        ],
+        "techStack": [
+          "Node.js ≥ 22.5 (built-in node:sqlite)",
+          "Express",
+          "SQLite (listings, price history, interest, rankings, survey, prerequisites, commute)",
+          "Leaflet + OpenStreetMap",
+          "Nominatim geocoding (cached, ≤1 req/s)",
+          "TomTom Routing + Search (default commute) or Google Routes + Geocoding",
+          "House Tracker bot over HTTP (webhook + Bearer House data API)",
+          "Coolify deploy + Tailscale (Funnel URL in production)"
+        ],
+        "architecture": "Browser UI (static pages served by Express) talks to JSON APIs on the same origin. SQLite (HOUSES_DB_PATH / SURVEY_DB_PATH, typically one file) is authoritative after first import of data/houses/*.json, data/interest.json, and data/rankings.json. The bot upserts houses and price points with HOUSE_DATA_API_TOKEN; add/reactivate uses a separate webhook. Geofences and the Nominatim cache are files on disk. Commute sampling is an in-process scheduler. Production is meant to sit on Coolify with a persistent volume; this Funnel URL is public to the allowlisted visitors, while write APIs still require tokens that are not in this site."
+      }
+    },
+    {
+      "name": "Flash Cards",
+      "slug": "flash-card",
+      "icon": { "emoji": "🃏", "gradient": ["#ff9f0a", "#ff375f"] },
+      "tagline": "Spanish flashcards on device with Expo.",
+      "access": "private",
+      "hosted": false,
+      "repoUrl": "https://github.com/Natedogg373/flash-card",
+      "spec": {
+        "description": "A mobile-native flashcard application for learning Spanish, built with React Native and Expo. The README describes local study on a phone or simulator; it is not hosted on the house Tailscale server yet.",
+        "features": [
+          {
+            "title": "Manual flashcard creation",
+            "body": "Type English words to look up Spanish translations from kaikki dictionary data."
+          },
+          {
+            "title": "Reversible study mode",
+            "body": "Study English → Spanish and Spanish → English."
+          },
+          {
+            "title": "Category-based piles",
+            "body": "Organize cards by topics (foods, travel, games, etc.) or parts of speech (nouns, verbs, adjectives)."
+          },
+          {
+            "title": "Progress tracking",
+            "body": "Tracks the last 10 attempts for each flashcard with success/failure rates."
+          },
+          {
+            "title": "Mastery levels",
+            "body": "Learning (≤50% success, 0–5/10), Understanding (60–90%, 6–9/10), Mastered (100%, 10/10)."
+          },
+          {
+            "title": "Filtered study sessions",
+            "body": "Select specific piles and mastery levels; choose EN→ES, ES→EN, or both."
+          }
+        ],
+        "screenshots": [
+          { "name": "Study", "caption": "Tab for filtered study sessions and marking cards correct or incorrect." },
+          { "name": "Create", "caption": "Look up a Spanish translation, pick a pile, and save a card." },
+          { "name": "Piles", "caption": "Create and manage category piles." },
+          { "name": "Progress", "caption": "All flashcards, mastery levels, and attempt history." }
+        ],
+        "techStack": [
+          "React Native with Expo (~50.0.0)",
+          "TypeScript",
+          "Expo Router",
+          "AsyncStorage",
+          "React Native Reanimated"
+        ],
+        "architecture": "Expo Router app directory with tab screens (study, create, piles, progress). Storage, kaikki JSON lookup, and mastery calculations live in services. All data is stored locally with AsyncStorage; the README describes no backend."
+      }
+    },
+    {
+      "name": "Card Spend",
+      "slug": "card-spend-optimizer",
+      "icon": { "emoji": "💳", "gradient": ["#64d2ff", "#0a84ff"] },
+      "tagline": "Plaid spend vs. card rewards catalog.",
+      "access": "private",
+      "hosted": false,
+      "repoUrl": "https://github.com/Natedogg373/card-spend-optimizer",
+      "spec": {
+        "description": "Analyze transaction history from Plaid to find how much reward value you might be leaving on the table with your current card setup. The repo README does not list a production host; this library card is spec-only until one is added.",
+        "features": [
+          {
+            "title": "Connect with Plaid",
+            "body": "Create a Link token, exchange a public token, sync connected items, and read connection status."
+          },
+          {
+            "title": "Dashboard",
+            "body": "Spend summary, linked accounts, recent transactions, and a 6-month spend trend."
+          },
+          {
+            "title": "Credit card catalog",
+            "body": "Tables for providers, cards, reward categories, and credits. README: 15 starter cards with category multipliers, structured promotions, and annual credits, seeded on startup (re-seed with python seed_cards.py --force). APIs GET /api/cards and GET /api/cards/schema."
+          }
+        ],
+        "screenshots": [
+          { "name": "Dashboard", "caption": "View spend data after connecting Plaid (sandbox: user_good / pass_good per README)." }
+        ],
+        "techStack": [
+          "Flask + SQLAlchemy + Plaid Python SDK",
+          "React + Vite + Plaid Link",
+          "SQLite"
+        ],
+        "architecture": "Flask API on port 5000 and Vite frontend on 5173 (dev.sh runs both). Active tables: plaid_items, accounts, transactions. README next steps still include populating the catalog further and building an optimization engine that compares spend patterns to card rewards."
+      }
+    },
+    {
+      "name": "Sous Chef",
+      "slug": "sous-chef",
+      "icon": { "emoji": "👨‍🍳", "gradient": ["#ff375f", "#ff9f0a"] },
+      "tagline": "Recipes, meals, groceries, Groq recipes.",
+      "access": "private",
+      "hosted": false,
+      "repoUrl": "https://github.com/Natedogg373/sous_chef",
+      "spec": {
+        "description": "A Flask application for managing recipes, meal planning, and grocery lists with AI-powered recipe generation. Not hosted on the house server yet.",
+        "features": [
+          { "title": "Recipe management", "body": "Create, edit, and organize recipes." },
+          { "title": "Meal planning", "body": "Schedule meals on a weekly calendar." },
+          { "title": "Grocery lists", "body": "Automatically generate grocery lists from scheduled meals." },
+          { "title": "AI recipe generation", "body": "Generate recipes using the Groq LLM API." },
+          { "title": "User authentication", "body": "User accounts and sessions. README: password hashing with bcrypt (SHA256 fallback) and session tokens." }
+        ],
+        "screenshots": [
+          { "name": "Cookbook", "caption": "Recipe management templates under templates/cookbook/." },
+          { "name": "Calendar", "caption": "Meal planning templates under templates/calendar/." },
+          { "name": "Auth", "caption": "Account and session screens under templates/auth/." }
+        ],
+        "techStack": [
+          "Flask",
+          "Jinja2 templates",
+          "Groq API (GROQ_API_KEY)",
+          "bcrypt"
+        ],
+        "architecture": "Application factory in app.py with config, route blueprints (auth, calendar, cookbook), llm_service, and a database abstraction. README says it currently uses an in-memory FakeDB for development, replaceable via models/database.py. Production notes mention Gunicorn and FLASK_ENV=production."
+      }
+    },
+    {
+      "name": "Fin Copilot",
+      "slug": "financial-copilot",
+      "icon": { "emoji": "📈", "gradient": ["#30d158", "#64d2ff"] },
+      "tagline": "Local BYOK Plaid finance workbench.",
+      "access": "private",
+      "hosted": false,
+      "repoUrl": "https://github.com/Natedogg373/financial_copilot",
+      "spec": {
+        "description": "Local bring-your-own-key personal finance app: Plaid Link → Postgres → Flask API → React UI. README: localhost only; the API has no authentication and must not be exposed to the internet. Not hosted here.",
+        "features": [
+          { "title": "Home", "body": "Link institutions, sync accounts/transactions, inspect balances." },
+          { "title": "Future", "body": "Project spend, income, liquid cash, and retirement." },
+          { "title": "Subscriptions", "body": "Recurring merchants inferred from transaction history." },
+          { "title": "Card optimizer", "body": "Rank catalog cards against your spend and wallet." }
+        ],
+        "screenshots": [
+          { "name": "Home", "caption": "Connect a sandbox institution, sync, and inspect accounts." },
+          { "name": "Future / forecast", "caption": "Assumptions, insertions, and retirement projection (see repo docs)." },
+          { "name": "Card optimizer", "caption": "Prefill API plus browser ranking of catalog cards." }
+        ],
+        "techStack": [
+          "Flask API",
+          "Postgres 16 (Docker Compose)",
+          "Alembic migrations",
+          "Vite + React + Plaid Link",
+          "Fernet token encryption when TOKEN_ENCRYPTION_KEY is set"
+        ],
+        "architecture": "docker compose runs Postgres and the API (localhost:5001, health at /api/health). Frontend is a separate Vite app on 5173. Single personal user (DEFAULT_USER_ID) with schema still keyed by user_id. Plaid: link-token, exchange, items, disconnect; sync; reads for accounts/transactions/holdings/marts; forecast; cards; recurring merchants. Static HTML docs live in docs/ and are not served by the app."
+      }
+    },
+    {
+      "name": "Debt Payoff",
+      "slug": "debt-repayment",
+      "icon": { "emoji": "🧮", "gradient": ["#bf5af2", "#5e5ce6"] },
+      "tagline": "Avalanche / snowball repayment plans.",
+      "access": "private",
+      "hosted": false,
+      "repoUrl": "https://github.com/Natedogg373/debt-repayment",
+      "spec": {
+        "description": "Debt repayment and budgeting app (repo description). README_PREMIUM.md and DEBT_CENTRIC_DESIGN.md describe a Flask calculator with free one-off plans and a premium, account-backed debt portfolio. Not hosted yet.",
+        "features": [
+          { "title": "Free calculator", "body": "Basic debt repayment calculations, avalanche and snowball methods, monthly repayment schedules. One-time calculations are not saved." },
+          { "title": "Premium accounts", "body": "Register and log in to save data. README: premium checkbox during registration is for testing." },
+          { "title": "Saved debts", "body": "Debt cards with name, type (credit card, personal loan, student loan, auto loan, mortgage), balance, APR, minimum/regular payment, optional upcoming payment date. Add / edit / delete from the dashboard." },
+          { "title": "Repayment profile", "body": "Base monthly budget and payoff method (avalanche default or snowball), used for all calculations." },
+          { "title": "Interactive results", "body": "Edit payments in a spreadsheet-like combined monthly summary; recalculate after a short delay or via Recalculate All; Reset to original." },
+          { "title": "History", "body": "Previous calculation sessions remain accessible." }
+        ],
+        "screenshots": [
+          { "name": "Calculate", "body": "Free users enter debts and budget and view an unsaved plan." },
+          { "name": "Dashboard", "caption": "Profile, debt cards, calculate repayment plan, recent calculations." },
+          { "name": "Interactive results", "caption": "Editable combined monthly summary with live recalculation." }
+        ],
+        "techStack": [
+          "Flask",
+          "SQLite (debt_repayment.db via init_db.py)",
+          "Werkzeug password hashing"
+        ],
+        "architecture": "Users, debts, calculation_sessions, and UserProfile (budget + method). POST /add_debt, POST /edit_debt/<id>, GET/DELETE /api/debt/<id>, POST /update_profile, GET /calculate_from_saved, POST /api/recalculate (premium; session_id + edited_payments)."
+      }
+    },
+    {
+      "name": "SunSage",
+      "slug": "solar-predictor",
+      "icon": { "emoji": "☀️", "gradient": ["#ffd60a", "#ff9f0a"] },
+      "tagline": "Estimate a home’s solar potential.",
+      "access": "private",
+      "hosted": false,
+      "repoUrl": "https://github.com/Natedogg373/Solar-Predictor",
+      "spec": {
+        "description": "Solar Estimator App Project. The UI is titled SunSage — Discover Your Home’s Solar Potential. A Flask app posts home and roof inputs to /calculate and returns size, production, cost, and savings estimates. Not hosted yet.",
+        "features": [
+          {
+            "title": "Home and roof inputs",
+            "body": "Home square footage, stories, roof type (gable, hip, flat, complex), main roof direction, roof pitch, and tree shade. Optional electricity rate ($/kWh, Texas average 0.14 in the form) and a latitude default of Austin (30.27) in the calculator."
+          },
+          {
+            "title": "System estimate",
+            "body": "Roof area from footprint × roof-type multiplier, 80% usable area, ~18 sqft and ~400W per panel, 20% panel efficiency, 4.5 peak sun hours (Texas average)."
+          },
+          {
+            "title": "Results",
+            "body": "System size, annual savings, payback period, 25-year savings, estimated panels, annual production, roof area, gross cost, 30% federal credit, net cost, monthly savings, and an ROI rating (excellent / good / fair)."
+          }
+        ],
+        "screenshots": [
+          { "name": "Input form", "caption": "Home details, roof characteristics, and utility rate." },
+          { "name": "Solar analysis", "caption": "Key metrics plus system, financial, and ROI sections." }
+        ],
+        "techStack": [
+          "Flask",
+          "Python calculator module",
+          "Static HTML/CSS/JS templates"
+        ],
+        "architecture": "GET / renders templates/index.html. POST /calculate validates required fields, coerces types, and calls calculate_solar_potential. Production factors combine direction, pitch, and shade multipliers. Runs on port 5000 in debug when executed as main."
+      }
+    }
+  ]
+}

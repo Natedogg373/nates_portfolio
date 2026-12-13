@@ -1,0 +1,168 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  DEFAULT_PROBE_TIMEOUT_MS,
+  probeReachable,
+  resolveAppDestination,
+  specPath,
+} from "../public/js/gate.js";
+import {
+  isWrongPasswordError,
+  launchParams,
+  passwordFormConfig,
+} from "../public/js/password-modal.js";
+
+const house = {
+  name: "House Tracker",
+  slug: "house-tracker",
+  access: "password",
+  hosted: true,
+  loginUrl: "https://projectserver.tail6f8e33.ts.net/auth/login",
+  publicUrl: "https://projectserver.tail6f8e33.ts.net",
+};
+
+const sharedApp = {
+  slug: "public-app",
+  access: "shared",
+  publicUrl: "https://example.com/app",
+};
+
+const privateLive = {
+  slug: "secret-app",
+  access: "private",
+  hosted: true,
+  privateUrl: "https://secret.tailnet.example/",
+};
+
+const specOnly = {
+  slug: "flash-card",
+  access: "private",
+  hosted: false,
+};
+
+test("password apps open the modal action without probing", async () => {
+  let probed = false;
+  const dest = await resolveAppDestination(house, {
+    probe: async () => {
+      probed = true;
+      return false;
+    },
+  });
+  assert.equal(probed, false);
+  assert.deepEqual(dest, {
+    action: "password",
+    url: house.loginUrl,
+    reason: "password",
+  });
+});
+
+test("shared apps open the public URL without probing", async () => {
+  let probed = false;
+  const dest = await resolveAppDestination(sharedApp, {
+    probe: async () => {
+      probed = true;
+      return false;
+    },
+  });
+  assert.equal(probed, false);
+  assert.deepEqual(dest, {
+    action: "open",
+    url: sharedApp.publicUrl,
+    reason: "shared",
+  });
+});
+
+test("password form is a native POST of password and optional next", () => {
+  const withNext = passwordFormConfig(house, { next: "/map" });
+  assert.equal(withNext.method, "post");
+  assert.equal(withNext.action, house.loginUrl);
+  assert.equal(withNext.fields.password, true);
+  assert.equal(withNext.fields.next, "/map");
+
+  const without = passwordFormConfig(house, {});
+  assert.equal(without.fields.next, null);
+});
+
+test("launchParams and wrong-password error flag", () => {
+  assert.deepEqual(launchParams("?app=house-tracker&next=/rankings"), {
+    app: "house-tracker",
+    next: "/rankings",
+    error: null,
+  });
+  assert.equal(isWrongPasswordError("?error=wrong-password"), true);
+  assert.equal(isWrongPasswordError("?error=nope"), false);
+});
+
+test("private hosted app opens when the origin is reachable", async () => {
+  const dest = await resolveAppDestination(privateLive, {
+    probe: async (url) => {
+      assert.equal(url, "https://secret.tailnet.example");
+      return true;
+    },
+  });
+  assert.deepEqual(dest, {
+    action: "open",
+    url: privateLive.privateUrl,
+    reason: "reachable",
+  });
+});
+
+test("private hosted app falls back to the spec page when unreachable", async () => {
+  const dest = await resolveAppDestination(privateLive, {
+    probe: async () => false,
+  });
+  assert.deepEqual(dest, {
+    action: "spec",
+    url: specPath("secret-app"),
+    reason: "unreachable",
+  });
+});
+
+test("private apps that are not hosted go to the spec page", async () => {
+  const dest = await resolveAppDestination(specOnly, {
+    probe: async () => {
+      throw new Error("should not probe");
+    },
+  });
+  assert.deepEqual(dest, {
+    action: "spec",
+    url: specPath("flash-card"),
+    reason: "not-hosted",
+  });
+});
+
+test("probeReachable is true when fetch resolves (opaque / no-cors success)", async () => {
+  const ok = await probeReachable("https://app.example", {
+    fetchImpl: async () => ({ type: "opaque" }),
+  });
+  assert.equal(ok, true);
+});
+
+test("probeReachable is false when fetch rejects (network error)", async () => {
+  const ok = await probeReachable("https://app.example", {
+    fetchImpl: async () => {
+      throw new TypeError("Failed to fetch");
+    },
+  });
+  assert.equal(ok, false);
+});
+
+test("probeReachable treats AbortError / timeout as unreachable", async () => {
+  const ok = await probeReachable("https://slow.example", {
+    timeoutMs: 40,
+    fetchImpl: (url, init) =>
+      new Promise((_, reject) => {
+        init.signal.addEventListener("abort", () => {
+          const err = new Error("aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      }),
+  });
+  assert.equal(ok, false);
+});
+
+test("DEFAULT_PROBE_TIMEOUT_MS is a short client timeout", () => {
+  assert.ok(DEFAULT_PROBE_TIMEOUT_MS <= 3000);
+  assert.ok(DEFAULT_PROBE_TIMEOUT_MS >= 500);
+});
