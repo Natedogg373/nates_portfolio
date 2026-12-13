@@ -4,7 +4,6 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY scripts ./scripts
 COPY public ./public
-COPY IMG_4760.JPG resume_202605.pdf ./
 RUN node scripts/build.mjs
 
 FROM nginx:1.27-alpine

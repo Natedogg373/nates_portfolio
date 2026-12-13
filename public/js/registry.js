@@ -1,5 +1,5 @@
 export async function loadRegistry(fetchImpl = globalThis.fetch) {
-  const res = await fetchImpl("/apps.json", { cache: "no-store" });
+  const res = await fetchImpl("/data/apps.json", { cache: "no-store" });
   if (!res.ok) throw new Error(`Failed to load apps.json (${res.status})`);
   const data = await res.json();
   const apps = Array.isArray(data) ? data : data.apps;
