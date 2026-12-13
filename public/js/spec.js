@@ -1,4 +1,9 @@
 import { loadRegistry, findApp, slugFromPathname } from "./registry.js";
+import {
+  isWrongPasswordError,
+  openPasswordModal,
+  renderWrongPasswordBanner,
+} from "./password-modal.js";
 
 const root = document.getElementById("spec-root");
 
@@ -8,6 +13,9 @@ function iconStyle(icon) {
 }
 
 function accessChip(app) {
+  if (app.access === "password") {
+    return `<span class="chip shared">Password</span>`;
+  }
   if (app.access === "shared") {
     return `<span class="chip shared">Shared access</span>`;
   }
@@ -19,7 +27,9 @@ function accessChip(app) {
 
 function openButtons(app) {
   const bits = [];
-  if (app.access === "shared" && app.publicUrl) {
+  if (app.access === "password" && app.loginUrl) {
+    bits.push(`<button class="btn" type="button" id="open-password">Open app</button>`);
+  } else if (app.access === "shared" && app.publicUrl) {
     bits.push(`<a class="btn" href="${app.publicUrl}" rel="noopener">Open app</a>`);
   } else if (app.access === "private" && app.hosted && app.privateUrl) {
     bits.push(
@@ -83,6 +93,14 @@ function renderApp(app) {
       <pre class="arch">${spec.architecture ?? ""}</pre>
     </section>
   `;
+
+  if (isWrongPasswordError(window.location.search)) {
+    renderWrongPasswordBanner(root, app);
+  }
+
+  document.getElementById("open-password")?.addEventListener("click", () => {
+    openPasswordModal(app);
+  });
 
   const tryOpen = document.getElementById("try-open");
   if (tryOpen) {

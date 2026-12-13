@@ -6,14 +6,25 @@ import {
   resolveAppDestination,
   specPath,
 } from "../public/js/gate.js";
+import {
+  isWrongPasswordError,
+  launchParams,
+  passwordFormConfig,
+} from "../public/js/password-modal.js";
 
 const house = {
   name: "House Tracker",
   slug: "house-tracker",
-  access: "shared",
+  access: "password",
   hosted: true,
+  loginUrl: "https://projectserver.tail6f8e33.ts.net/auth/login",
   publicUrl: "https://projectserver.tail6f8e33.ts.net",
-  privateUrl: "https://projectserver.tail6f8e33.ts.net",
+};
+
+const sharedApp = {
+  slug: "public-app",
+  access: "shared",
+  publicUrl: "https://example.com/app",
 };
 
 const privateLive = {
@@ -29,7 +40,7 @@ const specOnly = {
   hosted: false,
 };
 
-test("shared apps open the public URL without probing", async () => {
+test("password apps open the modal action without probing", async () => {
   let probed = false;
   const dest = await resolveAppDestination(house, {
     probe: async () => {
@@ -39,10 +50,47 @@ test("shared apps open the public URL without probing", async () => {
   });
   assert.equal(probed, false);
   assert.deepEqual(dest, {
+    action: "password",
+    url: house.loginUrl,
+    reason: "password",
+  });
+});
+
+test("shared apps open the public URL without probing", async () => {
+  let probed = false;
+  const dest = await resolveAppDestination(sharedApp, {
+    probe: async () => {
+      probed = true;
+      return false;
+    },
+  });
+  assert.equal(probed, false);
+  assert.deepEqual(dest, {
     action: "open",
-    url: house.publicUrl,
+    url: sharedApp.publicUrl,
     reason: "shared",
   });
+});
+
+test("password form is a native POST of password and optional next", () => {
+  const withNext = passwordFormConfig(house, { next: "/map" });
+  assert.equal(withNext.method, "post");
+  assert.equal(withNext.action, house.loginUrl);
+  assert.equal(withNext.fields.password, true);
+  assert.equal(withNext.fields.next, "/map");
+
+  const without = passwordFormConfig(house, {});
+  assert.equal(without.fields.next, null);
+});
+
+test("launchParams and wrong-password error flag", () => {
+  assert.deepEqual(launchParams("?app=house-tracker&next=/rankings"), {
+    app: "house-tracker",
+    next: "/rankings",
+    error: null,
+  });
+  assert.equal(isWrongPasswordError("?error=wrong-password"), true);
+  assert.equal(isWrongPasswordError("?error=nope"), false);
 });
 
 test("private hosted app opens when the origin is reachable", async () => {

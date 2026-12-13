@@ -51,8 +51,5 @@ test("house-tracker spec is fully written", async ({ page }) => {
   await expect(page.getByText("Rankings", { exact: false }).first()).toBeVisible();
   await expect(page.getByText("Commute", { exact: false }).first()).toBeVisible();
   await expect(page.getByText("Survey", { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open app" })).toHaveAttribute(
-    "href",
-    "https://projectserver.tail6f8e33.ts.net"
-  );
+  await expect(page.getByRole("button", { name: "Open app" })).toBeVisible();
 });

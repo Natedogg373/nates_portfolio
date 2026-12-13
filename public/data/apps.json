@@ -5,13 +5,14 @@
       "slug": "house-tracker",
       "icon": { "emoji": "🏠", "gradient": ["#34c759", "#0a84ff"] },
       "tagline": "Browse, rank, and decide on houses together.",
-      "access": "shared",
+      "access": "password",
       "hosted": true,
+      "loginUrl": "https://projectserver.tail6f8e33.ts.net/auth/login",
       "publicUrl": "https://projectserver.tail6f8e33.ts.net",
       "privateUrl": "https://projectserver.tail6f8e33.ts.net",
       "repoUrl": "https://github.com/Natedogg373/house-tracker",
       "spec": {
-        "description": "A local web app for Nate and partner to browse houses they are considering. SQLite is the single source of truth for listings, price history, interest, and rankings. A House Tracker bot writes through an authenticated HTTP API so the site reflects changes immediately without a redeploy. Committed JSON files under data/houses remain a seed and backup import source. The live app is reachable at the Tailscale Funnel URL and is intended for a small allowlisted group (family and a real-estate agent) rather than the open internet.",
+        "description": "A local web app for Nate and partner to browse houses they are considering. SQLite is the single source of truth for listings, price history, interest, and rankings. A House Tracker bot writes through an authenticated HTTP API so the site reflects changes immediately without a redeploy. Committed JSON files under data/houses remain a seed and backup import source. The live app is at https://projectserver.tail6f8e33.ts.net. Opening it from this site uses a password modal: the portfolio posts the password to the app’s /auth/login and never checks or stores it. The app sets its own cookie.",
         "features": [
           {
             "title": "House Details",

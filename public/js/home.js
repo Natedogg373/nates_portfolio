@@ -1,7 +1,9 @@
-import { loadRegistry } from "./registry.js";
+import { loadRegistry, findApp } from "./registry.js";
 import { resolveAppDestination } from "./gate.js";
+import { launchParams, openPasswordModal } from "./password-modal.js";
 
 const grid = document.getElementById("app-grid");
+let appsCache = [];
 
 function iconStyle(icon) {
   const [a, b] = icon?.gradient ?? ["#5e5ce6", "#64d2ff"];
@@ -9,6 +11,7 @@ function iconStyle(icon) {
 }
 
 function statusLabel(app) {
+  if (app.access === "password" && app.loginUrl) return "Password";
   if (app.access === "shared" && app.publicUrl) return "Shared";
   if (app.access === "private" && app.hosted && app.privateUrl) return "Private";
   return "Spec";
@@ -22,7 +25,10 @@ function render(apps) {
     tile.className = "app-tile";
     tile.dataset.slug = app.slug;
     tile.setAttribute("aria-label", `${app.name}. ${app.tagline}`);
-    const live = (app.access === "shared" && app.publicUrl) || (app.hosted && app.privateUrl);
+    const live =
+      (app.access === "password" && app.loginUrl) ||
+      (app.access === "shared" && app.publicUrl) ||
+      (app.hosted && app.privateUrl);
     tile.innerHTML = `
       <span class="icon ${app.hosted ? "" : "muted"}" style="${iconStyle(app.icon)}">
         ${app.icon?.emoji ?? "◼"}
@@ -53,13 +59,13 @@ function render(apps) {
 }
 
 async function onTap(app, tile) {
+  const dest = await resolveAppDestination(app);
+  if (dest.action === "password") {
+    openPasswordModal(app);
+    return;
+  }
   tile.classList.add("checking");
   try {
-    const dest = await resolveAppDestination(app);
-    if (dest.action === "open") {
-      window.location.href = dest.url;
-      return;
-    }
     window.location.href = dest.url;
   } finally {
     tile.classList.remove("checking");
@@ -67,8 +73,15 @@ async function onTap(app, tile) {
 }
 
 try {
-  const apps = await loadRegistry();
-  render(apps);
+  appsCache = await loadRegistry();
+  render(appsCache);
+  const { app: slug, next } = launchParams();
+  if (slug) {
+    const app = findApp(appsCache, slug);
+    if (app?.access === "password") {
+      openPasswordModal(app, { next });
+    }
+  }
 } catch (err) {
   grid.innerHTML = `<p class="error">Could not load the app library.</p>`;
   console.error(err);

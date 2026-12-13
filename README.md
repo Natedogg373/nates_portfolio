@@ -21,8 +21,9 @@ All library icons come from **`public/data/apps.json`**. Adding an app is one ob
 | `name`, `slug` | Label and URL `/apps/<slug>/` |
 | `icon.emoji`, `icon.gradient` | Springboard icon |
 | `tagline` | Short line for accessibility |
-| `access` | `shared` or `private` (see below) |
+| `access` | `password`, `shared`, or `private` (see below) |
 | `hosted` | `true` when an app URL exists |
+| `loginUrl` | Password apps: form POST target (e.g. `https://host/auth/login`) |
 | `publicUrl` | Shared apps: the URL the icon opens |
 | `privateUrl` | Private apps: Tailscale origin to probe and open |
 | `repoUrl` | Optional GitHub link on the spec page |
@@ -32,9 +33,15 @@ Every icon also has an **About this app** link to the public spec page.
 
 ### Access modes
 
-**`shared`** — the live app has its own public URL, typically behind a login such as Cloudflare Access (email one-time codes for an allowlist) or Tailscale Funnel. Tapping the icon **opens `publicUrl` directly**. This site does not probe the network. House Tracker uses this mode with Funnel:
+**`password`** — tapping the icon opens a modal on this site: labeled password field, **Submit**, and **See spec**. Submit is a normal top-level HTML form (`method="post"`, no `fetch`) to `loginUrl` with field `password`, plus `next` when provided. The **app** checks the password and sets its own cookie. This portfolio never checks or stores the password.
 
-`https://projectserver.tail6f8e33.ts.net`
+House Tracker uses this mode:
+
+- `loginUrl`: `https://projectserver.tail6f8e33.ts.net/auth/login`
+- Wrong password: the app redirects to `/apps/house-tracker?error=wrong-password`. The spec page shows a banner and **Try again** reopens the modal.
+- Unauthenticated visitors to the app should be sent to `/?app=house-tracker&next=<path>`. This home page auto-opens the modal and passes `next` as a hidden field.
+
+**`shared`** — the live app has its own public URL, typically behind a login such as Cloudflare Access (email one-time codes for an allowlist) or Tailscale Funnel. Tapping the icon **opens `publicUrl` directly**. This site does not probe the network.
 
 **`private`** — the app is only on Nate’s Tailscale network. Tapping the icon runs a **short-timeout `fetch` in the browser** against the app origin (`mode: 'no-cors'` so missing CORS headers still count as reachable). If the fetch succeeds, the browser opens `privateUrl`. If it fails or times out (~1.8s), the visitor is sent to `/apps/<slug>/`. Tailscale still enforces access; this check only chooses the next URL. No secrets are stored in the site.
 
@@ -60,8 +67,9 @@ Build command `npm run build`, output directory `dist`. `_redirects` is copied i
 
 ## Tests
 
-- `test/gate.test.js` — Node’s test runner; mocked fetch.
+- `test/gate.test.js` — Node’s test runner; mocked fetch plus password form config.
 - `test/overflow.spec.js` — Playwright loads every page at **320, 375, 430, and 1280px** and fails if `scrollWidth` exceeds the viewport.
+- `test/password-modal.spec.js` — modal, `?app=` auto-open, wrong-password banner, focus trap, Esc.
 
 ```bash
 npx playwright install chromium

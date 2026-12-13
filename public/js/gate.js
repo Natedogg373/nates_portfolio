@@ -66,15 +66,17 @@ export async function probeReachable(url, options = {}) {
 /**
  * @typedef {object} AppRecord
  * @property {string} slug
- * @property {'shared'|'private'} access
+ * @property {'shared'|'private'|'password'} access
  * @property {boolean} [hosted]
  * @property {string} [publicUrl]
  * @property {string} [privateUrl]
+ * @property {string} [loginUrl]
  */
 
 /**
  * Decide where an icon tap should go.
  *
+ * - password: open the portfolio password modal (native POST to loginUrl).
  * - shared: always open publicUrl (Cloudflare Access / Funnel / similar).
  * - private + hosted: probe the private origin; open if reachable, else spec.
  * - private + not hosted: spec page.
@@ -89,6 +91,13 @@ export async function resolveAppDestination(app, options = {}) {
 
   if (!app || !app.slug) {
     return { action: "spec", url: "/", reason: "invalid-app" };
+  }
+
+  if (app.access === "password") {
+    if (app.loginUrl) {
+      return { action: "password", url: app.loginUrl, reason: "password" };
+    }
+    return { action: "spec", url: specUrl, reason: "password-missing-url" };
   }
 
   if (app.access === "shared") {
