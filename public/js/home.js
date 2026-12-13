@@ -10,6 +10,14 @@ function iconStyle(icon) {
   return `background: linear-gradient(145deg, ${a}, ${b});`;
 }
 
+function iconMarkup(icon) {
+  if (icon?.kind === "flashcard") {
+    const mark = icon.mark ?? "Aa";
+    return `<span class="icon-flashcard" aria-hidden="true"><span class="icon-flashcard-back"></span><span class="icon-flashcard-front">${mark}</span></span>`;
+  }
+  return icon?.emoji ?? "◼";
+}
+
 function statusLabel(app) {
   if (app.access === "password" && app.loginUrl) return "Password";
   if (app.access === "shared" && app.publicUrl) return "Shared";
@@ -31,7 +39,7 @@ function render(apps) {
       (app.hosted && app.privateUrl);
     tile.innerHTML = `
       <span class="icon ${app.hosted ? "" : "muted"}" style="${iconStyle(app.icon)}">
-        ${app.icon?.emoji ?? "◼"}
+        ${iconMarkup(app.icon)}
         <span class="badge ${live ? "live" : ""}" aria-hidden="true"></span>
       </span>
       <span class="app-label">${app.name}</span>

@@ -12,6 +12,14 @@ function iconStyle(icon) {
   return `background: linear-gradient(145deg, ${a}, ${b});`;
 }
 
+function iconMarkup(icon) {
+  if (icon?.kind === "flashcard") {
+    const mark = icon.mark ?? "Aa";
+    return `<span class="icon-flashcard" aria-hidden="true"><span class="icon-flashcard-back"></span><span class="icon-flashcard-front">${mark}</span></span>`;
+  }
+  return icon?.emoji ?? "◼";
+}
+
 function accessChip(app) {
   if (app.access === "password") {
     return `<span class="chip shared">Password</span>`;
@@ -64,7 +72,7 @@ function renderApp(app) {
 
   root.innerHTML = `
     <div class="spec-hero">
-      <div class="icon" style="${iconStyle(app.icon)}">${app.icon?.emoji ?? "◼"}</div>
+      <div class="icon" style="${iconStyle(app.icon)}">${iconMarkup(app.icon)}</div>
       <div>
         <h1>${app.name}</h1>
         <p class="tagline">${app.tagline ?? ""}</p>

@@ -44,6 +44,49 @@ test("home lists every registry app", async ({ page }) => {
   }
 });
 
+test("renamed apps keep their slugs and show full names", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await expect(page.locator('.app-tile[data-slug="flash-card"] .app-label')).toHaveText(
+    "Spanish Flash Cards"
+  );
+  await expect(page.locator('.app-tile[data-slug="sous-chef"] .app-label')).toHaveText(
+    "Cook Book"
+  );
+  await expect(
+    page.locator('.app-tile[data-slug="financial-copilot"] .app-label')
+  ).toHaveText("Personal Financial Copilot");
+  await expect(page.locator(".icon-flashcard-front")).toHaveText("¿?");
+  for (const gone of ["card-spend-optimizer", "debt-repayment", "solar-predictor"]) {
+    await expect(page.locator(`.app-tile[data-slug="${gone}"]`)).toHaveCount(0);
+  }
+});
+
+for (const width of WIDTHS) {
+  test(`Personal Financial Copilot label fits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const label = page.locator('.app-tile[data-slug="financial-copilot"] .app-label');
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText("Personal Financial Copilot");
+    const box = await label.boundingBox();
+    expect(box).toBeTruthy();
+    expect(box.width).toBeLessThanOrEqual(width);
+    const clipped = await label.evaluate((el) => {
+      const styles = getComputedStyle(el);
+      return {
+        text: el.textContent,
+        scrollW: el.scrollWidth,
+        clientW: el.clientWidth,
+        overflow: styles.overflow,
+        webkitLineClamp: styles.webkitLineClamp,
+      };
+    });
+    expect(clipped.scrollW).toBeLessThanOrEqual(clipped.clientW + 1);
+    expect(clipped.webkitLineClamp === "none" || !clipped.webkitLineClamp).toBeTruthy();
+  });
+}
+
 test("house-tracker spec is fully written", async ({ page }) => {
   await page.goto("/apps/house-tracker/");
   await expect(page.locator("h1")).toHaveText("House Tracker");
