@@ -35,11 +35,12 @@ Every icon also has an **About this app** link to the public spec page.
 
 **`password`** — tapping the icon opens a modal on this site: labeled password field, **Submit**, and **See spec**. Submit is a normal top-level HTML form (`method="post"`, no `fetch`) to `loginUrl` with field `password`, plus `next` when provided. The **app** checks the password and sets its own cookie. This portfolio never checks or stores the password.
 
-House Tracker uses this mode:
+Password apps share one modal implementation keyed by slug (`?app=<slug>&next=<path>`). Current entries:
 
-- `loginUrl`: `https://projectserver.tail6f8e33.ts.net/auth/login`
-- Wrong password: the app redirects to `/apps/house-tracker?error=wrong-password`. The spec page shows a banner and **Try again** reopens the modal.
-- Unauthenticated visitors to the app should be sent to `/?app=house-tracker&next=<path>`. This home page auto-opens the modal and passes `next` as a hidden field.
+- **House Tracker** — `loginUrl`: `https://projectserver.tail6f8e33.ts.net/auth/login`
+- **Fitness Tracker** (`health-data`) — `loginUrl`: `https://projectserver.tail6f8e33.ts.net:8443/auth/login`
+
+Wrong password: the app redirects to `/apps/<slug>?error=wrong-password`. The spec page shows a banner and **Try again** reopens the modal for that app. Unauthenticated visitors should be sent to `/?app=<slug>&next=<path>`; the home page auto-opens the modal, posts to that app’s `loginUrl`, and links **See spec** to `/apps/<slug>/`.
 
 **`shared`** — the live app has its own public URL, typically behind a login such as Cloudflare Access (email one-time codes for an allowlist) or Tailscale Funnel. Tapping the icon **opens `publicUrl` directly**. This site does not probe the network.
 

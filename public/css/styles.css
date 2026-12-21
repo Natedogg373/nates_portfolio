@@ -468,6 +468,8 @@ footer {
 .prose {
   margin-top: 22px;
   color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .prose p + p {
