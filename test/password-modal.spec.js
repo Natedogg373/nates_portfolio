@@ -1,13 +1,24 @@
 import { test, expect } from "@playwright/test";
 
-const LOGIN = "https://projectserver.tail6f8e33.ts.net/auth/login";
+const HOUSE = {
+  name: "House Tracker",
+  slug: "house-tracker",
+  loginUrl: "https://projectserver.tail6f8e33.ts.net/auth/login",
+};
 
-async function expectPasswordForm(page, { next } = {}) {
+const FITNESS = {
+  name: "Fitness Tracker",
+  slug: "health-data",
+  loginUrl: "https://projectserver.tail6f8e33.ts.net:8443/auth/login",
+};
+
+async function expectPasswordForm(page, app, { next } = {}) {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading")).toHaveText(`Unlock ${app.name}`);
   const form = dialog.locator("form");
   await expect(form).toHaveAttribute("method", /post/i);
-  await expect(form).toHaveAttribute("action", LOGIN);
+  await expect(form).toHaveAttribute("action", app.loginUrl);
   const password = page.getByLabel("Password");
   await expect(password).toBeVisible();
   await expect(password).toHaveAttribute("name", "password");
@@ -23,17 +34,49 @@ async function expectPasswordForm(page, { next } = {}) {
   );
   await expect(dialog.getByRole("link", { name: "See spec" })).toHaveAttribute(
     "href",
-    "/apps/house-tracker/"
+    `/apps/${app.slug}/`
   );
 }
 
-test("house-tracker icon opens an accessible password modal", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /House Tracker/ }).click();
-  await expectPasswordForm(page);
-});
+for (const app of [HOUSE, FITNESS]) {
+  test(`${app.slug} icon opens an accessible password modal`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: new RegExp(app.name) }).click();
+    await expectPasswordForm(page, app);
+  });
 
-test("Esc closes the modal and See spec goes to the spec page", async ({ page }) => {
+  test(`?app=${app.slug} auto-opens the modal and passes next as a hidden field`, async ({
+    page,
+  }) => {
+    await page.goto(`/?app=${app.slug}&next=/map`);
+    await expectPasswordForm(page, app, { next: "/map" });
+  });
+
+  test(`wrong-password ${app.slug} banner and Try again reopen the modal`, async ({
+    page,
+  }) => {
+    await page.goto(`/apps/${app.slug}/?error=wrong-password`);
+    await expect(
+      page.getByText("That password wasn't right, but you can still check out how the app works")
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expectPasswordForm(page, app);
+  });
+
+  test(`${app.slug} redirect URL without trailing slash still shows the spec and banner`, async ({
+    page,
+  }) => {
+    await page.goto(`/apps/${app.slug}?error=wrong-password`);
+    await expect(page.locator("h1")).toHaveText(app.name);
+    await expect(
+      page.getByText("That password wasn't right, but you can still check out how the app works")
+    ).toBeVisible();
+  });
+}
+
+test("Esc closes the modal and See spec goes to the house-tracker spec page", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: /House Tracker/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -46,33 +89,22 @@ test("Esc closes the modal and See spec goes to the spec page", async ({ page })
   await expect(page.locator("h1")).toHaveText("House Tracker");
 });
 
-test("?app= auto-opens the modal and passes next as a hidden field", async ({ page }) => {
-  await page.goto("/?app=house-tracker&next=/map");
-  await expectPasswordForm(page, { next: "/map" });
+test("See spec from Fitness Tracker modal goes to /apps/health-data/", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Fitness Tracker/ }).click();
+  await page.getByRole("link", { name: "See spec" }).click();
+  await expect(page).toHaveURL(/\/apps\/health-data\/?/);
+  await expect(page.locator("h1")).toHaveText("Fitness Tracker");
 });
 
 test("unauthenticated house-tracker bounce URL auto-opens the modal", async ({ page }) => {
   await page.goto("/?app=house-tracker&next=/");
-  await expectPasswordForm(page, { next: "/" });
+  await expectPasswordForm(page, HOUSE, { next: "/" });
 });
 
-test("wrong-password spec banner and Try again reopen the modal", async ({ page }) => {
-  await page.goto("/apps/house-tracker/?error=wrong-password");
-  await expect(
-    page.getByText("That password wasn't right, but you can still check out how the app works")
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Try again" }).click();
-  await expectPasswordForm(page);
-});
-
-test("house-tracker redirect URL without trailing slash still shows the spec and banner", async ({
-  page,
-}) => {
-  await page.goto("/apps/house-tracker?error=wrong-password");
-  await expect(page.locator("h1")).toHaveText("House Tracker");
-  await expect(
-    page.getByText("That password wasn't right, but you can still check out how the app works")
-  ).toBeVisible();
+test("unauthenticated health-data bounce URL auto-opens the modal", async ({ page }) => {
+  await page.goto("/?app=health-data&next=/");
+  await expectPasswordForm(page, FITNESS, { next: "/" });
 });
 
 test("focus stays inside the dialog when tabbing", async ({ page }) => {
@@ -93,8 +125,18 @@ test("focus stays inside the dialog when tabbing", async ({ page }) => {
 test("modal does not overflow at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  await page.getByRole("button", { name: /House Tracker/ }).click();
+  await page.getByRole("button", { name: /Fitness Tracker/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  const extra = await page.evaluate(
+    () => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth
+  );
+  expect(extra).toBeLessThanOrEqual(1);
+});
+
+test("Fitness Tracker modal does not overflow at 375px", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/?app=health-data&next=/recovery");
+  await expectPasswordForm(page, FITNESS, { next: "/recovery" });
   const extra = await page.evaluate(
     () => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth
   );
@@ -113,12 +155,13 @@ test("submit is a top-level form POST, not fetch", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /House Tracker/ }).click();
+  await page.getByRole("button", { name: /Fitness Tracker/ }).click();
   const form = page.getByRole("dialog").locator("form");
   const isNative = await form.evaluate((el) => {
     const onsubmit = el.getAttribute("onsubmit");
     return el.method.toLowerCase() === "post" && !onsubmit;
   });
   expect(isNative).toBe(true);
+  await expect(form).toHaveAttribute("action", FITNESS.loginUrl);
   expect(fetchCalls.filter((u) => u.includes("/auth/login"))).toEqual([]);
 });

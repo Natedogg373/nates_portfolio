@@ -96,3 +96,14 @@ test("house-tracker spec is fully written", async ({ page }) => {
   await expect(page.getByText("Survey", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Open app" })).toBeVisible();
 });
+
+test("health-data / Fitness Tracker spec is fully written", async ({ page }) => {
+  await page.goto("/apps/health-data/");
+  await expect(page.locator("h1")).toHaveText("Fitness Tracker");
+  await expect(page.getByText("Apple Health import", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Recovery", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Fitness API", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Coaching summaries", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open app" })).toBeVisible();
+  await expect(page.getByText("Password", { exact: true }).first()).toBeVisible();
+});

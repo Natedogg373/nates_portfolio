@@ -101,6 +101,94 @@
       }
     },
     {
+      "name": "Fitness Tracker",
+      "slug": "health-data",
+      "icon": {
+        "emoji": "\ud83c\udfc3",
+        "gradient": [
+          "#ff9500",
+          "#34c759"
+        ]
+      },
+      "tagline": "Track runs, recovery, sleep, and Apple Health trends.",
+      "access": "password",
+      "hosted": true,
+      "loginUrl": "https://projectserver.tail6f8e33.ts.net:8443/auth/login",
+      "publicUrl": "https://projectserver.tail6f8e33.ts.net:8443",
+      "privateUrl": "https://projectserver.tail6f8e33.ts.net:8443",
+      "repoUrl": "https://github.com/Natedogg373/health_data",
+      "spec": {
+        "description": "Personal training dashboard built on Apple Health exports. A Python importer (stdlib only) parses export.xml plus workout-routes/*.gpx into SQLite training.db: workouts, daily recovery metrics, sleep, steps, activity rings, and GPS routes. A Node.js server serves the rebuilt static dashboard and a Bearer-token JSON API under /api/* for runs, weekly mileage, and daily HRV / resting HR / VO2 max / sleep / steps. Compact JSON summaries under data/summaries/ support coaching review. The live app is at https://projectserver.tail6f8e33.ts.net:8443 on Coolify with a Tailscale Funnel URL and a server-side password gate. Opening it from this site uses the same password modal as House Tracker: the portfolio posts to /auth/login and never checks or stores the password.",
+        "features": [
+          {
+            "title": "Apple Health import",
+            "body": "Upload an Apple Health export ZIP (or run python run.py locally). Workouts and statistics, VO2 max, resting HR, HRV, weight, sleep segments, daily steps and active energy, activity rings, and GPX routes land in training.db on a Coolify persistent volume. Optional skip_routes speeds imports that do not need GPS."
+          },
+          {
+            "title": "Overview & goals",
+            "body": "Training Dashboard Overview tab: progress banner against a weekly mileage target (default 17\u201320 mpw), goal tracker for a zone-2 5-mile pace goal, and recent headline stats from the latest recovery samples."
+          },
+          {
+            "title": "Effort",
+            "body": "Pace-at-effort scatter, easy-run pace trend, easy aerobic form (median pace with observed HR), zone mix by average heart rate (Karvonen bands), and a recent-runs table."
+          },
+          {
+            "title": "Volume",
+            "body": "Weekly mileage and consistency (including zero-mileage gap weeks), monthly mileage, and v_weekly_training rollups exposed as /api/weekly."
+          },
+          {
+            "title": "Recovery",
+            "body": "Charts for resting heart rate, HRV (SDNN), VO2 max, and sleep hours from daily_metrics. /api/daily returns the same series as JSON."
+          },
+          {
+            "title": "More activity context",
+            "body": "Daily steps, active energy, exercise minutes vs goal, workouts-by-type, and time-by-activity charts for non-goal context."
+          },
+          {
+            "title": "Fitness API",
+            "body": "Authenticated /api/* routes: /api/runs, /api/weekly, /api/daily, /api/workouts/:id, read-only /api/query, /api/schema, /api/health, and /api/import for ZIP uploads. Public /health for liveness. API_TOKEN is required; missing token returns 503 on /api/*."
+          },
+          {
+            "title": "Coaching summaries",
+            "body": "After import, parse/export_summary.py writes compact multi-week JSON (runs, weekly volume, recovery trends) under data/summaries/ for coaching review outside the dashboard."
+          }
+        ],
+        "screenshots": [
+          {
+            "name": "Overview",
+            "caption": "Progress banner, weekly mileage vs target, and goal tracker for zone-2 5-mile pace."
+          },
+          {
+            "name": "Effort",
+            "caption": "Pace at effort, easy-run trends, zone mix, and recent runs."
+          },
+          {
+            "name": "Volume",
+            "caption": "Weekly and monthly mileage with consistency / gap weeks."
+          },
+          {
+            "name": "Recovery",
+            "caption": "Resting HR, HRV, VO2 max, and sleep from Apple Health daily metrics."
+          },
+          {
+            "name": "More",
+            "caption": "Steps, active energy, exercise minutes, and workout-type mix."
+          }
+        ],
+        "techStack": [
+          "Python 3.11+ importer (stdlib only; Coolify image also has 3.12)",
+          "SQLite training.db (WAL) with v_workout_context and v_weekly_training",
+          "Node.js 22 + Express (static dashboard + /api/*)",
+          "Bearer API_TOKEN auth on /api/*; rate limits on query/import",
+          "Multer ZIP import (up to ~500MB) spawning python run.py --fresh",
+          "Chart.js dashboard rebuilt by dashboard/build_dashboard.py",
+          "Coolify (Railpack/Nixpacks) + persistent /data volume + Tailscale Funnel",
+          "Server-side password gate in front of the Funnel URL (/auth/login)"
+        ],
+        "architecture": "Apple Health export.xml + workout-routes/*.gpx \u2192 Python parse/ pipeline \u2192 SQLite training.db on HEALTH_DATA_DIR (typically /data). dashboard/build_dashboard.py queries the DB and writes a static index.html Chart.js UI (Overview / Effort / Volume / Recovery / More). Express (server/) serves that file at / and mounts token-protected JSON under /api/* for runs, weekly mileage, daily recovery metrics, schema, ad-hoc SELECT, and async ZIP import. Public /health is unauthenticated. Production runs on Coolify with Node + Python in one image; Funnel exposes https://projectserver.tail6f8e33.ts.net:8443 behind a password cookie set by /auth/login. This portfolio never stores that password."
+      }
+    },
+    {
       "name": "Spanish Flash Cards",
       "slug": "flash-card",
       "icon": {
