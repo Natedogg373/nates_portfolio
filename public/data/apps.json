@@ -189,6 +189,80 @@
       }
     },
     {
+      "name": "Trip Planner",
+      "slug": "trip-planner",
+      "icon": {
+        "emoji": "\u2708\ufe0f",
+        "gradient": [
+          "#0a84ff",
+          "#64d2ff"
+        ]
+      },
+      "tagline": "Plan trips, PTO, flights, stays, and itineraries.",
+      "access": "password",
+      "hosted": true,
+      "loginUrl": "https://projectserver.tail6f8e33.ts.net:10000/auth/login",
+      "publicUrl": "https://projectserver.tail6f8e33.ts.net:10000",
+      "privateUrl": "https://projectserver.tail6f8e33.ts.net:10000",
+      "repoUrl": "https://github.com/Natedogg373/trip_planner",
+      "spec": {
+        "description": "A mobile-first trip planning app for organizing upcoming and past travel. Trips appear as chronologically ordered cards with high-level dates, destinations, and a PTO summary rolled up by year. Each trip opens a consolidated workspace for flights, lodging/stays with check-in and check-out times, activities, restaurant options versus chosen picks, and a chronological itinerary view. Built with Node.js, Express, and SQLite. The live app is at https://projectserver.tail6f8e33.ts.net:10000 on Coolify with a Tailscale Funnel URL and a server-side password gate. Opening it from this site uses the same password modal as House Tracker and Fitness Tracker: the portfolio posts to /auth/login and never checks or stores the password.",
+        "features": [
+          {
+            "title": "Trip cards & timeline",
+            "body": "Chronologically ordered trip cards show high-level dates, destinations, and status so you can scan upcoming and past travel at a glance."
+          },
+          {
+            "title": "PTO by year",
+            "body": "Per-trip PTO date picker and PTO day counter, plus a year-level PTO summary so time off is visible across the travel calendar."
+          },
+          {
+            "title": "Flights",
+            "body": "Capture outbound and return (or multi-leg) flight details inside each trip\u2019s workspace."
+          },
+          {
+            "title": "Lodging & stays",
+            "body": "Stays with check-in and check-out times so lodging lines up with the rest of the itinerary."
+          },
+          {
+            "title": "Activities & restaurants",
+            "body": "Track activity ideas and restaurant options versus the ones you actually choose for the trip."
+          },
+          {
+            "title": "Chronological itinerary",
+            "body": "A single chronological itinerary view pulls flights, stays, activities, and meals into day-by-day order."
+          }
+        ],
+        "screenshots": [
+          {
+            "name": "Trip list",
+            "caption": "Chronological trip cards with dates, destinations, and PTO summary by year."
+          },
+          {
+            "name": "Trip workspace",
+            "caption": "Flights, lodging with check-in/out, activities, and restaurant options vs chosen picks."
+          },
+          {
+            "name": "Itinerary",
+            "caption": "Day-by-day chronological view of the trip."
+          },
+          {
+            "name": "PTO",
+            "caption": "Per-trip PTO date picker and day counter."
+          }
+        ],
+        "techStack": [
+          "Node.js",
+          "Express",
+          "SQLite",
+          "Mobile-first responsive UI",
+          "Coolify deploy + Tailscale Funnel",
+          "Server-side password gate (/auth/login)"
+        ],
+        "architecture": "Browser UI talks to Express JSON APIs on the same origin. SQLite stores trips, PTO dates, flights, stays, activities, restaurants, and itinerary ordering. Production sits on Coolify with a Tailscale Funnel URL at https://projectserver.tail6f8e33.ts.net:10000 behind a password cookie set by /auth/login. This portfolio never stores that password."
+      }
+    },
+    {
       "name": "Spanish Flash Cards",
       "slug": "flash-card",
       "icon": {

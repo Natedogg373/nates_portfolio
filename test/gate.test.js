@@ -30,6 +30,15 @@ const fitness = {
   publicUrl: "https://projectserver.tail6f8e33.ts.net:8443",
 };
 
+const tripPlanner = {
+  name: "Trip Planner",
+  slug: "trip-planner",
+  access: "password",
+  hosted: true,
+  loginUrl: "https://projectserver.tail6f8e33.ts.net:10000/auth/login",
+  publicUrl: "https://projectserver.tail6f8e33.ts.net:10000",
+};
+
 const sharedApp = {
   slug: "public-app",
   access: "shared",
@@ -116,6 +125,30 @@ test("password apps resolve independently without probing", async () => {
   });
 });
 
+test("password form config is per-app (trip-planner uses its own loginUrl)", () => {
+  const cfg = passwordFormConfig(tripPlanner, { next: "/trips" });
+  assert.equal(cfg.method, "post");
+  assert.equal(cfg.action, tripPlanner.loginUrl);
+  assert.equal(cfg.specHref, "/apps/trip-planner");
+  assert.equal(cfg.fields.next, "/trips");
+});
+
+test("trip-planner resolves to password modal without probing", async () => {
+  let probed = false;
+  const dest = await resolveAppDestination(tripPlanner, {
+    probe: async () => {
+      probed = true;
+      return false;
+    },
+  });
+  assert.equal(probed, false);
+  assert.deepEqual(dest, {
+    action: "password",
+    url: tripPlanner.loginUrl,
+    reason: "password",
+  });
+});
+
 test("launchParams and wrong-password error flag", () => {
   assert.deepEqual(launchParams("?app=house-tracker&next=/rankings"), {
     app: "house-tracker",
@@ -124,6 +157,11 @@ test("launchParams and wrong-password error flag", () => {
   });
   assert.deepEqual(launchParams("?app=health-data&next=/"), {
     app: "health-data",
+    next: "/",
+    error: null,
+  });
+  assert.deepEqual(launchParams("?app=trip-planner&next=/"), {
+    app: "trip-planner",
     next: "/",
     error: null,
   });

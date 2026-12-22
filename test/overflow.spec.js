@@ -107,3 +107,14 @@ test("health-data / Fitness Tracker spec is fully written", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Open app" })).toBeVisible();
   await expect(page.getByText("Password", { exact: true }).first()).toBeVisible();
 });
+
+test("trip-planner / Trip Planner spec is fully written", async ({ page }) => {
+  await page.goto("/apps/trip-planner/");
+  await expect(page.locator("h1")).toHaveText("Trip Planner");
+  await expect(page.getByText("Trip cards & timeline", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("PTO by year", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Lodging & stays", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Chronological itinerary", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open app" })).toBeVisible();
+  await expect(page.getByText("Password", { exact: true }).first()).toBeVisible();
+});
