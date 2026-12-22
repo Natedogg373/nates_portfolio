@@ -12,6 +12,12 @@ const FITNESS = {
   loginUrl: "https://projectserver.tail6f8e33.ts.net:8443/auth/login",
 };
 
+const TRIP = {
+  name: "Trip Planner",
+  slug: "trip-planner",
+  loginUrl: "https://projectserver.tail6f8e33.ts.net:10000/auth/login",
+};
+
 async function expectPasswordForm(page, app, { next } = {}) {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -38,7 +44,7 @@ async function expectPasswordForm(page, app, { next } = {}) {
   );
 }
 
-for (const app of [HOUSE, FITNESS]) {
+for (const app of [HOUSE, FITNESS, TRIP]) {
   test(`${app.slug} icon opens an accessible password modal`, async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: new RegExp(app.name) }).click();
@@ -97,6 +103,14 @@ test("See spec from Fitness Tracker modal goes to /apps/health-data/", async ({ 
   await expect(page.locator("h1")).toHaveText("Fitness Tracker");
 });
 
+test("See spec from Trip Planner modal goes to /apps/trip-planner/", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Trip Planner/ }).click();
+  await page.getByRole("link", { name: "See spec" }).click();
+  await expect(page).toHaveURL(/\/apps\/trip-planner\/?/);
+  await expect(page.locator("h1")).toHaveText("Trip Planner");
+});
+
 test("unauthenticated house-tracker bounce URL auto-opens the modal", async ({ page }) => {
   await page.goto("/?app=house-tracker&next=/");
   await expectPasswordForm(page, HOUSE, { next: "/" });
@@ -105,6 +119,11 @@ test("unauthenticated house-tracker bounce URL auto-opens the modal", async ({ p
 test("unauthenticated health-data bounce URL auto-opens the modal", async ({ page }) => {
   await page.goto("/?app=health-data&next=/");
   await expectPasswordForm(page, FITNESS, { next: "/" });
+});
+
+test("unauthenticated trip-planner bounce URL auto-opens the modal", async ({ page }) => {
+  await page.goto("/?app=trip-planner&next=/");
+  await expectPasswordForm(page, TRIP, { next: "/" });
 });
 
 test("focus stays inside the dialog when tabbing", async ({ page }) => {

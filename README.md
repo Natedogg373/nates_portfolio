@@ -39,6 +39,7 @@ Password apps share one modal implementation keyed by slug (`?app=<slug>&next=<p
 
 - **House Tracker** — `loginUrl`: `https://projectserver.tail6f8e33.ts.net/auth/login`
 - **Fitness Tracker** (`health-data`) — `loginUrl`: `https://projectserver.tail6f8e33.ts.net:8443/auth/login`
+- **Trip Planner** (`trip-planner`) — `loginUrl`: `https://projectserver.tail6f8e33.ts.net:10000/auth/login`
 
 Wrong password: the app redirects to `/apps/<slug>?error=wrong-password`. The spec page shows a banner and **Try again** reopens the modal for that app. Unauthenticated visitors should be sent to `/?app=<slug>&next=<path>`; the home page auto-opens the modal, posts to that app’s `loginUrl`, and links **See spec** to `/apps/<slug>/`.
 
