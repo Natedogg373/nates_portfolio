@@ -45,6 +45,13 @@ const sharedApp = {
   publicUrl: "https://example.com/app",
 };
 
+const spanishGuides = {
+  slug: "spanish-study-guides",
+  access: "shared",
+  hosted: true,
+  publicUrl: "/spanish-study-guides/",
+};
+
 const privateLive = {
   slug: "secret-app",
   access: "private",
@@ -86,6 +93,22 @@ test("shared apps open the public URL without probing", async () => {
   assert.deepEqual(dest, {
     action: "open",
     url: sharedApp.publicUrl,
+    reason: "shared",
+  });
+});
+
+test("Spanish Study Guides shared card opens the static public path", async () => {
+  let probed = false;
+  const dest = await resolveAppDestination(spanishGuides, {
+    probe: async () => {
+      probed = true;
+      return false;
+    },
+  });
+  assert.equal(probed, false);
+  assert.deepEqual(dest, {
+    action: "open",
+    url: "/spanish-study-guides/",
     reason: "shared",
   });
 });

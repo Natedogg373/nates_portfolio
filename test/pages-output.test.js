@@ -38,3 +38,23 @@ test("each app has a real Pages spec file and redirects do not strip the slug", 
   assert.match(redirects, /\/apps\.json\s+\/data\/apps\.json\s+200/);
   assert.doesNotMatch(redirects, /\/apps\/:slug\s+\/apps\/index\.html/);
 });
+
+test("Spanish Study Guides static pages are hosted and cross-linked", () => {
+  const guides = join(root, "public/spanish-study-guides/index.html");
+  const homework = join(root, "public/spanish-study-guides/spanish-homework.html");
+  assert.equal(existsSync(guides), true, "missing guides index.html");
+  assert.equal(existsSync(homework), true, "missing spanish-homework.html");
+
+  const guidesHtml = readFileSync(guides, "utf8");
+  const homeworkHtml = readFileSync(homework, "utf8");
+  assert.match(guidesHtml, /href="spanish-homework\.html"/);
+  assert.match(homeworkHtml, /href="\.\/"/);
+  assert.doesNotMatch(homeworkHtml, /href="spanish-study-guides\.html"/);
+
+  const registry = JSON.parse(readFileSync(join(root, "public/data/apps.json"), "utf8"));
+  const app = registry.apps.find((a) => a.slug === "spanish-study-guides");
+  assert.ok(app, "spanish-study-guides missing from apps.json");
+  assert.equal(app.access, "shared");
+  assert.equal(app.hosted, true);
+  assert.equal(app.publicUrl, "/spanish-study-guides/");
+});

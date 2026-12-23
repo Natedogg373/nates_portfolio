@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Spanish Study Guides (Offline)</title>
+<style>
+:root {
+  --bg: #faf6ef;
+  --surface: #fffdf9;
+  --surface-2: #f3ece0;
+  --text: #2b2620;
+  --muted: #6f655a;
+  --border: #e3d8c6;
+  --accent: #b5542a;
+  --accent-soft: #f6e3d6;
+  --tab-active-bg: #b5542a;
+  --tab-active-text: #fffaf4;
+  --core-bg: #fbf0d9; --core-border: #d9a441;
+  --tip-bg: #e8f1ea; --tip-border: #5f9a72;
+  --trap-bg: #fbe7e3; --trap-border: #c8553d;
+  --key-bg: #e9eef7; --key-border: #5b77b0;
+  --table-head: #efe4d2;
+  --table-stripe: #faf4ea;
+  --mark: #ffe08a;
+  --shadow: 0 1px 3px rgba(60, 40, 20, .08);
+}
+html[data-theme="dark"] {
+  --bg: #1b1916;
+  --surface: #23201c;
+  --surface-2: #2c2823;
+  --text: #ece4d8;
+  --muted: #a89d8f;
+  --border: #3d3730;
+  --accent: #e8916a;
+  --accent-soft: #3a2a22;
+  --tab-active-bg: #c9663a;
+  --tab-active-text: #fff8f0;
+  --core-bg: #332b1c; --core-border: #b98a2e;
+  --tip-bg: #1f2c23; --tip-border: #4f8a62;
+  --trap-bg: #35221e; --trap-border: #b8553f;
+  --key-bg: #202634; --key-border: #5f79ad;
+  --table-head: #322d26;
+  --table-stripe: #28241f;
+  --mark: #7a5d12;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.topbar-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 18px 6px;
+  max-width: 1280px; margin: 0 auto;
+}
+.brand { font-weight: 700; font-size: 1.1rem; margin-right: auto; letter-spacing: .01em; }
+.brand small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: .8rem; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); border-radius: 999px; padding: 6px 13px; font: inherit; font-size: .9rem;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tabs {
+  display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 6px 18px 10px; max-width: 1280px; margin: 0 auto; scrollbar-width: thin;
+}
+.tab {
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 10px; padding: 7px 14px; font: inherit; font-size: .95rem; cursor: pointer; white-space: nowrap;
+}
+.tab:hover { border-color: var(--accent); }
+.tab[aria-selected="true"] { background: var(--tab-active-bg); border-color: var(--tab-active-bg); color: var(--tab-active-text); font-weight: 600; }
+.tab:focus-visible, .btn:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.layout {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 26px;
+  max-width: 1280px; margin: 0 auto; padding: 22px 18px 80px;
+}
+.sidebar { position: sticky; top: 118px; align-self: start; max-height: calc(100vh - 135px); overflow: auto; }
+.side-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
+.side-card h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap input {
+  width: 100%; font: inherit; font-size: .95rem; padding: 8px 30px 8px 10px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
+}
+.search-wrap button {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 2px 6px;
+}
+.search-status { font-size: .82rem; color: var(--muted); margin: -8px 0 12px; min-height: 1.1em; }
+.toc-box h2 { display: flex; justify-content: space-between; align-items: center; }
+.toc-toggle { padding: 2px 10px; font-size: .8rem; }
+.toc { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a {
+  display: block; color: var(--text); text-decoration: none; padding: 4px 8px; border-radius: 6px;
+  font-size: .92rem; line-height: 1.35; border-left: 2px solid transparent;
+}
+.toc a:hover { background: var(--surface-2); }
+.toc a.active { border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.toc .lvl3 a { padding-left: 22px; font-size: .86rem; color: var(--muted); }
+.toc .lvl4 a { padding-left: 34px; font-size: .84rem; color: var(--muted); }
+.toc .answer a { font-style: italic; }
+.toc-toggle { display: none; }
+
+main { min-width: 0; }
+.guide {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 28px 36px 40px; box-shadow: var(--shadow);
+}
+.guide[hidden] { display: none; }
+.guide h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 18px; letter-spacing: -.01em; }
+.guide h2 { font-size: 1.45rem; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--border); scroll-margin-top: 130px; }
+.guide h3 { font-size: 1.18rem; margin: 26px 0 10px; color: var(--accent); scroll-margin-top: 130px; }
+.guide h4 { font-size: 1.05rem; margin: 20px 0 8px; scroll-margin-top: 130px; }
+.guide h1 { scroll-margin-top: 130px; }
+.guide p { margin: 0 0 12px; }
+.guide ul, .guide ol { margin: 0 0 14px; padding-left: 1.5em; }
+.guide li { margin: 3px 0; }
+.guide li::marker { color: var(--accent); font-weight: 600; }
+strong { font-weight: 700; }
+em { font-style: italic; }
+del { text-decoration: line-through; text-decoration-color: var(--trap-border); text-decoration-thickness: 2px; color: var(--muted); }
+.blank { letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+
+.table-wrap { overflow-x: auto; margin: 10px 0 18px; border: 1px solid var(--border); border-radius: 10px; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--table-head); font-weight: 700; }
+td + td, th + th { border-left: 1px solid var(--border); }
+tbody tr:nth-child(even) td { background: var(--table-stripe); }
+tbody tr:last-child td { border-bottom: 0; }
+
+.callout { border-left: 5px solid; border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+.callout > :last-child { margin-bottom: 0; }
+.callout-core { background: var(--core-bg); border-color: var(--core-border); font-size: 1.04rem; }
+.callout-tip { background: var(--tip-bg); border-color: var(--tip-border); }
+.callout-trap { background: var(--trap-bg); border-color: var(--trap-border); }
+.section { border-radius: 10px; padding: 4px 16px 10px; margin: 22px 0; border: 1px solid transparent; }
+.section > h2:first-child, .section > h3:first-child { margin-top: 12px; }
+.section-trap { background: var(--trap-bg); border-color: var(--trap-border); }
+.section-trap h2, .section-trap h3 { border-bottom-color: var(--trap-border); }
+.section-rule { background: var(--surface-2); border-color: var(--border); }
+.section-label { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; vertical-align: middle; }
+.section-trap .section-label { background: var(--trap-border); color: #fff; }
+.section-rule .section-label { background: var(--accent-soft); color: var(--accent); }
+
+details.answer-key {
+  margin: 26px 0 10px; border: 1px solid var(--key-border); border-radius: 12px; background: var(--key-bg); overflow: hidden;
+}
+details.answer-key > summary {
+  cursor: pointer; padding: 12px 16px; font-weight: 700; font-size: 1.05rem; list-style: none;
+  display: flex; align-items: center; gap: 10px; user-select: none;
+}
+details.answer-key > summary::-webkit-details-marker { display: none; }
+details.answer-key > summary::before { content: "\25B8"; display: inline-block; transition: transform .15s; color: var(--key-border); }
+details.answer-key[open] > summary::before { transform: rotate(90deg); }
+details.answer-key > summary .hint { font-weight: 400; font-size: .85rem; color: var(--muted); margin-left: auto; }
+details.answer-key .answer-body { padding: 4px 18px 12px; border-top: 1px dashed var(--key-border); }
+details.answer-key .answer-body h2, details.answer-key .answer-body h3 { margin-top: 14px; }
+.key-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+mark.current { outline: 2px solid var(--accent); }
+.no-results { color: var(--muted); font-style: italic; }
+.footer-note { max-width: 1280px; margin: 0 auto; padding: 0 18px 30px; color: var(--muted); font-size: .82rem; }
+.to-top { position: fixed; right: 18px; bottom: 18px; z-index: 15; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 14px; padding: 14px 12px 70px; }
+  .sidebar { position: static; max-height: none; }
+  .toc-toggle { display: inline-flex; }
+  .toc-box.collapsed .toc { display: none; }
+  .guide { padding: 20px 16px 28px; }
+  .guide h1 { font-size: 1.6rem; }
+  .guide h2 { scroll-margin-top: 20px; }
+  body { font-size: 16px; }
+}
+@media print {
+  .topbar, .sidebar, .to-top, .key-controls { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .guide[hidden] { display: none; }
+  .guide { border: 0; box-shadow: none; padding: 0; }
+  details.answer-key .answer-body { display: block; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">Spanish Study Guides <small>offline copy</small></div>
+    <a class="btn primary" href="spanish-homework.html">Open Homework &#8599;</a>
+    <button class="btn" id="themeToggle" type="button" aria-pressed="false">&#127769; Dark mode</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Study guides">
+    <button class="tab" role="tab" type="button" id="tab-por-vs-para" data-guide="guide-por-vs-para" aria-controls="guide-por-vs-para" aria-selected="true">Por vs. Para</button>
+    <button class="tab" role="tab" type="button" id="tab-por-vs-para-tarea" data-guide="guide-por-vs-para-tarea" aria-controls="guide-por-vs-para-tarea" aria-selected="false">Por vs. Para – Tarea</button>
+    <button class="tab" role="tab" type="button" id="tab-preterito-indefinido" data-guide="guide-preterito-indefinido" aria-controls="guide-preterito-indefinido" aria-selected="false">Pretérito Indefinido</button>
+    <button class="tab" role="tab" type="button" id="tab-preterito-vs-imperfecto" data-guide="guide-preterito-vs-imperfecto" aria-controls="guide-preterito-vs-imperfecto" aria-selected="false">Pretérito vs. Imperfecto</button>
+    <button class="tab" role="tab" type="button" id="tab-el-futuro" data-guide="guide-el-futuro" aria-controls="guide-el-futuro" aria-selected="false">El Futuro</button>
+    <button class="tab" role="tab" type="button" id="tab-cognates" data-guide="guide-cognates" aria-controls="guide-cognates" aria-selected="false">Cognates</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Guide outline and search">
+    <div class="side-card">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search within guide&hellip;" autocomplete="off" aria-label="Search within guide">
+        <button type="button" id="searchClear" aria-label="Clear search" title="Clear search">&times;</button>
+      </div>
+      <div class="search-status" id="searchStatus" aria-live="polite"></div>
+      <div class="toc-box" id="tocBox">
+        <h2>On this guide <button class="btn toc-toggle" id="tocToggle" type="button" aria-expanded="true">Hide</button></h2>
+        <ol class="toc" id="toc"></ol>
+      </div>
+    </div>
+  </aside>
+  <main id="main">
+<article class="guide" id="guide-por-vs-para" role="tabpanel" aria-labelledby="tab-por-vs-para" data-source="por-vs-para-when-to-use-each.md">
+<h1 id="por-vs-para-por-vs-para-when-to-use-each">Por vs. Para: When to Use Each</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> <em>para</em> points forward to a destination, goal, recipient, or deadline — the arrow → endpoint. <em>Por</em> is the cause, the route or means, an exchange, or a duration — the how and why behind.</p>
+<p>English <em>for</em> maps to both. Translate the role, not the word.</p>
+<div class="section section-rule">
+<h2 data-toc="The rules" id="por-vs-para-the-rules"><span class="section-label">Rules</span>The rules</h2>
+<div class="table-wrap"><table><thead><tr><th>Para — the endpoint</th><th>Por — the path or reason</th></tr></thead><tbody><tr><td>Destination. <em>Salgo para Quito.</em></td><td>Cause or reason (because of). <em>Lo hice por ti. Cancelaron el vuelo por la lluvia.</em></td></tr><tr><td>Purpose: in order to + infinitive. <em>Estudio para hablar con su familia.</em></td><td>Through, along, or around. <em>Caminamos por el parque.</em></td></tr><tr><td>Recipient. <em>Este regalo es para tu madre.</em></td><td>Duration. <em>Hablamos por dos horas.</em></td></tr><tr><td>Deadline. <em>Lo necesito para el lunes.</em></td><td>Exchange or price. <em>Pagué veinte dólares por la cena. Gracias por tu ayuda.</em></td></tr><tr><td>Opinion. <em>Para mí, Ecuador es increíble.</em></td><td>Means. <em>Te llamo por teléfono. Lo mandé por correo.</em></td></tr><tr><td>Comparison against an expectation. <em>Para un gringo, hablas bien.</em></td><td>On behalf of / in place of. <em>Hablo por mi novia.</em></td></tr><tr><td>Employer. <em>Trabajo para una empresa de finanzas.</em></td><td>Per (rate). <em>Dos veces por semana. Cien kilómetros por hora.</em></td></tr><tr><td></td><td>Passive agent (done by). <em>Esta carta fue escrita por su madre.</em></td></tr></tbody></table></div>
+</div>
+<div class="section section-rule">
+<h2 data-toc="How to remember it" id="por-vs-para-how-to-remember-it"><span class="section-label">Rules</span>How to remember it</h2>
+<p>Two buckets, not a list of 15 cases. Ask: <strong>is this the endpoint, or the path/reason behind?</strong></p>
+<p><strong>Para — three endpoint types</strong></p>
+<ol><li>Where or when it must arrive: destination, deadline.</li><li>What or who it's aimed at: purpose, recipient, employer.</li><li>Judged against a reference point: opinion (<em>para mí</em>), comparison (<em>para un gringo</em>).</li></ol>
+<p><strong>Por — three &quot;behind / along the way&quot; types</strong></p>
+<ol><li>Why, or in return: cause, exchange/price, <em>gracias por</em>, on someone's behalf.</li><li>How, or along which path: means, through/along/around, the agent of a passive.</li><li>How long or how often: duration, per.</li></ol>
+</div>
+<h2 id="por-vs-para-fixed-expressions">Fixed expressions</h2>
+<p>Learn these as chunks, not as cases to derive.</p>
+<div class="table-wrap"><table><thead><tr><th>Por</th><th>Meaning</th></tr></thead><tbody><tr><td>por favor</td><td>please</td></tr><tr><td>por fin</td><td>finally</td></tr><tr><td>por eso</td><td>that's why / therefore</td></tr><tr><td>por ejemplo</td><td>for example</td></tr><tr><td>por supuesto</td><td>of course</td></tr><tr><td>por cierto</td><td>by the way</td></tr><tr><td>por la mañana / tarde / noche</td><td>in the morning / afternoon / evening</td></tr><tr><td>por ahora</td><td>for now</td></tr><tr><td>por lo menos</td><td>at least</td></tr><tr><td>por si acaso</td><td>just in case</td></tr><tr><td>¿por qué?</td><td>why?</td></tr><tr><td>porque</td><td>because</td></tr></tbody></table></div>
+<p><em>¿Por qué?</em> is two words, with an accent, and it asks a question. <em>Porque</em> is one word, no accent, and it answers one.</p>
+<div class="table-wrap"><table><thead><tr><th>Para</th><th>Meaning</th></tr></thead><tbody><tr><td>para siempre</td><td>forever</td></tr><tr><td>para nada</td><td>not at all</td></tr><tr><td>¿para qué?</td><td>what for?</td></tr><tr><td>estar para + infinitive</td><td>to be about to</td></tr></tbody></table></div>
+<p>Exception: in much of Latin America, including Ecuador, <em>estar por</em> + infinitive can also mean &quot;about to.&quot; When you want zero ambiguity, use <em>estar a punto de</em>.</p>
+<h2 id="por-vs-para-contrast-pairs">Contrast pairs</h2>
+<p>Same sentence frame, different preposition, different meaning.</p>
+<div class="table-wrap"><table><thead><tr><th>Pair</th><th>Para</th><th>Por</th></tr></thead><tbody><tr><td>Trabajo <span class="blank">___</span> mi padre.</td><td>He's my employer.</td><td>I work on his behalf / in his place.</td></tr><tr><td>Lo compré <span class="blank">___</span> ti.</td><td>It's a gift for you.</td><td>I bought it because of you, or in your place.</td></tr><tr><td>Salimos <span class="blank">___</span> Quito.</td><td>Quito is the destination: we're headed there.</td><td>Quito is the route: we go through it.</td></tr><tr><td>¿<span class="blank">___</span> qué?</td><td><em>¿Para qué?</em> = what for? (purpose)</td><td><em>¿Por qué?</em> = why? (cause)</td></tr></tbody></table></div>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="por-vs-para-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is it a fixed expression (<em>por favor, por eso, para siempre, ¿por qué?</em>)? Use the chunk as a unit.</li><li>Is English <em>for</em> sitting after <em>thanks, look, wait,</em> or <em>ask</em>? See the traps below: <em>gracias por</em>, but <em>buscar, esperar,</em> and <em>pedir</em> take no <em>por</em> or <em>para</em>.</li><li>Is it pointing at an endpoint — destination, purpose (in order to), recipient, deadline, employer, or a judgment/opinion? Use <em>para</em>.</li><li>Is it the cause, the route, the means, an exchange or price, a duration, a rate (per), on someone's behalf, or the agent of a passive? Use <em>por</em>.</li><li>If both still seem possible, test the meaning with the contrast pairs: endpoint → <em>para</em>; path or reason behind → <em>por</em>.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common English-speaker traps" id="por-vs-para-common-english-speaker-traps"><span class="section-label">Watch out</span>Common English-speaker traps</h2>
+<ul><li><strong>Thanks for</strong> is always <em>por</em>: <em>gracias por la cena</em>, never <del>gracias para</del>.</li><li><strong>Looking for</strong> is <em>buscar</em> with no preposition: <em>Busco un hotel. Estoy buscando mis llaves.</em> Never <del>buscar para</del> or <del>buscar por</del>.</li><li><strong>Waiting for</strong> is <em>esperar</em> with no preposition: <em>Espero el bus. Estamos esperando la medianoche.</em> If you wait for a person, use the personal <em>a</em>, not <em>por</em>: <em>Espero a mi novia.</em> Your recent sentence <del>esperando por media noche</del> should be <strong>esperando la medianoche</strong>.</li><li><strong>Ask for</strong> is <em>pedir</em> with no preposition: <em>Pedí la cuenta. Le pedí un favor a su padre.</em></li><li><strong>For two hours</strong> (duration) is <em>por</em>: <em>Hablamos por dos horas.</em> You can also use <em>durante dos horas</em>, <em>hace dos horas que...</em>, or drop the preposition: <em>Hablamos dos horas.</em> Never <del>para dos horas</del>.</li></ul>
+</div>
+<h2 id="por-vs-para-practice">Practice</h2>
+<p>Fill in <em>por</em>, <em>para</em>, or nothing. Answers are at the bottom.</p>
+<ol><li>El año que viene salgo <span class="blank">_____</span> Quito.</li><li>Estudio español <span class="blank">_____</span> hablar con su familia.</li><li>Este regalo es <span class="blank">_____</span> tu madre.</li><li>Necesito el contrato <span class="blank">_____</span> el viernes.</li><li>Cancelaron el vuelo <span class="blank">_____</span> la lluvia.</li><li>Anoche hablamos <span class="blank">_____</span> dos horas.</li><li>Gracias <span class="blank">_____</span> la cena.</li><li>Trabajo <span class="blank">_____</span> una empresa de finanzas.</li><li>Estoy buscando <span class="blank">_____</span> mis llaves.</li><li>Anoche estuvimos esperando <span class="blank">_____</span> la medianoche.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h3 data-toc="Answer key" id="por-vs-para-answer-key">Answer key</h3>
+<ol><li>para — destination</li><li>para — purpose</li><li>para — recipient</li><li>para — deadline</li><li>por — cause</li><li>por — duration</li><li>por — thanks</li><li>para — employer</li><li>(nothing) — <em>buscar</em></li><li>(nothing) — <em>esperar</em></li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-por-vs-para-tarea" role="tabpanel" aria-labelledby="tab-por-vs-para-tarea" data-source="por-vs-para-tarea.md" hidden>
+<h1 id="por-vs-para-tarea-tarea-por-o-para-la-regla">Tarea – Por o Para + la Regla</h1>
+<div class="section section-rule">
+<h3 data-toc="Rule menu" id="por-vs-para-tarea-rule-menu"><span class="section-label">Rules</span>Rule menu</h3>
+<p>Use these codes. They are the same buckets as above.</p>
+<p><strong>Para — the endpoint</strong></p>
+<ol><li>P1 — Where or when it must arrive: destination, deadline.</li><li>P2 — What or who it's aimed at: purpose, recipient, employer</li><li>P3 — Judged against a reference point: opinion (<em>para mí</em>), comparison (<em>para un gringo</em>)</li></ol>
+<p><strong>Por — the path or reason</strong></p>
+<ol start="4"><li>R1 — Why, or in return: cause, exchange/price, <em>gracias por</em>, on someone's behalf</li><li>R2 — How, or along which path: means, through/along/around, the agent of a passive</li><li>R3 — How long or how often: duration, per</li></ol>
+<p><strong>Other</strong></p>
+<ol start="7"><li>F — Fixed expression (<em>por favor, por fin, por eso, para siempre</em>, …)</li><li>N — No preposition (<em>buscar, esperar, pedir</em>). Write — (none).</li></ol>
+<p>For each sentence: (1) fill in <em>por</em> or <em>para</em> (or — if none), (2) write the rule code. Answers are in <em>Clave – Tarea</em> at the bottom.</p>
+<ol><li>El sábado salimos _para_ Esmeraldas.  [Destination]</li><li>Anoche caminamos _por_ el centro con su familia. [Through something/somewhere]</li><li>Este pastel es _para_ tu abuela. [Recepient]</li><li>Pagué diez dólares _por_ las empanadas. [Payment/exchange]</li><li>Estudio todas las noches _para_ entenderlos mejor. [Reason + infinitive]</li><li>_Para_ mí, la comida de su mamá es la mejor. [Recepient]</li><li>Gracias _por_ la cena de anoche. [Reason]</li><li>Necesito la receta _<em>para</em>_ mañana. [Deadline]</li><li><span class="blank">_____</span> fin llegaron sus primos de Guayaquil.</li><li>Los domingos hablábamos <span class="blank">_____</span> dos horas con su familia.</li><li>Trabajo <span class="blank">_____</span> una empresa en Dallas.</li><li>Su papá estaba enfermo, así que ayer trabajé <span class="blank">_____</span> él.</li><li><span class="blank">_____</span> un gringo, entiendes bastante en la mesa.</li><li>Van al mercado dos veces <span class="blank">_____</span> semana.</li><li>Se me olvidó el regalo; <span class="blank">_____</span> eso volví a la tienda.</li><li>Hablé con ella <span class="blank">_____</span> teléfono anoche.</li><li>Quiero quedarme en Ecuador <span class="blank">_____</span> siempre.</li><li>Ayer busqué <span class="blank">_____</span> un hotel cerca de su casa.</li><li>Cancelaron la fiesta <span class="blank">_____</span> la lluvia.</li><li>Compré estas flores <span class="blank">_____</span> ti. Son un regalo.</li><li>Estábamos esperando <span class="blank">_____</span> el bus cuando empezó a llover.</li><li>Esta foto fue tomada <span class="blank">_____</span> su hermano.</li><li>El bus a Cuenca pasa <span class="blank">_____</span> Riobamba.</li><li>El año que viene viajamos <span class="blank">_____</span> Quito.</li><li>Mis amigos me escriben una vez <span class="blank">_____</span> mes.</li></ol>
+</div>
+<h3 id="por-vs-para-tarea-dialogos-roleplay">Diálogos – Roleplay</h3>
+<p>Fill in <em>por</em> or <em>para</em> (or — if none) and the rule code, then read the dialogue aloud as a roleplay.</p>
+<p><strong>Diálogo 1 — De camino al mercado</strong></p>
+<p>Sofía: Hola, ¿adónde vas tan rápido?</p>
+<p>Mateo: Hola. Voy <span class="blank">___</span> (1) el mercado. Necesito comprar unas cosas <span class="blank">___</span> (2) la cena de esta noche.</p>
+<p>Sofía: ¡Qué bien! ¿Vas a ir <span class="blank">___</span> (3) el parque? Está muy bonito hoy.</p>
+<p>Mateo: Sí, voy <span class="blank">___</span> (4) allí porque es más rápido.</p>
+<p>Sofía: Oye, ¿puedes comprar un kilo de tomates <span class="blank">___</span> (5) mí? Te doy el dinero ahora.</p>
+<p>Mateo: ¡<span class="blank">___</span> (6) supuesto! No hay problema. Te los traigo <span class="blank">___</span> (7) la tarde.</p>
+<p><strong>Diálogo 2 — Planeando el viaje a Ecuador</strong></p>
+<p>Ana: ¿Ya compraste los boletos <span class="blank">___</span> (1) Ecuador?</p>
+<p>Nate: Sí. El 15 salimos <span class="blank">___</span> (2) Quito.</p>
+<p>Ana: Mi mamá está muy feliz. Va a cocinar un montón <span class="blank">___</span> (3) ti.</p>
+<p>Nate: ¡Qué lindo! ¿El bus de Quito a tu pueblo pasa <span class="blank">___</span> (4) Ambato?</p>
+<p>Ana: Sí. Vamos a estar en el bus <span class="blank">___</span> (5) seis horas, más o menos.</p>
+<p>Nate: Está bien. Estudio todos los días <span class="blank">___</span> (6) poder hablar con tu papá.</p>
+<p>Ana: <span class="blank">___</span> (7) un gringo, ya hablas bastante. No te preocupes.</p>
+<p>Nate: Gracias <span class="blank">___</span> (8) decir eso. ¿Llevamos un regalo <span class="blank">___</span> (9) tu abuela?</p>
+<p>Ana: Sí, y <span class="blank">___</span> (10) favor, no olvides el chocolate.</p>
+<p><strong>Diálogo 3 — Una llamada: el cumpleaños de su mamá</strong></p>
+<p>Nate: Hola, Ana. Te llamo <span class="blank">___</span> (1) teléfono porque no encuentro un regalo.</p>
+<p>Ana: ¿<span class="blank">___</span> (2) qué? ¿No fuiste al centro?</p>
+<p>Nate: Sí, estuve ahí <span class="blank">___</span> (3) tres horas. Busqué <span class="blank">___</span> (4) un buen regalo y no vi nada.</p>
+<p>Ana: ¿Y si compramos flores <span class="blank">___</span> (5) ella? Las necesito <span class="blank">___</span> (6) las cinco, antes de la cena.</p>
+<p>Nate: Bien. La última vez pagué veinte dólares <span class="blank">___</span> (7) un ramo.</p>
+<p>Ana: Más o menos. <span class="blank">___</span> (8) favor, ¿puedes pedir <span class="blank">___</span> (9) un moño en la tienda?</p>
+<p>Nate: Claro. <span class="blank">___</span> (10) mí, las flores son el mejor regalo.</p>
+<details class="answer-key"><summary>Show Answer Key (Clave – Tarea)</summary><div class="answer-body">
+<h2 data-toc="Clave – Tarea" id="por-vs-para-tarea-clave-tarea">Clave – Tarea</h2>
+<ol><li>para — P1 — destination: Esmeraldas is where you're headed.</li><li>por — R2 — through/along: the downtown is the route you walked.</li><li>para — P2 — recipient: the cake is for your grandmother.</li><li>por — R1 — exchange/price: ten dollars in exchange for the empanadas.</li><li>para — P2 — purpose: you study in order to understand them better.</li><li>para — P3 — opinion: <em>para mí</em> = &quot;in my view.&quot;</li><li>por — R1 — <em>gracias por</em>: thanks always takes <em>por</em>.</li><li>para — P1 — deadline: you need the recipe by tomorrow.</li><li>por — F — <em>por fin</em>: finally, learned as a chunk.</li><li>por — R3 — duration: two hours is how long you used to talk (imperfecto: habit).</li><li>para — P2 — employer: the company is who you work for.</li><li>por — R1 — on someone's behalf: you worked in his place because he was sick.</li><li>para — P3 — comparison: judged against the expectation for a <em>gringo</em>.</li><li>por — R3 — per: twice per week.</li><li>por — F — <em>por eso</em>: that's why, learned as a chunk.</li><li>por — R2 — means: the phone is how you talked to her.</li><li>para — F — <em>para siempre</em>: forever, learned as a chunk.</li><li>— (none) — N — <em>buscar</em> takes no <em>por</em> or <em>para</em>: <em>busqué un hotel</em>.</li><li>por — R1 — cause: the rain is why they canceled the party.</li><li>para — P2 — recipient: the flowers are a gift for you (contrast: <em>por ti</em> would mean because of you, or in your place).</li><li>— (none) — N — <em>esperar</em> takes no <em>por</em> or <em>para</em>: <em>estábamos esperando el bus</em>.</li><li>por — R2 — passive agent: the photo was taken by her brother.</li><li>por — R2 — through: Riobamba is on the route, not the destination (contrast with 24).</li><li>para — P1 — destination: Quito is where you're headed (contrast with 23).</li><li>por — R3 — per: once per month.</li></ol>
+<p><strong>Diálogo 1</strong></p>
+<ol><li>para — P1 — destination: the market is where he's headed. (<em>Voy al mercado</em> is also very common.)</li><li>para — P2 — purpose: the things are for tonight's dinner.</li><li>por — R2 — through: she asks if he'll go through the park.</li><li>por — R2 — along/route: he takes that way because it's faster.</li><li>para — P2 — recipient: the tomatoes are for her.</li><li>por — F — <em>por supuesto</em>: of course, learned as a chunk.</li><li>por — F — <em>por la tarde</em>: in the afternoon, learned as a chunk.</li></ol>
+<p><strong>Diálogo 2</strong></p>
+<ol><li>para — P1 — destination: tickets to Ecuador.</li><li>para — P1 — destination: Quito is where you leave for.</li><li>para — P2 — recipient: she'll cook a lot for you.</li><li>por — R2 — through: Ambato is on the bus route.</li><li>por — R3 — duration: six hours on the bus.</li><li>para — P2 — purpose: you study in order to talk with her dad.</li><li>para — P3 — comparison: judged against the expectation for a <em>gringo</em>.</li><li>por — R1 — <em>gracias por</em>: thanks always takes <em>por</em>.</li><li>para — P2 — recipient: the gift is for her grandmother.</li><li>por — F — <em>por favor</em>: please, learned as a chunk.</li></ol>
+<p><strong>Diálogo 3</strong></p>
+<ol><li>por — R2 — means: the phone is how you're calling.</li><li>por — F — <em>¿por qué?</em>: why, learned as a chunk.</li><li>por — R3 — duration: three hours is how long you were there.</li><li>— (none) — N — <em>buscar</em> takes no <em>por</em> or <em>para</em>: <em>busqué un buen regalo</em>.</li><li>para — P2 — recipient: the flowers are for her mom.</li><li>para — P1 — deadline: you need them by five.</li><li>por — R1 — exchange/price: twenty dollars in exchange for the bouquet.</li><li>por — F — <em>por favor</em>: please, learned as a chunk.</li><li>— (none) — N — <em>pedir</em> takes no <em>por</em> or <em>para</em>: <em>pedir un moño</em>.</li><li>para — P3 — opinion: <em>para mí</em> = &quot;in my view.&quot;</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-preterito-indefinido" role="tabpanel" aria-labelledby="tab-preterito-indefinido" data-source="preterito-indefinido-study-guide.md" hidden>
+<h1 id="preterito-indefinido-preterito-indefinido-study-guide">Pretérito Indefinido: Study Guide</h1>
+<p>Use it for finished actions at a specific time. Words that signal it: <strong>ayer, anoche, el año pasado, la semana pasada, hace dos años</strong>.</p>
+<div class="section section-rule">
+<h2 data-toc="The big picture: 2 ending sets, 5 verb types" id="preterito-indefinido-the-big-picture-2-ending-sets-5-verb-types"><span class="section-label">Rules</span>The big picture: 2 ending sets, 5 verb types</h2>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Endings</th><th>Stem</th><th>Accents?</th></tr></thead><tbody><tr><td>1. Regular</td><td>Set A</td><td>unchanged</td><td>Yes, on yo and él</td></tr><tr><td>2. Spelling change (-car/-gar/-zar)</td><td>Set A</td><td>yo form spelling only</td><td>Yes</td></tr><tr><td>3. Slipper (-ir verbs)</td><td>Set A</td><td>changes in él and ellos only</td><td>Yes</td></tr><tr><td>4. Irregular U/I/J</td><td>Set B</td><td>new stem in every form</td><td><strong>No</strong></td></tr><tr><td>5. Ser = Ir</td><td>their own forms</td><td>—</td><td>No</td></tr></tbody></table></div>
+</div>
+<h2 id="preterito-indefinido-set-a-regular-endings">Set A: Regular endings</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>-ar</th><th>-er / -ir (same!)</th></tr></thead><tbody><tr><td>yo</td><td>-é</td><td>-í</td></tr><tr><td>tú</td><td>-aste</td><td>-iste</td></tr><tr><td>él/ella/usted</td><td>-ó</td><td>-ió</td></tr><tr><td>nosotros</td><td>-amos</td><td>-imos</td></tr><tr><td>ellos/ustedes</td><td>-aron</td><td>-ieron</td></tr></tbody></table></div>
+<p>Rule: yo and él end in a stressed vowel, so say them with the stress at the end: hablÉ, comÍ, hablÓ, comIÓ.</p>
+<p>Note: the nosotros forms for -ar and -ir are the same as the present tense. Context tells you which one it is.</p>
+<h2 id="preterito-indefinido-type-2-spelling-changes-yo-form-only">Type 2: Spelling changes (yo form only)</h2>
+<p>The endings are regular. Only the spelling changes, to keep the sound the same. <strong>They're pronounced like any regular verb.</strong></p>
+<ul><li>-car → -qué: buscar → busqué</li><li>-gar → -gué: llegar → llegué</li><li>-zar → -cé: empezar → empecé</li></ul>
+<h2 id="preterito-indefinido-type-3-slipper-verbs">Type 3: Slipper verbs</h2>
+<p>Rule: <strong>-ir verbs only</strong>, and the stem changes in <strong>él and ellos only</strong>. Every other form is regular.</p>
+<ul><li>e → i: pedir → pidió / pidieron (also servir, repetir, sentir, preferir, seguir, vestirse, mentir)</li><li>o → u: dormir → durmió / durmieron (also morir)</li></ul>
+<p>Example: dormí, dormiste, <strong>durmió</strong>, dormimos, <strong>durmieron</strong></p>
+<h2 id="preterito-indefinido-set-b-irregular-endings-u-i-j-groups">Set B: Irregular endings (U, I, J groups)</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>U and I groups</th><th>J group</th></tr></thead><tbody><tr><td>yo</td><td>-e</td><td>-e</td></tr><tr><td>tú</td><td>-iste</td><td>-iste</td></tr><tr><td>él</td><td>-o</td><td>-o</td></tr><tr><td>nosotros</td><td>-imos</td><td>-imos</td></tr><tr><td>ellos</td><td>-ieron</td><td><strong>-eron</strong></td></tr></tbody></table></div>
+<p>Rule: <strong>no accents</strong>, so the stress goes on the second-to-last syllable: TU-ve, DI-jo.</p>
+<p>Rule: the J group drops the i in the ellos form. It's always dijeron, never <del>dijieron</del>.</p>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Verb → stem</th></tr></thead><tbody><tr><td>U</td><td>tener → tuv-, estar → estuv-, poder → pud-, poner → pus-, saber → sup-, andar → anduv-, haber → hub-</td></tr><tr><td>I</td><td>hacer → hic-, querer → quis-, venir → vin-</td></tr><tr><td>J</td><td>decir → dij-, traer → traj-, every -ducir verb → -duj- (conducir, traducir, producir)</td></tr></tbody></table></div>
+<p>One exception: hacer becomes <strong>hizo</strong> in the él form (not <del>hico</del>).</p>
+<h2 id="preterito-indefinido-type-5-ser-and-ir-identical">Type 5: Ser and Ir (identical)</h2>
+<p>fui, fuiste, fue, fuimos, fueron. You tell them apart by context.</p>
+<ul><li>Fui al mercado. (ir: I went)</li><li>Fui mesero. (ser: I was)</li></ul>
+<p>Dar works the same way (dí-style -er endings, no accents): di, diste, dio, dimos, dieron.</p>
+<div class="section section-trap">
+<h2 data-toc="Your common mistakes" id="preterito-indefinido-your-common-mistakes"><span class="section-label">Watch out</span>Your common mistakes</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td>dijieron, trajieron</td><td>dijeron, trajeron</td><td>J group uses -eron</td></tr><tr><td>trajé</td><td>traje</td><td>Set B has no accents</td></tr><tr><td>dorme / durmí</td><td>dormí</td><td>slipper verbs change only in él and ellos</td></tr><tr><td>me preferí</td><td>yo preferí</td><td>preferir isn't reflexive</td></tr><tr><td>me sientí</td><td>me sentí</td><td>slipper verbs change only in él and ellos</td></tr><tr><td>estuvieron enfermos</td><td>estaban enfermos</td><td>a state over time uses the imperfect (coming up later)</td></tr></tbody></table></div>
+</div>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="preterito-indefinido-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is it ser or ir? Use fui, fue, and so on.</li><li>Is it on the U/I/J list? Use the new stem with Set B (no accents; J group uses -eron).</li><li>Is it an -ir verb with a stem change, in the él or ellos form? Change e→i or o→u, then use Set A.</li><li>Is it -car/-gar/-zar in the yo form? Fix the spelling, then use Set A.</li><li>Anything else: use Set A.</li></ol>
+</div>
+<h2 id="preterito-indefinido-full-u-i-j-verb-list">Full U / I / J Verb List</h2>
+<p>Compounds inherit the parent verb's stem: obtener → obtuve, just like tener → tuve.</p>
+<p>All of these use Set B endings: <strong>-e, -iste, -o, -imos, -ieron</strong>. The J group uses <strong>-eron</strong> instead of -ieron. There are <strong>no accents</strong> on yo or él.</p>
+<h3 id="preterito-indefinido-u-group-23">U group (23)</h3>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Preterite stem</th><th>yo / él</th><th>Meaning</th></tr></thead><tbody><tr><td>tener</td><td>tener → tuv-</td><td>tuve / tuvo</td><td>to have</td></tr><tr><td>obtener</td><td>obtener → obtuv-</td><td>obtuve / obtuvo</td><td>to obtain</td></tr><tr><td>mantener</td><td>mantener → mantuv-</td><td>mantuve / mantuvo</td><td>to maintain</td></tr><tr><td>contener</td><td>contener → contuv-</td><td>contuve / contuvo</td><td>to contain</td></tr><tr><td>detener</td><td>detener → detuv-</td><td>detuve / detuvo</td><td>to stop / detain</td></tr><tr><td>sostener</td><td>sostener → sostuv-</td><td>sostuve / sostuvo</td><td>to hold up / sustain</td></tr><tr><td>retener</td><td>retener → retuv-</td><td>retuve / retuvo</td><td>to retain</td></tr><tr><td>entretener</td><td>entretener → entretuv-</td><td>entretuve / entretuvo</td><td>to entertain</td></tr><tr><td>estar</td><td>estar → estuv-</td><td>estuve / estuvo</td><td>to be</td></tr><tr><td>andar</td><td>andar → anduv-</td><td>anduve / anduvo</td><td>to walk</td></tr><tr><td>poder</td><td>poder → pud-</td><td>pude / pudo</td><td>to be able</td></tr><tr><td>poner</td><td>poner → pus-</td><td>puse / puso</td><td>to put</td></tr><tr><td>componer</td><td>componer → compus-</td><td>compuse / compuso</td><td>to compose</td></tr><tr><td>proponer</td><td>proponer → propus-</td><td>propuse / propuso</td><td>to propose</td></tr><tr><td>suponer</td><td>suponer → supus-</td><td>supuse / supuso</td><td>to suppose</td></tr><tr><td>imponer</td><td>imponer → impus-</td><td>impuse / impuso</td><td>to impose</td></tr><tr><td>disponer</td><td>disponer → dispus-</td><td>dispuse / dispuso</td><td>to arrange</td></tr><tr><td>exponer</td><td>exponer → expus-</td><td>expuse / expuso</td><td>to expose / exhibit</td></tr><tr><td>oponer</td><td>oponer → opus-</td><td>opuse / opuso</td><td>to oppose</td></tr><tr><td>posponer</td><td>posponer → pospus-</td><td>pospuse / pospuso</td><td>to postpone</td></tr><tr><td>saber</td><td>saber → sup-</td><td>supe / supo</td><td>to know (preterite often means &quot;found out&quot;)</td></tr><tr><td>haber</td><td>haber → hub-</td><td>hube / hubo</td><td>there was / to have (auxiliary)</td></tr><tr><td>caber</td><td>caber → cup-</td><td>cupe / cupo</td><td>to fit</td></tr></tbody></table></div>
+<h3 id="preterito-indefinido-i-group-10">I group (10)</h3>
+<p><strong>Hacer</strong> and its compounds change c to z in the él form: hice, but <strong>hizo</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Preterite stem</th><th>yo / él</th><th>Meaning</th></tr></thead><tbody><tr><td>hacer</td><td>hacer → hic-</td><td>hice / hizo</td><td>to do / make</td></tr><tr><td>deshacer</td><td>deshacer → deshic-</td><td>deshice / deshizo</td><td>to undo</td></tr><tr><td>rehacer</td><td>rehacer → rehic-</td><td>rehice / rehizo</td><td>to redo</td></tr><tr><td>satisfacer</td><td>satisfacer → satisfic-</td><td>satisfice / satisfizo</td><td>to satisfy</td></tr><tr><td>querer</td><td>querer → quis-</td><td>quise / quiso</td><td>to want (preterite can mean &quot;tried&quot;; no quiso means &quot;refused&quot;)</td></tr><tr><td>venir</td><td>venir → vin-</td><td>vine / vino</td><td>to come</td></tr><tr><td>prevenir</td><td>prevenir → previn-</td><td>previne / previno</td><td>to prevent</td></tr><tr><td>convenir</td><td>convenir → convin-</td><td>convine / convino</td><td>to agree / be suitable</td></tr><tr><td>intervenir</td><td>intervenir → intervin-</td><td>intervine / intervino</td><td>to intervene</td></tr><tr><td>provenir</td><td>provenir → provin-</td><td>provine / provino</td><td>to come from</td></tr></tbody></table></div>
+<h3 id="preterito-indefinido-j-group-15">J group (15)</h3>
+<p>Every <strong>-ducir</strong> verb belongs here (conducir, producir, traducir, and so on). Any verb whose stem ends in <strong>j</strong> drops the i in ellos: <strong>dijeron</strong>, not <del>dijieron</del>. Same pattern for trajeron, condujeron, and the rest of this group.</p>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Preterite stem</th><th>yo / él</th><th>Meaning</th></tr></thead><tbody><tr><td>decir</td><td>decir → dij-</td><td>dije / dijo</td><td>to say / tell</td></tr><tr><td>predecir</td><td>predecir → predij-</td><td>predije / predijo</td><td>to predict</td></tr><tr><td>contradecir</td><td>contradecir → contradij-</td><td>contradije / contradijo</td><td>to contradict</td></tr><tr><td>bendecir</td><td>bendecir → bendij-</td><td>bendije / bendijo</td><td>to bless</td></tr><tr><td>traer</td><td>traer → traj-</td><td>traje / trajo</td><td>to bring</td></tr><tr><td>atraer</td><td>atraer → atraj-</td><td>atraje / atrajo</td><td>to attract</td></tr><tr><td>distraer</td><td>distraer → distraj-</td><td>distraje / distrajo</td><td>to distract</td></tr><tr><td>contraer</td><td>contraer → contraj-</td><td>contraje / contrajo</td><td>to contract</td></tr><tr><td>extraer</td><td>extraer → extraj-</td><td>extraje / extrajo</td><td>to extract</td></tr><tr><td>conducir</td><td>conducir → conduj-</td><td>conduje / condujo</td><td>to drive</td></tr><tr><td>producir</td><td>producir → produj-</td><td>produje / produjo</td><td>to produce</td></tr><tr><td>traducir</td><td>traducir → traduj-</td><td>traduje / tradujo</td><td>to translate</td></tr><tr><td>reducir</td><td>reducir → reduj-</td><td>reduje / redujo</td><td>to reduce</td></tr><tr><td>introducir</td><td>introducir → introduj-</td><td>introduje / introdujo</td><td>to introduce / insert</td></tr><tr><td>deducir</td><td>deducir → deduj-</td><td>deduje / dedujo</td><td>to deduce</td></tr></tbody></table></div>
+<h3 id="preterito-indefinido-look-alikes-that-are-not-set-b">Look-alikes that are NOT Set B</h3>
+<p><strong>Dar</strong> and <strong>ver</strong> look irregular, but they take the regular -er/-ir endings with no accents:</p>
+<ul><li>dar → di, diste, dio, dimos, dieron</li><li>ver → vi, viste, vio, vimos, vieron</li></ul>
+<p><strong>Ser</strong> and <strong>ir</strong> share one set of forms: fui, fuiste, fue, fuimos, fueron.</p>
+</article>
+
+<article class="guide" id="guide-preterito-vs-imperfecto" role="tabpanel" aria-labelledby="tab-preterito-vs-imperfecto" data-source="preterito-vs-imperfecto-when-to-use-each.md" hidden>
+<h1 id="preterito-vs-imperfecto-preterito-vs-imperfecto-when-to-use-each">Pretérito vs. Imperfecto: When to Use Each</h1>
+<p class="callout callout-core"><strong>Core rule:</strong> pretérito is a completed event with a boundary — a snapshot. Imperfecto is ongoing, habitual, or background with no boundary — the video.</p>
+<p>For pretérito conjugations, see the <em>Pretérito Indefinido</em> study guide. Imperfecto conjugations are later in this guide; there are only three irregulars.</p>
+<div class="section section-rule">
+<h2 data-toc="The rules" id="preterito-vs-imperfecto-the-rules"><span class="section-label">Rules</span>The rules</h2>
+<div class="table-wrap"><table><thead><tr><th>Pretérito — snapshot</th><th>Imperfecto — video</th></tr></thead><tbody><tr><td>A single completed action. <em>Ayer llegué a las ocho.</em></td><td>Habitual or repeated actions (used to / would). <em>Jugaba fútbol todos los sábados.</em></td></tr><tr><td>An action with a stated duration or count (<em>tres días, dos veces</em>). <em>Trabajé tres días.</em></td><td>Background and description. <em>La casa era grande y su familia estaba allí.</em></td></tr><tr><td>A sequence of events (then, then). <em>Cenamos y después vimos una película.</em></td><td>Time and age. <em>Eran las ocho</em> (plural, unless it is <em>Era la una</em>). <em>Tenía diez años.</em></td></tr><tr><td>A beginning or end. <em>Empezó a llover. Terminó la cena.</em></td><td>Weather as setting. <em>Llovía y hacía frío.</em></td></tr><tr><td>An interrupting action. <em>Su madre llamó.</em></td><td>Physical and emotional states. <em>Estaba cansado, pero era feliz.</em></td></tr><tr><td>A change or reaction at a moment. <em>Cuando vio el regalo, se puso feliz.</em></td><td>An ongoing action that gets interrupted. <em>Cenábamos cuando...</em></td></tr><tr><td></td><td>Simultaneous ongoing actions (<em>mientras</em>). <em>Mientras ella cocinaba, nosotros hablábamos.</em></td></tr><tr><td></td><td>&quot;Was going to&quot;: <em>iba a</em> + infinitive. <em>Iba a salir.</em></td></tr></tbody></table></div>
+</div>
+<h2 id="preterito-vs-imperfecto-signal-words-hints-not-rules">Signal words (hints, not rules)</h2>
+<div class="table-wrap"><table><thead><tr><th>Pretérito</th><th>Imperfecto</th></tr></thead><tbody><tr><td>ayer, anoche, el año pasado</td><td>siempre, todos los días / sábados</td></tr><tr><td>una vez, de repente, de pronto</td><td>cada, a menudo, mientras</td></tr><tr><td>el lunes, a las cinco</td><td>de niño / cuando era niño</td></tr><tr><td></td><td>generalmente, normalmente</td></tr></tbody></table></div>
+<p>Caution: these are hints, not rules. The meaning wins. <em>Ayer</em> often points to pretérito, but you still say <strong>Ayer llovía cuando salí</strong> — the rain is the background, and <em>salí</em> is the snapshot.</p>
+<h2 id="preterito-vs-imperfecto-the-interruption-pattern">The interruption pattern</h2>
+<p>Formula: <strong>[imperfecto] cuando [pretérito]</strong>.</p>
+<p>The ongoing action takes imperfecto. The action that cuts in takes pretérito.</p>
+<ul><li>Cenábamos cuando llamó su madre.</li><li>Yo dormía cuando llegó mi novia.</li><li>Iba a salir, pero empezó a llover.</li></ul>
+<h2 id="preterito-vs-imperfecto-storytelling-template">Storytelling template</h2>
+<p>Imperfecto sets the scene. Pretérito moves the plot forward.</p>
+<p>Era un sábado por la noche y toda la familia de mi novia estaba en casa. Su madre preparaba la cena y nosotros hablábamos en la cocina. De repente llegó su hermana con un pastel, y todos nos sentamos a la mesa. Cenamos juntos y después vimos una película.</p>
+<p>Scene: <em>era, estaba, preparaba, hablábamos</em>. Plot: <em>llegó, nos sentamos, cenamos, vimos</em>.</p>
+<h2 id="preterito-vs-imperfecto-exceptions-verbs-that-change-meaning">Exceptions: verbs that change meaning</h2>
+<p>The tense picks the meaning. Learn these as pairs, not as translations of a single English word.</p>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Pretérito</th><th>Imperfecto</th></tr></thead><tbody><tr><td>conocer</td><td>met. <em>Conocí a su hermana anoche.</em></td><td>knew. <em>Conocía a su familia.</em></td></tr><tr><td>saber</td><td>found out. <em>Supe la noticia ayer.</em></td><td>knew. <em>Sabía que vivían en Texas.</em></td></tr><tr><td>querer</td><td>tried. <em>Quise llamarla.</em> Refused: <strong>no quiso</strong>. <em>No quiso salir.</em></td><td>wanted. <em>Quería ir a la cena.</em></td></tr><tr><td>poder</td><td>managed to. <em>Pude terminar el trabajo.</em> Failed: <strong>no pudo</strong>. <em>No pudo venir.</em></td><td>was able (had the ability). <em>Podía tocar la guitarra.</em></td></tr><tr><td>tener que</td><td>had to, and did. <em>Tuve que trabajar el sábado.</em></td><td>was supposed to. <em>Tenía que trabajar, pero no fui.</em></td></tr></tbody></table></div>
+<p><strong>ser, estar, and tener</strong> describing states are usually imperfecto, unless the state was bounded:</p>
+<ul><li>Fue un día largo. (that day, as a completed event)</li><li>Estuve enfermo tres días. (a closed stretch of time)</li><li>Tuve miedo en ese momento. (a reaction at a moment)</li></ul>
+<p>Compare: <em>Estaba enfermo</em> (that's the background) vs. <em>Estuve enfermo tres días</em> (that's the count).</p>
+<h2 id="preterito-vs-imperfecto-imperfecto-conjugation">Imperfecto conjugation</h2>
+<p>The endings are almost perfectly regular. For <em>-ar</em>, only nosotros has a written accent (<em>hablábamos</em>). For <em>-er/-ir</em>, every form has a written accent on the <em>í</em> (<em>comía, comías, comía, comíamos, comían</em>).</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>-ar (hablar)</th><th>-er / -ir (comer, vivir)</th></tr></thead><tbody><tr><td>yo</td><td>-aba (hablaba)</td><td>-ía (comía, vivía)</td></tr><tr><td>tú</td><td>-abas</td><td>-ías</td></tr><tr><td>él / ella / usted</td><td>-aba</td><td>-ía</td></tr><tr><td>nosotros</td><td>-ábamos</td><td>-íamos</td></tr><tr><td>ellos / ustedes</td><td>-aban</td><td>-ían</td></tr></tbody></table></div>
+<p>Only <strong>three irregulars</strong>: ser, ir, and ver. No other verb is irregular in the imperfecto.</p>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>yo</th><th>tú</th><th>él</th><th>nosotros</th><th>ellos</th></tr></thead><tbody><tr><td>ser</td><td>era</td><td>eras</td><td>era</td><td>éramos</td><td>eran</td></tr><tr><td>ir</td><td>iba</td><td>ibas</td><td>iba</td><td>íbamos</td><td>iban</td></tr><tr><td>ver</td><td>veía</td><td>veías</td><td>veía</td><td>veíamos</td><td>veían</td></tr></tbody></table></div>
+<p>Rule: <em>ver</em> keeps the <em>e</em> (<em>veía</em>, never <del>vía</del>).</p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="preterito-vs-imperfecto-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is it time, age, weather as setting, or an unbounded physical or emotional state? Use imperfecto.</li><li>Is it habitual or repeated in the past (<em>todos los sábados</em>, used to / would)? Use imperfecto.</li><li>Is one action interrupting another? The ongoing action takes imperfecto; the interruption takes pretérito. Two ongoing actions at the same time (<em>mientras</em>) both take imperfecto. &quot;Was going to&quot; is <em>iba a</em> + infinitive (imperfecto).</li><li>Does a meaning-changing verb apply (<em>conocer, saber, querer, poder, tener que</em>)? Pick the meaning first, then the tense.</li><li>Anything else: if it is completed, sequenced, counted, bounded, or a change at a moment, use pretérito. If it is still background with no boundary, use imperfecto.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Your common mistakes" id="preterito-vs-imperfecto-your-common-mistakes"><span class="section-label">Watch out</span>Your common mistakes</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td>Cuando era un niño, yo juegué fútbol todos los sábados.</td><td>Cuando era un niño, yo <strong>jugaba</strong> fútbol todos los sábados.</td><td>Habitual past takes imperfecto. <em>Juegué</em> also isn't a form: the one-time pretérito would be <em>jugué</em>.</td></tr><tr><td>She was going to leave, but it started to rain. Her sister was preparing dinner. (left in English)</td><td><strong>Iba a salir</strong>, pero <strong>empezó</strong> a llover. Su hermana <strong>estaba preparando</strong> / <strong>preparaba</strong> la cena.</td><td>&quot;Was going to&quot; is <em>iba a</em> + infinitive. The rain is a beginning (<em>empezó</em>). The dinner is ongoing background.</td></tr></tbody></table></div>
+</div>
+<h2 id="preterito-vs-imperfecto-practice">Practice</h2>
+<p>Fill in the correct pretérito or imperfecto form. Answers are at the bottom.</p>
+<ol><li>Cuando era un niño, yo <span class="blank">_____</span> (jugar) fútbol todos los sábados.</li><li>Ayer mi novia <span class="blank">_____</span> (llegar) a las ocho.</li><li>Nosotros <span class="blank">_____</span> (cenar) cuando <span class="blank">_____</span> (llamar) su madre.</li><li>El año pasado nosotros <span class="blank">_____</span> (viajar) a Ecuador y <span class="blank">_____</span> (visitar) a su familia.</li><li><span class="blank">_____</span> (ser) las ocho y su hermana <span class="blank">_____</span> (tener) diez años.</li><li>Ella <span class="blank">_____</span> (ir) a salir, pero <span class="blank">_____</span> (empezar) a llover.</li><li>Ayer <span class="blank">_____</span> (llover) cuando nosotros <span class="blank">_____</span> (salir).</li><li>Anoche yo <span class="blank">_____</span> (conocer) a su hermano.</li><li>Anoche yo <span class="blank">_____</span> (dormir) ocho horas.</li><li>Mientras su madre <span class="blank">_____</span> (preparar) la cena, nosotros <span class="blank">_____</span> (hablar) en la cocina.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h3 data-toc="Answer key" id="preterito-vs-imperfecto-answer-key">Answer key</h3>
+<ol><li>jugaba — habitual (<em>todos los sábados</em>)</li><li>llegó — a single completed action</li><li>cenábamos, llamó — interruption pattern</li><li>viajamos, visitamos — a sequence of completed events</li><li>Eran, tenía — time (plural) and age</li><li>iba, empezó — <em>iba a</em> + a beginning</li><li>llovía, salimos — <em>ayer</em> is only a hint; the rain is background</li><li>conocí — <em>conocer</em> in pretérito means &quot;met&quot;</li><li>dormí — stated duration (<em>ocho horas</em>)</li><li>preparaba, hablábamos — two ongoing actions at the same time</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-el-futuro" role="tabpanel" aria-labelledby="tab-el-futuro" data-source="el-futuro-immediate-vs-simple-future.md" hidden>
+<h1 id="el-futuro-el-futuro-immediate-vs-simple-future">El Futuro: Immediate vs. Simple Future</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> Spanish talks about the future in two main ways. The <strong>immediate future</strong> (<em>ir + a + infinitive</em>) is for concrete, planned actions: &quot;I'm going to...&quot;. The <strong>simple future</strong> (one set of endings on the infinitive) is for predictions, distant plans, and guesses about the present: &quot;I will...&quot; / &quot;I wonder...&quot;.</p>
+<p class="callout callout-tip">Speech tip: in everyday conversation, especially in Latin America, <em>ir + a + infinitive</em> covers most plans. Use the simple future when you're predicting, guessing, or talking about the far future.</p>
+<div class="section section-rule">
+<h2 data-toc="The big picture: plans vs. predictions" id="el-futuro-the-big-picture-plans-vs-predictions"><span class="section-label">Rules</span>The big picture: plans vs. predictions</h2>
+<div class="table-wrap"><table><thead><tr><th>Context</th><th>Form to use</th><th>Example</th></tr></thead><tbody><tr><td>Concrete plans (tonight, this weekend)</td><td>Immediate future (<em>ir + a + infinitive</em>)</td><td>Voy a cenar con amigos.</td></tr><tr><td>Distant dreams or predictions (next decade)</td><td>Simple future</td><td>En 20 años, viviré en una casa cerca del mar.</td></tr><tr><td>Probability or wondering in the present (&quot;I wonder...&quot;)</td><td>Simple future</td><td>¿Qué hora será? (I wonder what time it is.)</td></tr></tbody></table></div>
+</div>
+<h2 id="el-futuro-immediate-future-ir-a-infinitive">Immediate future: <em>ir + a + infinitive</em></h2>
+<p>Formula: <strong>conjugated <em>ir</em> (present) + a + infinitive</strong>. Only <em>ir</em> changes; the second verb stays in the infinitive.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><em>ir</em></th><th>Example</th></tr></thead><tbody><tr><td>yo</td><td>voy</td><td>Voy a viajar a Virginia.</td></tr><tr><td>tú</td><td>vas</td><td>¿Vas a comprar comida?</td></tr><tr><td>él / ella / usted</td><td>va</td><td>Usted va a probar la comida callejera.</td></tr><tr><td>nosotros</td><td>vamos</td><td>Vamos a comprar una casa en Dallas.</td></tr><tr><td>ellos / ustedes</td><td>van</td><td>Ellos van a estudiar mucho.</td></tr></tbody></table></div>
+<p>Signal words: <strong>mañana, esta noche, este fin de semana, el próximo domingo, el próximo mes, el año que viene</strong>.</p>
+<h3 id="el-futuro-connecting-ideas-reasons-purposes-and-order">Connecting ideas: reasons, purposes, and order</h3>
+<p>To sound more fluent, link the plan to a reason or a purpose, and put steps in order.</p>
+<div class="table-wrap"><table><thead><tr><th>Connector</th><th>Use</th><th>Example</th></tr></thead><tbody><tr><td>porque + conjugated verb</td><td>reason (because)</td><td>Voy a ir a la fiesta porque es divertida.</td></tr><tr><td>para + infinitive / noun</td><td>purpose (in order to / for)</td><td>Mis amigos van a estudiar mucho para los exámenes.</td></tr><tr><td>primero, luego, después, finalmente</td><td>order of steps</td><td>Primero vamos a comer, luego vamos a caminar y finalmente vamos a regresar a casa.</td></tr></tbody></table></div>
+<h3 id="el-futuro-your-plans-from-class">Your plans from class</h3>
+<ul><li>El próximo domingo, mi novia y yo vamos a viajar a Virginia para visitar a mi familia.</li><li>Nosotros vamos a comprar una casa en Dallas porque tenemos la oportunidad.</li><li>El próximo fin de semana, vamos a comprar comida (alimentos / comestibles).</li><li>Voy a ir a la fiesta de Navidad del trabajo porque es un evento divertido y me gusta pasar tiempo con mis compañeros de trabajo (colegas).</li></ul>
+<p>Vocabulary: <strong>groceries</strong> = <em>la comida / los alimentos / los comestibles</em>. <strong>Coworkers</strong> = <em>los compañeros de trabajo / los colegas</em>.</p>
+<h2 id="el-futuro-simple-future-one-set-of-endings">Simple future: one set of endings</h2>
+<p>Rule: take the <strong>whole infinitive</strong> and add the endings. The endings are the <strong>same for -ar, -er, and -ir</strong> verbs.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Ending</th><th>hablar</th><th>comer</th><th>vivir</th></tr></thead><tbody><tr><td>yo</td><td>-é</td><td>hablaré</td><td>comeré</td><td>viviré</td></tr><tr><td>tú</td><td>-ás</td><td>hablarás</td><td>comerás</td><td>vivirás</td></tr><tr><td>él / ella / usted</td><td>-á</td><td>hablará</td><td>comerá</td><td>vivirá</td></tr><tr><td>nosotros</td><td>-emos</td><td>hablaremos</td><td>comeremos</td><td>viviremos</td></tr><tr><td>ellos / ustedes</td><td>-án</td><td>hablarán</td><td>comerán</td><td>vivirán</td></tr></tbody></table></div>
+<p>Accents: <strong>every form except nosotros</strong> has a written accent. No vosotros form is needed for you.</p>
+<p>Signal words: <strong>en diez años, en 2050, el año que viene, probablemente, algún día</strong>.</p>
+<h3 id="el-futuro-two-useful-extras">Two useful extras</h3>
+<ul><li><strong>habrá</strong> = &quot;there will be&quot; (<em>haber</em>). En 10 años habrá carros que puedan conducirse sin personas. (<em>puedan</em> is the present subjunctive: &quot;that can drive themselves&quot;.)</li><li><strong>seguir + gerundio</strong> = &quot;to keep doing&quot;. Seguiré viviendo en Dallas. (I'll keep living in Dallas.) The gerundio is <em>viviendo, trabajando, estudiando</em>.</li></ul>
+<h3 id="el-futuro-your-predictions-from-class">Your predictions from class</h3>
+<ul><li>¿Dónde vivirás? Viviré en Dallas, a 15 minutos de donde vivo.</li><li>¿Dónde vivirás en 10 años? Probablemente seguiré viviendo en Dallas.</li><li>¿Cómo será tu rutina diaria? Será muy similar <strong>a</strong> mi rutina actual. (<em>similar a</em>, not <del>similar como</del>)</li></ul>
+<h2 id="el-futuro-irregular-stems-3-patterns">Irregular stems: 3 patterns</h2>
+<p>Only the <strong>stem</strong> changes. The endings are always the same: <strong>-é, -ás, -á, -emos, -án</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Rule</th><th>Verb → stem</th><th>yo form</th></tr></thead><tbody><tr><td>1. Drop the vowel</td><td>Drop the <em>e</em> or <em>i</em> before the <em>r</em></td><td>poder → podr-</td><td>podré</td></tr><tr><td></td><td></td><td>haber → habr-</td><td>habrá (there will be)</td></tr><tr><td></td><td></td><td>saber → sabr-</td><td>sabré</td></tr><tr><td></td><td></td><td>caber → cabr-</td><td>cabré</td></tr><tr><td></td><td></td><td>querer → querr-</td><td>querré</td></tr><tr><td>2. Swap the vowel for <em>d</em></td><td>Replace the <em>e</em> or <em>i</em> before the <em>r</em> with <em>d</em></td><td>tener → tendr-</td><td>tendré</td></tr><tr><td></td><td></td><td>venir → vendr-</td><td>vendré</td></tr><tr><td></td><td></td><td>poner → pondr-</td><td>pondré</td></tr><tr><td></td><td></td><td>salir → saldr-</td><td>saldré</td></tr><tr><td></td><td></td><td>valer → valdr-</td><td>valdré</td></tr><tr><td>3. Short stems (2 exceptions)</td><td>The stem shrinks</td><td>hacer → har-</td><td>haré</td></tr><tr><td></td><td></td><td>decir → dir-</td><td>diré</td></tr></tbody></table></div>
+<p>Notes:</p>
+<ul><li><em>querer</em> drops the <em>e</em> and doubles the <em>r</em>: querré.</li><li>The core four from class: <strong>hacer → har-</strong>, <strong>tener → tendr-</strong>, <strong>decir → dir-</strong>, <strong>poder → podr-</strong>.</li><li>Compounds inherit the parent's stem: mantener → mantendré, componer → compondré, deshacer → desharé.</li></ul>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="el-futuro-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is it a concrete, planned action (tonight, this weekend, next week)? Use <em>ir + a + infinitive</em>.</li><li>Is it a prediction, a distant dream, or a guess about right now (&quot;I wonder...&quot;)? Use the simple future.</li><li>For the simple future: is the verb on the irregular list? Change the stem, then add the endings.</li><li>Anything else: keep the full infinitive and add the endings.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="el-futuro-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td>voy viajar</td><td>voy <strong>a</strong> viajar</td><td><em>ir + a + infinitive</em> always needs <em>a</em></td></tr><tr><td>voy a voy</td><td>voy <strong>a ir</strong></td><td>the second verb stays in the infinitive</td></tr><tr><td>hablara</td><td>hablaré</td><td>yo needs the accent: -é</td></tr><tr><td>hablaremos with accent</td><td>hablaremos</td><td>nosotros has no accent</td></tr><tr><td>teneré, hacéré</td><td>tendré, haré</td><td>irregular stems</td></tr><tr><td>similar como</td><td>similar <strong>a</strong></td><td>&quot;similar to&quot; is <em>similar a</em></td></tr></tbody></table></div>
+</div>
+<h2 id="el-futuro-practice">Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<h3 id="el-futuro-part-1-the-weekend-plan-ir-a-infinitive">Part 1: The weekend plan (<em>ir + a + infinitive</em>)</h3>
+<p>Complete the paragraph with the correct form of <em>ir + a</em> and the verb in parentheses.</p>
+<p>Este fin de semana, mi amiga y yo 1. <span class="blank">_____</span> (explorar) un lugar nuevo. Primero, nosotros 2. <span class="blank">_____</span> (comer) en un restaurante pequeño en el centro. Yo 3. <span class="blank">_____</span> (pedir) unos tacos al pastor porque me encantan. Después, mi amiga 4. <span class="blank">_____</span> (comprar) artesanías en el mercado. Finalmente, nosotros 5. <span class="blank">_____</span> (regresar) a casa muy cansados pero felices.</p>
+<h3 id="el-futuro-part-2-logical-connectors-speaking">Part 2: Logical connectors (speaking)</h3>
+<p>Finish each sentence out loud by adding a reason, a place, or a purpose.</p>
+<ol><li>Mañana voy a levantarme temprano porque...</li><li>El próximo verano, mi familia va a viajar a...</li><li>Esta noche, yo no voy a cocinar porque...</li><li>Mis amigos van a estudiar mucho este semestre para...</li></ol>
+<p>Then list five things you're going to do in the next six months (<em>Voy a viajar a..., Voy a aprender a...</em>) and explain each one with <em>porque</em>.</p>
+<h3 id="el-futuro-part-3-mini-project-travel-agent-speaking">Part 3: Mini-project: travel agent (speaking)</h3>
+<p>You're a travel agent planning a 3-day trip to Mexico City for a client. Tell the client what they are going to see and do, using <em>usted</em> and <em>primero, luego, finalmente</em>.</p>
+<ul><li>Day 1: Usted (ir) al Museo Frida Kahlo.</li><li>Day 2: Usted (caminar) por el Bosque de Chapultepec.</li><li>Day 3: Usted (probar) la comida callejera en un tianguis.</li></ul>
+<h3 id="el-futuro-part-4-predictions-speaking-simple-future">Part 4: Predictions (speaking, simple future)</h3>
+<p>Answer out loud, using the simple future.</p>
+<ol><li>¿Dónde vivirás en 10 años?</li><li>¿Qué innovaciones tecnológicas habrá en 2050?</li><li>¿Cómo será tu rutina diaria?</li><li>¿Qué harás el próximo año?</li><li>¿Seguirás estudiando español?</li></ol>
+<h3 id="el-futuro-part-5-irregular-stems">Part 5: Irregular stems</h3>
+<p>Write the yo form in the simple future.</p>
+<ol><li>hacer → <span class="blank">_____</span></li><li>tener → <span class="blank">_____</span></li><li>decir → <span class="blank">_____</span></li><li>poder → <span class="blank">_____</span></li><li>salir → <span class="blank">_____</span></li><li>venir → <span class="blank">_____</span></li><li>querer → <span class="blank">_____</span></li><li>poner → <span class="blank">_____</span></li></ol>
+<h2 id="el-futuro-reading-un-viaje-inolvidable">Reading: Un Viaje Inolvidable</h2>
+<p>Lee el texto y subraya las frases en el futuro.</p>
+<p>El próximo mes, mi amiga Elena y yo vamos a viajar a la Ciudad de México. Primero, vamos a visitar el Castillo de Chapultepec para ver la vista de la ciudad. Yo sé que será un viaje increíble porque hay mucha cultura.</p>
+<p>En el mercado, nosotros vamos a hablar con los marchantes para comprar frutas frescas. Yo le pediré un &quot;pilón&quot; al vendedor si compro muchas naranjas. Elena dice que ella comprará artesanías y recuerdos para su familia.</p>
+<p>Por la noche, iremos a una taquería famosa. Yo voy a probar los tacos de suadero y ella comerá tacos al pastor. ¡Estoy segura de que nos divertiremos mucho!</p>
+<h3 id="el-futuro-comprension-de-lectura">Comprensión de lectura</h3>
+<ol><li>¿Qué van a hacer en el mercado?</li><li>¿Qué hará el narrador si compra muchas naranjas?</li><li>¿A dónde irán por la noche?</li></ol>
+<p>Then sort every future phrase you underlined into two groups: <em>ir + a + infinitive</em> and simple future.</p>
+<h3 id="el-futuro-vocabulario-cultural-mexico">Vocabulario cultural (México)</h3>
+<ul><li><strong>Marchante:</strong> a common word for both the seller and the customer at a market.</li><li><strong>El pilón:</strong> the little extra a vendor gives you for free (like an extra grape or lime), or a taste of something.</li><li><strong>Suadero:</strong> a cut of beef very popular and specific to taquerías in Mexico.</li></ul>
+<h2 id="el-futuro-tarea">Tarea</h2>
+<h3 id="el-futuro-task-1-verdadero-o-falso">Task 1: Verdadero o falso</h3>
+<p>Listen to the audio and answer. If it's false, correct it using the future tense.</p>
+<ol><li>¿Verdadero o falso? El narrador va a ir al tianguis el sábado.</li><li>¿Verdadero o falso? Él comprará aguacates y cilantro.</li><li>¿Verdadero o falso? Carlos y el narrador van a tomar un café al final.</li></ol>
+<h3 id="el-futuro-task-2-categorize-the-future">Task 2: Categorize the future</h3>
+<p>Divide the actions you heard into two categories.</p>
+<div class="table-wrap"><table><thead><tr><th>Planes concretos (<em>ir + a + infinitive</em>)</th><th>Predicciones / intenciones (futuro simple)</th></tr></thead><tbody><tr><td>1. Voy a ir...</td><td>1. Compraré...</td></tr><tr><td>2. <span class="blank">_____</span></td><td>2. <span class="blank">_____</span></td></tr><tr><td>3. <span class="blank">_____</span></td><td>3. <span class="blank">_____</span></td></tr></tbody></table></div>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="el-futuro-clave">Clave</h2>
+<p><strong>Part 1</strong></p>
+<ol><li>vamos a explorar — <em>mi amiga y yo</em> = nosotros</li><li>vamos a comer — <em>nosotros</em></li><li>voy a pedir — <em>yo</em></li><li>va a comprar — <em>mi amiga</em> = ella</li><li>vamos a regresar — <em>nosotros</em></li></ol>
+<p><strong>Part 2 (sample answers from class)</strong></p>
+<ol><li>...porque tengo que ir a trabajar.</li><li>...a la playa.</li><li>...porque pedí comida de nuestro restaurante favorito.</li><li>...para los exámenes. (<em>para aprobar los exámenes</em> is also natural.)</li></ol>
+<p><strong>Part 3 (sample)</strong></p>
+<p>Primero, el día uno, usted va a ir al Museo Frida Kahlo. Luego, el día dos, usted va a caminar por el Bosque de Chapultepec. Finalmente, el día tres, usted va a probar la comida callejera en un tianguis.</p>
+<p><strong>Part 5</strong></p>
+<ol><li>haré</li><li>tendré</li><li>diré</li><li>podré</li><li>saldré</li><li>vendré</li><li>querré</li><li>pondré</li></ol>
+<p><strong>Reading: future phrases</strong></p>
+<ul><li><em>ir + a + infinitive</em>: vamos a viajar, vamos a visitar, vamos a hablar, voy a probar</li><li>Simple future: será, pediré, comprará, iremos, comerá, nos divertiremos</li></ul>
+<p><strong>Comprensión de lectura</strong></p>
+<ol><li>Van a hablar con los marchantes para comprar frutas frescas.</li><li>Le pedirá un &quot;pilón&quot; al vendedor.</li><li>Irán a una taquería famosa.</li></ol>
+<p><strong>Tarea</strong></p>
+<p>The answers depend on the audio, which isn't in the lesson notes, so check these with your tutor after listening.</p>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-cognates" role="tabpanel" aria-labelledby="tab-cognates" data-source="spanish-english-cognates-study-guide.md" hidden>
+<h1 id="cognates-spanish-english-cognates-study-guide">Spanish–English Cognates – Study Guide</h1>
+<p>Words that look and mean almost the same in Spanish and English. <strong>250 true cognates</strong>, ordered by how often they're used in everyday spoken Spanish, plus a short list of false friends to avoid.</p>
+<h2 id="cognates-1-conversion-patterns">1. Conversion patterns</h2>
+<p>Learn the rule once and you unlock hundreds of words. Gender follows the ending.</p>
+<div class="table-wrap"><table><thead><tr><th>English ending</th><th>Spanish ending</th><th>Gender</th><th>Examples</th></tr></thead><tbody><tr><td>-tion</td><td>-ción</td><td><strong>always fem. (la)</strong></td><td>nation → la nación · information → la información · conversation → la conversación</td></tr><tr><td>-sion</td><td>-sión</td><td><strong>always fem. (la)</strong></td><td>decision → la decisión · television → la televisión · vision → la visión</td></tr><tr><td>-ty</td><td>-dad</td><td><strong>always fem. (la)</strong></td><td>university → la universidad · opportunity → la oportunidad · reality → la realidad</td></tr><tr><td>-ence / -ance</td><td>-encia / -ancia</td><td><strong>fem. (la)</strong></td><td>experience → la experiencia · patience → la paciencia · distance → la distancia</td></tr><tr><td>-ment</td><td>-mento</td><td><strong>masc. (el)</strong></td><td>moment → el momento · document → el documento · apartment → el apartamento</td></tr><tr><td>-ist</td><td>-ista</td><td><strong>same form for el/la</strong></td><td>artist → el/la artista · tourist → el/la turista · dentist → el/la dentista</td></tr><tr><td>-ary</td><td>-ario</td><td>adj. -ario/-aria; nouns usually el</td><td>necessary → necesario · dictionary → el diccionario · anniversary → el aniversario</td></tr><tr><td>-ous</td><td>-oso</td><td>adj. -oso/-osa</td><td>famous → famoso · nervous → nervioso · delicious → delicioso</td></tr><tr><td>-ic / -ical</td><td>-ico</td><td>adj. -ico/-ica</td><td>romantic → romántico · fantastic → fantástico · political → político</td></tr><tr><td>-ive</td><td>-ivo</td><td>adj. -ivo/-iva</td><td>positive → positivo · creative → creativo · active → activo</td></tr><tr><td>-al</td><td>-al</td><td>adj. same for m/f</td><td>normal → normal · special → especial · natural → natural</td></tr><tr><td>-ble</td><td>-ble</td><td>adj. same for m/f</td><td>possible → posible · terrible → terrible · incredible → increíble</td></tr><tr><td>-ent / -ant</td><td>-ente / -ante</td><td>adj. same for m/f</td><td>different → diferente · intelligent → inteligente · important → importante</td></tr><tr><td>-ly</td><td>-mente</td><td>adverb (no gender)</td><td>really → realmente · exactly → exactamente · probably → probablemente</td></tr><tr><td>-ize</td><td>-izar</td><td>verb (-ar)</td><td>organize → organizar · utilize → utilizar · analyze → analizar</td></tr><tr><td>-ate (verb)</td><td>-ar</td><td>verb (-ar)</td><td>celebrate → celebrar · create → crear · participate → participar</td></tr></tbody></table></div>
+<p><strong>Exceptions &amp; gotchas</strong></p>
+<ul><li><strong>-ma words from Greek are masculine:</strong> el problema, el sistema, el programa, el tema, el clima, el drama. Also el mapa, el planeta, el día.</li><li><strong>la foto, la radio, la mano</strong> are feminine even though they end in -o.</li><li><strong>-ly → -mente</strong> is built on the feminine adjective: rápida → rápidamente, perfecta → perfectamente.</li><li><strong>-ize → -izar</strong> has exceptions: realize ≠ <em>realizar</em> (see false friends below). &quot;To realize&quot; is <strong>darse cuenta</strong>.</li><li><strong>Spelling shifts:</strong> ph → f (foto, teléfono), th → t (teatro), double letters usually become single (posible, comunicar, profesión). Exceptions are cc (acción) and rr (guitarra).</li><li><strong>Initial s + consonant gets an e-:</strong> student → estudiante, special → especial, Spain → España.</li></ul>
+<p class="callout callout-tip"><strong>Pronunciation tip:</strong> Spanish stresses different syllables than English. Words ending in a consonant other than n or s stress the <strong>last</strong> syllable: hos-pi-<strong>TAL</strong>, a-ni-<strong>MAL</strong>, ho-<strong>TEL</strong>, co-<strong>LOR</strong>, nor-<strong>MAL</strong>. Otherwise the stress is on the second-to-last syllable unless there's an accent mark: <strong>mú</strong>-si-ca, te-<strong>lé</strong>-fo-no, in-for-ma-<strong>ción</strong>.</p>
+<h2 id="cognates-2-cognates-by-frequency">2. Cognates by frequency</h2>
+<p><strong>Source:</strong> Hermit Dave, <em>FrequencyWords</em>, Spanish 50k list (2018), built from OpenSubtitles movie and TV subtitles: https://github.com/hermitdave/FrequencyWords (content/2018/es/es_50k.txt). Subtitles are a good stand-in for everyday spoken Spanish.</p>
+<p><strong>How &quot;Rank&quot; works:</strong> It's the word's position in that list (1 = most common word in Spanish). Each entry uses the best rank among its common forms: plurals and feminine forms for nouns and adjectives, and the infinitive plus <em>yo</em>/<em>él</em> present and participle for verbs. When a form other than the headword set the rank, the Notes show &quot;rank via ...&quot;. Ranks are approximate. Some words get a boost from a second meaning or a fixed phrase, such as <em>parte</em> in <em>de parte de</em>, <em>caso</em> in <em>en caso de</em>, or <em>lista</em>, which also means &quot;ready.&quot;</p>
+<p><strong>Notes key:</strong> el/la = noun gender (nouns have no &quot;noun&quot; label). adj. = adjective, change -o → -a for feminine unless it ends in -e, -l, or a consonant. verb = verb (infinitive). adv. = adverb.</p>
+<h3 id="cognates-tier-1-top-1-000-words-77-cognates">Tier 1: Top 1,000 words (77 cognates)</h3>
+<p>These are core conversation words. Use them freely.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Rank</th><th>Spanish</th><th>English</th><th>Notes</th></tr></thead><tbody><tr><td style="text-align:right">167</td><td><strong>momento</strong></td><td>moment</td><td>el</td></tr><tr><td style="text-align:right">196</td><td><strong>mamá</strong></td><td>mom</td><td>la</td></tr><tr><td style="text-align:right">198</td><td><strong>papá</strong></td><td>dad</td><td>el</td></tr><tr><td style="text-align:right">204</td><td><strong>necesitar</strong></td><td>need</td><td>verb · cf. &quot;necessitate&quot; · rank via <em>necesito</em></td></tr><tr><td style="text-align:right">211</td><td><strong>parte</strong></td><td>part</td><td>la</td></tr><tr><td style="text-align:right">221</td><td><strong>realmente</strong></td><td>really</td><td>adv.</td></tr><tr><td style="text-align:right">229</td><td><strong>importar</strong></td><td>matter; import</td><td>verb · &quot;No importa&quot; = it doesn't matter · rank via <em>importa</em></td></tr><tr><td style="text-align:right">239</td><td><strong>serio</strong></td><td>serious</td><td>adj.</td></tr><tr><td style="text-align:right">241</td><td><strong>idea</strong></td><td>idea</td><td>la</td></tr><tr><td style="text-align:right">244</td><td><strong>problema</strong></td><td>problem</td><td>el (masc. despite -a)</td></tr><tr><td style="text-align:right">245</td><td><strong>hora</strong></td><td>hour</td><td>la</td></tr><tr><td style="text-align:right">254</td><td><strong>familia</strong></td><td>family</td><td>la</td></tr><tr><td style="text-align:right">256</td><td><strong>policía</strong></td><td>police; police officer</td><td>la policía (force); el/la policía (officer)</td></tr><tr><td style="text-align:right">288</td><td><strong>caso</strong></td><td>case</td><td>el</td></tr><tr><td style="text-align:right">299</td><td><strong>persona</strong></td><td>person</td><td>la (always fem., even for a man) · rank via <em>personas</em></td></tr><tr><td style="text-align:right">311</td><td><strong>rápido</strong></td><td>rapid; fast</td><td>adj.</td></tr><tr><td style="text-align:right">314</td><td><strong>historia</strong></td><td>history; story</td><td>la</td></tr><tr><td style="text-align:right">342</td><td><strong>minuto</strong></td><td>minute</td><td>el · rank via <em>minutos</em></td></tr><tr><td style="text-align:right">348</td><td><strong>realidad</strong></td><td>reality</td><td>la</td></tr><tr><td style="text-align:right">353</td><td><strong>importante</strong></td><td>important</td><td>adj.</td></tr><tr><td style="text-align:right">388</td><td><strong>único</strong></td><td>unique; only</td><td>adj. · usually means &quot;only&quot;</td></tr><tr><td style="text-align:right">403</td><td><strong>doctor</strong></td><td>doctor</td><td>el doctor / la doctora</td></tr><tr><td style="text-align:right">404</td><td><strong>difícil</strong></td><td>difficult</td><td>adj.</td></tr><tr><td style="text-align:right">410</td><td><strong>clase</strong></td><td>class</td><td>la</td></tr><tr><td style="text-align:right">438</td><td><strong>entrar</strong></td><td>enter; go in</td><td>verb</td></tr><tr><td style="text-align:right">442</td><td><strong>oportunidad</strong></td><td>opportunity</td><td>la</td></tr><tr><td style="text-align:right">443</td><td><strong>teléfono</strong></td><td>telephone</td><td>el</td></tr><tr><td style="text-align:right">445</td><td><strong>final</strong></td><td>final</td><td>adj. · (also n.: el final = the end)</td></tr><tr><td style="text-align:right">455</td><td><strong>posible</strong></td><td>possible</td><td>adj.</td></tr><tr><td style="text-align:right">458</td><td><strong>número</strong></td><td>number</td><td>el</td></tr><tr><td style="text-align:right">460</td><td><strong>exactamente</strong></td><td>exactly</td><td>adv.</td></tr><tr><td style="text-align:right">479</td><td><strong>bebé</strong></td><td>baby</td><td>el/la</td></tr><tr><td style="text-align:right">480</td><td><strong>segundo</strong></td><td>second</td><td>el (also adj. &quot;second&quot;)</td></tr><tr><td style="text-align:right">490</td><td><strong>lista</strong></td><td>list</td><td>la</td></tr><tr><td style="text-align:right">494</td><td><strong>probablemente</strong></td><td>probably</td><td>adv.</td></tr><tr><td style="text-align:right">514</td><td><strong>simplemente</strong></td><td>simply</td><td>adv.</td></tr><tr><td style="text-align:right">530</td><td><strong>seguridad</strong></td><td>security; safety</td><td>la</td></tr><tr><td style="text-align:right">552</td><td><strong>correcto</strong></td><td>correct</td><td>adj.</td></tr><tr><td style="text-align:right">565</td><td><strong>plan</strong></td><td>plan</td><td>el</td></tr><tr><td style="text-align:right">577</td><td><strong>música</strong></td><td>music</td><td>la</td></tr><tr><td style="text-align:right">596</td><td><strong>hospital</strong></td><td>hospital</td><td>el · stress on last syllable: hos-pi-TAL</td></tr><tr><td style="text-align:right">610</td><td><strong>increíble</strong></td><td>incredible; amazing</td><td>adj.</td></tr><tr><td style="text-align:right">611</td><td><strong>real</strong></td><td>real; royal</td><td>adj. · both meanings</td></tr><tr><td style="text-align:right">615</td><td><strong>especial</strong></td><td>special</td><td>adj.</td></tr><tr><td style="text-align:right">617</td><td><strong>café</strong></td><td>coffee; café</td><td>el</td></tr><tr><td style="text-align:right">649</td><td><strong>presidente</strong></td><td>president</td><td>el/la</td></tr><tr><td style="text-align:right">657</td><td><strong>información</strong></td><td>information</td><td>la</td></tr><tr><td style="text-align:right">664</td><td><strong>general</strong></td><td>general</td><td>adj. · (also n.: el general)</td></tr><tr><td style="text-align:right">666</td><td><strong>usar</strong></td><td>use</td><td>verb</td></tr><tr><td style="text-align:right">667</td><td><strong>perfecto</strong></td><td>perfect</td><td>adj.</td></tr><tr><td style="text-align:right">693</td><td><strong>atención</strong></td><td>attention</td><td>la</td></tr><tr><td style="text-align:right">694</td><td><strong>diferente</strong></td><td>different</td><td>adj.</td></tr><tr><td style="text-align:right">707</td><td><strong>error</strong></td><td>error; mistake</td><td>el</td></tr><tr><td style="text-align:right">754</td><td><strong>sistema</strong></td><td>system</td><td>el (masc. despite -a)</td></tr><tr><td style="text-align:right">762</td><td><strong>situación</strong></td><td>situation</td><td>la</td></tr><tr><td style="text-align:right">764</td><td><strong>hotel</strong></td><td>hotel</td><td>el</td></tr><tr><td style="text-align:right">767</td><td><strong>foto</strong></td><td>photo</td><td>la (fem. despite -o; short for fotografía)</td></tr><tr><td style="text-align:right">778</td><td><strong>personal</strong></td><td>personal</td><td>adj.</td></tr><tr><td style="text-align:right">780</td><td><strong>ocurrir</strong></td><td>occur; happen</td><td>verb · rank via <em>ocurre</em></td></tr><tr><td style="text-align:right">790</td><td><strong>compañía</strong></td><td>company</td><td>la</td></tr><tr><td style="text-align:right">791</td><td><strong>relación</strong></td><td>relationship; relation</td><td>la</td></tr><tr><td style="text-align:right">800</td><td><strong>accidente</strong></td><td>accident</td><td>el</td></tr><tr><td style="text-align:right">812</td><td><strong>línea</strong></td><td>line</td><td>la</td></tr><tr><td style="text-align:right">830</td><td><strong>completamente</strong></td><td>completely</td><td>adv.</td></tr><tr><td style="text-align:right">833</td><td><strong>totalmente</strong></td><td>totally</td><td>adv.</td></tr><tr><td style="text-align:right">834</td><td><strong>imposible</strong></td><td>impossible</td><td>adj.</td></tr><tr><td style="text-align:right">837</td><td><strong>normal</strong></td><td>normal</td><td>adj.</td></tr><tr><td style="text-align:right">861</td><td><strong>programa</strong></td><td>program</td><td>el (masc. despite -a)</td></tr><tr><td style="text-align:right">868</td><td><strong>universidad</strong></td><td>university</td><td>la</td></tr><tr><td style="text-align:right">877</td><td><strong>decisión</strong></td><td>decision</td><td>la</td></tr><tr><td style="text-align:right">880</td><td><strong>necesario</strong></td><td>necessary</td><td>adj.</td></tr><tr><td style="text-align:right">886</td><td><strong>interesante</strong></td><td>interesting</td><td>adj.</td></tr><tr><td style="text-align:right">892</td><td><strong>horrible</strong></td><td>horrible</td><td>adj.</td></tr><tr><td style="text-align:right">909</td><td><strong>terminar</strong></td><td>finish; end</td><td>verb · &quot;terminate&quot; in the sense of end</td></tr><tr><td style="text-align:right">916</td><td><strong>terrible</strong></td><td>terrible</td><td>adj.</td></tr><tr><td style="text-align:right">951</td><td><strong>tren</strong></td><td>train</td><td>el</td></tr><tr><td style="text-align:right">967</td><td><strong>director</strong></td><td>director</td><td>el director / la directora</td></tr></tbody></table></div>
+<h3 id="cognates-tier-2-ranks-1-001-3-000-96-cognates">Tier 2: Ranks 1,001–3,000 (96 cognates)</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Rank</th><th>Spanish</th><th>English</th><th>Notes</th></tr></thead><tbody><tr><td style="text-align:right">1,019</td><td><strong>inteligente</strong></td><td>intelligent</td><td>adj.</td></tr><tr><td style="text-align:right">1,043</td><td><strong>energía</strong></td><td>energy</td><td>la</td></tr><tr><td style="text-align:right">1,055</td><td><strong>finalmente</strong></td><td>finally</td><td>adv.</td></tr><tr><td style="text-align:right">1,056</td><td><strong>simple</strong></td><td>simple</td><td>adj.</td></tr><tr><td style="text-align:right">1,070</td><td><strong>opinión</strong></td><td>opinion</td><td>la</td></tr><tr><td style="text-align:right">1,086</td><td><strong>tema</strong></td><td>theme; topic</td><td>el (masc. despite -a)</td></tr><tr><td style="text-align:right">1,090</td><td><strong>público</strong></td><td>public</td><td>adj. · (also n.: el público = audience)</td></tr><tr><td style="text-align:right">1,103</td><td><strong>banco</strong></td><td>bank</td><td>el (also &quot;bench&quot;)</td></tr><tr><td style="text-align:right">1,104</td><td><strong>existir</strong></td><td>exist</td><td>verb · rank via <em>existe</em></td></tr><tr><td style="text-align:right">1,110</td><td><strong>cliente</strong></td><td>client; customer</td><td>el/la</td></tr><tr><td style="text-align:right">1,137</td><td><strong>excelente</strong></td><td>excellent</td><td>adj.</td></tr><tr><td style="text-align:right">1,144</td><td><strong>diferencia</strong></td><td>difference</td><td>la</td></tr><tr><td style="text-align:right">1,151</td><td><strong>radio</strong></td><td>radio</td><td>la (the medium)</td></tr><tr><td style="text-align:right">1,198</td><td><strong>experiencia</strong></td><td>experience</td><td>la</td></tr><tr><td style="text-align:right">1,207</td><td><strong>color</strong></td><td>color</td><td>el</td></tr><tr><td style="text-align:right">1,230</td><td><strong>precio</strong></td><td>price</td><td>el</td></tr><tr><td style="text-align:right">1,231</td><td><strong>completo</strong></td><td>complete</td><td>adj.</td></tr><tr><td style="text-align:right">1,249</td><td><strong>acción</strong></td><td>action</td><td>la</td></tr><tr><td style="text-align:right">1,267</td><td><strong>apartamento</strong></td><td>apartment</td><td>el</td></tr><tr><td style="text-align:right">1,310</td><td><strong>objetivo</strong></td><td>objective</td><td>adj. · (also n.: el objetivo = goal)</td></tr><tr><td style="text-align:right">1,326</td><td><strong>animal</strong></td><td>animal</td><td>el · stress: a-ni-MAL · rank via <em>animales</em></td></tr><tr><td style="text-align:right">1,366</td><td><strong>obviamente</strong></td><td>obviously</td><td>adv.</td></tr><tr><td style="text-align:right">1,377</td><td><strong>fantástico</strong></td><td>fantastic</td><td>adj.</td></tr><tr><td style="text-align:right">1,379</td><td><strong>absolutamente</strong></td><td>absolutely</td><td>adv.</td></tr><tr><td style="text-align:right">1,400</td><td><strong>vacaciones</strong></td><td>vacation</td><td>las (always plural)</td></tr><tr><td style="text-align:right">1,412</td><td><strong>especialmente</strong></td><td>especially</td><td>adv.</td></tr><tr><td style="text-align:right">1,423</td><td><strong>inmediatamente</strong></td><td>immediately</td><td>adv.</td></tr><tr><td style="text-align:right">1,430</td><td><strong>depender</strong></td><td>depend</td><td>verb · depender de = depend on · rank via <em>depende</em></td></tr><tr><td style="text-align:right">1,431</td><td><strong>motivo</strong></td><td>motive; reason</td><td>el</td></tr><tr><td style="text-align:right">1,465</td><td><strong>conversación</strong></td><td>conversation</td><td>la</td></tr><tr><td style="text-align:right">1,470</td><td><strong>interesar</strong></td><td>interest</td><td>verb · works like gustar: me interesa · rank via <em>interesa</em></td></tr><tr><td style="text-align:right">1,488</td><td><strong>restaurante</strong></td><td>restaurant</td><td>el</td></tr><tr><td style="text-align:right">1,497</td><td><strong>preferir</strong></td><td>prefer</td><td>verb · e→ie: prefiero · rank via <em>prefiero</em></td></tr><tr><td style="text-align:right">1,504</td><td><strong>taxi</strong></td><td>taxi</td><td>el</td></tr><tr><td style="text-align:right">1,512</td><td><strong>decidir</strong></td><td>decide</td><td>verb · rank via <em>decidido</em></td></tr><tr><td style="text-align:right">1,514</td><td><strong>responsable</strong></td><td>responsible</td><td>adj.</td></tr><tr><td style="text-align:right">1,561</td><td><strong>televisión</strong></td><td>television</td><td>la</td></tr><tr><td style="text-align:right">1,565</td><td><strong>posibilidad</strong></td><td>possibility</td><td>la</td></tr><tr><td style="text-align:right">1,590</td><td><strong>cantidad</strong></td><td>quantity; amount</td><td>la</td></tr><tr><td style="text-align:right">1,602</td><td><strong>político</strong></td><td>political; politician</td><td>adj. · (also n.: el/la político/a) · rank via <em>política</em></td></tr><tr><td style="text-align:right">1,613</td><td><strong>nervioso</strong></td><td>nervous</td><td>adj.</td></tr><tr><td style="text-align:right">1,616</td><td><strong>servir</strong></td><td>serve</td><td>verb · e→i: sirvo · rank via <em>sirve</em></td></tr><tr><td style="text-align:right">1,623</td><td><strong>total</strong></td><td>total</td><td>adj.</td></tr><tr><td style="text-align:right">1,637</td><td><strong>emergencia</strong></td><td>emergency</td><td>la</td></tr><tr><td style="text-align:right">1,645</td><td><strong>permitir</strong></td><td>permit; allow</td><td>verb · rank via <em>permite</em></td></tr><tr><td style="text-align:right">1,646</td><td><strong>parque</strong></td><td>park</td><td>el</td></tr><tr><td style="text-align:right">1,672</td><td><strong>distancia</strong></td><td>distance</td><td>la</td></tr><tr><td style="text-align:right">1,689</td><td><strong>nacional</strong></td><td>national</td><td>adj.</td></tr><tr><td style="text-align:right">1,702</td><td><strong>autobús</strong></td><td>bus</td><td>el</td></tr><tr><td style="text-align:right">1,720</td><td><strong>aceptar</strong></td><td>accept</td><td>verb</td></tr><tr><td style="text-align:right">1,725</td><td><strong>contrato</strong></td><td>contract</td><td>el</td></tr><tr><td style="text-align:right">1,742</td><td><strong>presente</strong></td><td>present</td><td>adj.</td></tr><tr><td style="text-align:right">1,804</td><td><strong>directo</strong></td><td>direct</td><td>adj.</td></tr><tr><td style="text-align:right">1,830</td><td><strong>natural</strong></td><td>natural</td><td>adj.</td></tr><tr><td style="text-align:right">1,841</td><td><strong>precioso</strong></td><td>precious; lovely</td><td>adj. · very common for &quot;beautiful&quot; · rank via <em>preciosa</em></td></tr><tr><td style="text-align:right">1,844</td><td><strong>necesidad</strong></td><td>necessity; need</td><td>la</td></tr><tr><td style="text-align:right">1,851</td><td><strong>imaginar</strong></td><td>imagine</td><td>verb · rank via <em>imagino</em></td></tr><tr><td style="text-align:right">1,878</td><td><strong>perfectamente</strong></td><td>perfectly</td><td>adv.</td></tr><tr><td style="text-align:right">1,880</td><td><strong>teatro</strong></td><td>theater</td><td>el</td></tr><tr><td style="text-align:right">1,903</td><td><strong>normalmente</strong></td><td>normally; usually</td><td>adv.</td></tr><tr><td style="text-align:right">1,981</td><td><strong>crear</strong></td><td>create</td><td>verb</td></tr><tr><td style="text-align:right">1,982</td><td><strong>explicar</strong></td><td>explain</td><td>verb</td></tr><tr><td style="text-align:right">1,987</td><td><strong>continuar</strong></td><td>continue</td><td>verb</td></tr><tr><td style="text-align:right">2,069</td><td><strong>aeropuerto</strong></td><td>airport</td><td>el</td></tr><tr><td style="text-align:right">2,128</td><td><strong>original</strong></td><td>original</td><td>adj.</td></tr><tr><td style="text-align:right">2,154</td><td><strong>chocolate</strong></td><td>chocolate</td><td>el</td></tr><tr><td style="text-align:right">2,159</td><td><strong>ciencia</strong></td><td>science</td><td>la</td></tr><tr><td style="text-align:right">2,188</td><td><strong>probable</strong></td><td>probable; likely</td><td>adj.</td></tr><tr><td style="text-align:right">2,203</td><td><strong>efectivo</strong></td><td>effective</td><td>adj. · el efectivo = cash</td></tr><tr><td style="text-align:right">2,213</td><td><strong>artista</strong></td><td>artist</td><td>el/la (same form both genders)</td></tr><tr><td style="text-align:right">2,214</td><td><strong>favorito</strong></td><td>favorite</td><td>adj.</td></tr><tr><td style="text-align:right">2,225</td><td><strong>inteligencia</strong></td><td>intelligence</td><td>la</td></tr><tr><td style="text-align:right">2,241</td><td><strong>mapa</strong></td><td>map</td><td>el (masc. despite -a)</td></tr><tr><td style="text-align:right">2,246</td><td><strong>responder</strong></td><td>respond; answer</td><td>verb</td></tr><tr><td style="text-align:right">2,255</td><td><strong>solución</strong></td><td>solution</td><td>la</td></tr><tr><td style="text-align:right">2,258</td><td><strong>famoso</strong></td><td>famous</td><td>adj.</td></tr><tr><td style="text-align:right">2,266</td><td><strong>condición</strong></td><td>condition</td><td>la · rank via <em>condiciones</em></td></tr><tr><td style="text-align:right">2,304</td><td><strong>aventura</strong></td><td>adventure</td><td>la</td></tr><tr><td style="text-align:right">2,306</td><td><strong>social</strong></td><td>social</td><td>adj.</td></tr><tr><td style="text-align:right">2,307</td><td><strong>comunidad</strong></td><td>community</td><td>la</td></tr><tr><td style="text-align:right">2,351</td><td><strong>controlar</strong></td><td>control</td><td>verb</td></tr><tr><td style="text-align:right">2,428</td><td><strong>importancia</strong></td><td>importance</td><td>la</td></tr><tr><td style="text-align:right">2,432</td><td><strong>personalmente</strong></td><td>personally</td><td>adv.</td></tr><tr><td style="text-align:right">2,477</td><td><strong>estudiar</strong></td><td>study</td><td>verb</td></tr><tr><td style="text-align:right">2,537</td><td><strong>educación</strong></td><td>education</td><td>la (also &quot;manners&quot;)</td></tr><tr><td style="text-align:right">2,551</td><td><strong>pizza</strong></td><td>pizza</td><td>la</td></tr><tr><td style="text-align:right">2,637</td><td><strong>ocasión</strong></td><td>occasion</td><td>la</td></tr><tr><td style="text-align:right">2,648</td><td><strong>sopa</strong></td><td>soup</td><td>la</td></tr><tr><td style="text-align:right">2,692</td><td><strong>paciencia</strong></td><td>patience</td><td>la</td></tr><tr><td style="text-align:right">2,720</td><td><strong>curiosidad</strong></td><td>curiosity</td><td>la</td></tr><tr><td style="text-align:right">2,737</td><td><strong>documento</strong></td><td>document</td><td>el · rank via <em>documentos</em></td></tr><tr><td style="text-align:right">2,743</td><td><strong>presentar</strong></td><td>present; introduce (a person)</td><td>verb · &quot;Te presento a mi novia&quot; · rank via <em>presento</em></td></tr><tr><td style="text-align:right">2,933</td><td><strong>popular</strong></td><td>popular</td><td>adj.</td></tr><tr><td style="text-align:right">2,943</td><td><strong>celebrar</strong></td><td>celebrate</td><td>verb</td></tr><tr><td style="text-align:right">2,987</td><td><strong>preparar</strong></td><td>prepare</td><td>verb</td></tr><tr><td style="text-align:right">2,994</td><td><strong>visitar</strong></td><td>visit</td><td>verb</td></tr></tbody></table></div>
+<h3 id="cognates-tier-3-rank-3-001-77-cognates">Tier 3: Rank 3,001+ (77 cognates)</h3>
+<p>These are less frequent but still useful, and the patterns above make them free to learn.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:right">Rank</th><th>Spanish</th><th>English</th><th>Notes</th></tr></thead><tbody><tr><td style="text-align:right">3,032</td><td><strong>curioso</strong></td><td>curious</td><td>adj.</td></tr><tr><td style="text-align:right">3,085</td><td><strong>pasta</strong></td><td>pasta</td><td>la</td></tr><tr><td style="text-align:right">3,125</td><td><strong>organización</strong></td><td>organization</td><td>la</td></tr><tr><td style="text-align:right">3,133</td><td><strong>delicioso</strong></td><td>delicious</td><td>adj.</td></tr><tr><td style="text-align:right">3,143</td><td><strong>admitir</strong></td><td>admit</td><td>verb</td></tr><tr><td style="text-align:right">3,190</td><td><strong>museo</strong></td><td>museum</td><td>el</td></tr><tr><td style="text-align:right">3,202</td><td><strong>práctica</strong></td><td>practice</td><td>la</td></tr><tr><td style="text-align:right">3,254</td><td><strong>utilizar</strong></td><td>utilize; use</td><td>verb</td></tr><tr><td style="text-align:right">3,335</td><td><strong>cultura</strong></td><td>culture</td><td>la</td></tr><tr><td style="text-align:right">3,350</td><td><strong>romántico</strong></td><td>romantic</td><td>adj.</td></tr><tr><td style="text-align:right">3,351</td><td><strong>posiblemente</strong></td><td>possibly</td><td>adv.</td></tr><tr><td style="text-align:right">3,357</td><td><strong>capacidad</strong></td><td>capacity; ability</td><td>la</td></tr><tr><td style="text-align:right">3,409</td><td><strong>calidad</strong></td><td>quality</td><td>la</td></tr><tr><td style="text-align:right">3,444</td><td><strong>emoción</strong></td><td>emotion</td><td>la · rank via <em>emociones</em></td></tr><tr><td style="text-align:right">3,505</td><td><strong>plaza</strong></td><td>plaza; town square</td><td>la</td></tr><tr><td style="text-align:right">3,577</td><td><strong>invitación</strong></td><td>invitation</td><td>la</td></tr><tr><td style="text-align:right">3,591</td><td><strong>secretario</strong></td><td>secretary</td><td>el secretario / la secretaria · rank via <em>secretaria</em></td></tr><tr><td style="text-align:right">3,596</td><td><strong>gimnasio</strong></td><td>gym; gymnasium</td><td>el</td></tr><tr><td style="text-align:right">3,597</td><td><strong>negativo</strong></td><td>negative</td><td>adj.</td></tr><tr><td style="text-align:right">3,612</td><td><strong>actividad</strong></td><td>activity</td><td>la</td></tr><tr><td style="text-align:right">3,650</td><td><strong>atractivo</strong></td><td>attractive</td><td>adj.</td></tr><tr><td style="text-align:right">3,653</td><td><strong>aniversario</strong></td><td>anniversary</td><td>el</td></tr><tr><td style="text-align:right">3,684</td><td><strong>internacional</strong></td><td>international</td><td>adj.</td></tr><tr><td style="text-align:right">3,702</td><td><strong>personalidad</strong></td><td>personality</td><td>la</td></tr><tr><td style="text-align:right">3,807</td><td><strong>mencionar</strong></td><td>mention</td><td>verb</td></tr><tr><td style="text-align:right">3,828</td><td><strong>positivo</strong></td><td>positive</td><td>adj.</td></tr><tr><td style="text-align:right">3,832</td><td><strong>guitarra</strong></td><td>guitar</td><td>la</td></tr><tr><td style="text-align:right">3,997</td><td><strong>tradición</strong></td><td>tradition</td><td>la</td></tr><tr><td style="text-align:right">4,192</td><td><strong>ensalada</strong></td><td>salad</td><td>la</td></tr><tr><td style="text-align:right">4,278</td><td><strong>eliminar</strong></td><td>eliminate</td><td>verb</td></tr><tr><td style="text-align:right">4,281</td><td><strong>causar</strong></td><td>cause</td><td>verb</td></tr><tr><td style="text-align:right">4,299</td><td><strong>deporte</strong></td><td>sport</td><td>el</td></tr><tr><td style="text-align:right">4,342</td><td><strong>extraordinario</strong></td><td>extraordinary</td><td>adj.</td></tr><tr><td style="text-align:right">4,426</td><td><strong>típico</strong></td><td>typical</td><td>adj.</td></tr><tr><td style="text-align:right">4,433</td><td><strong>participar</strong></td><td>participate</td><td>verb</td></tr><tr><td style="text-align:right">4,476</td><td><strong>defender</strong></td><td>defend</td><td>verb · e→ie</td></tr><tr><td style="text-align:right">4,482</td><td><strong>comentario</strong></td><td>comment</td><td>el · rank via <em>comentarios</em></td></tr><tr><td style="text-align:right">4,497</td><td><strong>considerar</strong></td><td>consider</td><td>verb</td></tr><tr><td style="text-align:right">4,531</td><td><strong>practicar</strong></td><td>practice</td><td>verb</td></tr><tr><td style="text-align:right">4,617</td><td><strong>invitar</strong></td><td>invite</td><td>verb · rank via <em>invito</em></td></tr><tr><td style="text-align:right">4,693</td><td><strong>fruta</strong></td><td>fruit</td><td>la</td></tr><tr><td style="text-align:right">4,783</td><td><strong>profesión</strong></td><td>profession</td><td>la</td></tr><tr><td style="text-align:right">4,806</td><td><strong>generoso</strong></td><td>generous</td><td>adj.</td></tr><tr><td style="text-align:right">5,030</td><td><strong>generalmente</strong></td><td>generally</td><td>adv.</td></tr><tr><td style="text-align:right">5,270</td><td><strong>confirmar</strong></td><td>confirm</td><td>verb</td></tr><tr><td style="text-align:right">5,354</td><td><strong>organizar</strong></td><td>organize</td><td>verb</td></tr><tr><td style="text-align:right">5,491</td><td><strong>inversión</strong></td><td>investment</td><td>la</td></tr><tr><td style="text-align:right">5,543</td><td><strong>cancelar</strong></td><td>cancel</td><td>verb</td></tr><tr><td style="text-align:right">5,556</td><td><strong>observar</strong></td><td>observe</td><td>verb · rank via <em>observa</em></td></tr><tr><td style="text-align:right">5,733</td><td><strong>activo</strong></td><td>active</td><td>adj.</td></tr><tr><td style="text-align:right">5,783</td><td><strong>dentista</strong></td><td>dentist</td><td>el/la</td></tr><tr><td style="text-align:right">5,808</td><td><strong>celebración</strong></td><td>celebration</td><td>la</td></tr><tr><td style="text-align:right">6,256</td><td><strong>producir</strong></td><td>produce</td><td>verb · -zco: produzco · rank via <em>produce</em></td></tr><tr><td style="text-align:right">6,353</td><td><strong>reservar</strong></td><td>reserve; book</td><td>verb · rank via <em>reservado</em></td></tr><tr><td style="text-align:right">6,565</td><td><strong>conversar</strong></td><td>converse; chat</td><td>verb</td></tr><tr><td style="text-align:right">6,660</td><td><strong>tomate</strong></td><td>tomato</td><td>el</td></tr><tr><td style="text-align:right">6,679</td><td><strong>respetar</strong></td><td>respect</td><td>verb</td></tr><tr><td style="text-align:right">6,728</td><td><strong>limón</strong></td><td>lemon</td><td>el</td></tr><tr><td style="text-align:right">7,029</td><td><strong>completar</strong></td><td>complete</td><td>verb</td></tr><tr><td style="text-align:right">7,080</td><td><strong>insistir</strong></td><td>insist</td><td>verb · rank via <em>insiste</em></td></tr><tr><td style="text-align:right">7,261</td><td><strong>explorar</strong></td><td>explore</td><td>verb</td></tr><tr><td style="text-align:right">7,316</td><td><strong>describir</strong></td><td>describe</td><td>verb</td></tr><tr><td style="text-align:right">7,397</td><td><strong>turista</strong></td><td>tourist</td><td>el/la · rank via <em>turistas</em></td></tr><tr><td style="text-align:right">7,466</td><td><strong>básico</strong></td><td>basic</td><td>adj.</td></tr><tr><td style="text-align:right">7,740</td><td><strong>notar</strong></td><td>notice; note</td><td>verb</td></tr><tr><td style="text-align:right">7,779</td><td><strong>recomendar</strong></td><td>recommend</td><td>verb · e→ie: recomiendo · rank via <em>recomiendo</em></td></tr><tr><td style="text-align:right">8,934</td><td><strong>práctico</strong></td><td>practical</td><td>adj.</td></tr><tr><td style="text-align:right">9,073</td><td><strong>creativo</strong></td><td>creative</td><td>adj.</td></tr><tr><td style="text-align:right">9,193</td><td><strong>histórico</strong></td><td>historic; historical</td><td>adj.</td></tr><tr><td style="text-align:right">9,697</td><td><strong>comparar</strong></td><td>compare</td><td>verb</td></tr><tr><td style="text-align:right">9,924</td><td><strong>variedad</strong></td><td>variety</td><td>la</td></tr><tr><td style="text-align:right">10,610</td><td><strong>económico</strong></td><td>economic; cheap</td><td>adj. · also means &quot;inexpensive&quot; · rank via <em>económica</em></td></tr><tr><td style="text-align:right">12,801</td><td><strong>diccionario</strong></td><td>dictionary</td><td>el</td></tr><tr><td style="text-align:right">14,821</td><td><strong>vocabulario</strong></td><td>vocabulary</td><td>el</td></tr><tr><td style="text-align:right">15,564</td><td><strong>comunicar</strong></td><td>communicate</td><td>verb</td></tr><tr><td style="text-align:right">16,572</td><td><strong>educar</strong></td><td>educate; raise (kids)</td><td>verb</td></tr><tr><td style="text-align:right">18,090</td><td><strong>decorar</strong></td><td>decorate</td><td>verb</td></tr></tbody></table></div>
+<div class="section section-trap">
+<h2 data-toc="3. Watch out: false friends" id="cognates-3-watch-out-false-friends"><span class="section-label">Watch out</span>3. Watch out: false friends</h2>
+<p>These look like English words but mean something else. They are <strong>not</strong> in the lists above.</p>
+<div class="table-wrap"><table><thead><tr><th>Spanish</th><th>Looks like</th><th>Actually means</th><th>To say the English word</th></tr></thead><tbody><tr><td><strong>embarazada</strong></td><td>embarrassed</td><td>pregnant</td><td>avergonzado/a</td></tr><tr><td><strong>actual / actualmente</strong></td><td>actual / actually</td><td>current / currently</td><td>real · en realidad</td></tr><tr><td><strong>realizar</strong></td><td>realize</td><td>to carry out, accomplish</td><td>darse cuenta</td></tr><tr><td><strong>librería</strong></td><td>library</td><td>bookstore</td><td>la biblioteca</td></tr><tr><td><strong>carpeta</strong></td><td>carpet</td><td>folder</td><td>la alfombra</td></tr><tr><td><strong>éxito</strong></td><td>exit</td><td>success</td><td>la salida</td></tr><tr><td><strong>sensible</strong></td><td>sensible</td><td>sensitive</td><td>sensato/a</td></tr><tr><td><strong>molestar</strong></td><td>molest</td><td>to bother, annoy</td><td>—</td></tr><tr><td><strong>recordar</strong></td><td>record</td><td>to remember</td><td>grabar</td></tr><tr><td><strong>asistir</strong></td><td>assist</td><td>to attend (an event)</td><td>ayudar</td></tr><tr><td><strong>constipado</strong></td><td>constipated</td><td>having a cold (Spain)</td><td>estreñido/a</td></tr><tr><td><strong>excitado</strong></td><td>excited</td><td>sexually aroused</td><td>emocionado/a</td></tr><tr><td><strong>pariente</strong></td><td>parent</td><td>relative</td><td>los padres</td></tr><tr><td><strong>ropa</strong></td><td>rope</td><td>clothes</td><td>la cuerda</td></tr><tr><td><strong>lectura</strong></td><td>lecture</td><td>reading</td><td>la conferencia</td></tr><tr><td><strong>fábrica</strong></td><td>fabric</td><td>factory</td><td>la tela</td></tr><tr><td><strong>largo</strong></td><td>large</td><td>long</td><td>grande</td></tr><tr><td><strong>introducir</strong></td><td>introduce (a person)</td><td>to insert, put in</td><td>presentar</td></tr><tr><td><strong>suceso</strong></td><td>success</td><td>event, incident</td><td>el éxito</td></tr><tr><td><strong>decepción</strong></td><td>deception</td><td>disappointment</td><td>el engaño</td></tr><tr><td><strong>resumir</strong></td><td>resume</td><td>to summarize</td><td>reanudar</td></tr><tr><td><strong>colegio</strong></td><td>college</td><td>school (K–12)</td><td>la universidad</td></tr><tr><td><strong>compromiso</strong></td><td>compromise</td><td>commitment; engagement</td><td>el acuerdo</td></tr><tr><td><strong>once</strong></td><td>once</td><td>eleven</td><td>una vez</td></tr></tbody></table></div>
+<p><strong>Half-false friends</strong> (in the main list, but check the extra meaning): <em>banco</em> (also bench), <em>educación</em> (also manners), <em>económico</em> (also cheap), <em>efectivo</em> (el efectivo = cash), <em>único</em> (usually &quot;only&quot;), <em>presentar</em> (also to introduce a person), <em>real</em> (also royal), <em>terminar</em> (to finish, not to fire someone).</p>
+</div>
+</article>
+  </main>
+</div>
+<p class="footer-note">Saved offline from Google Drive &rsaquo; Spanish &rsaquo; Study Guides on December 20, 2026. Answer keys are hidden until you tap &ldquo;Show Answer Key&rdquo;.</p>
+<button class="btn to-top" id="toTop" type="button" title="Back to top">&uarr; Top</button>
+
+<script>
+(function () {
+  "use strict";
+  var TAB_KEY = "spanishGuides.activeTab";
+  var THEME_KEY = "spanishGuides.theme";
+  function store(action, key, value) {
+    try {
+      if (action === "get") return window.localStorage.getItem(key);
+      window.localStorage.setItem(key, value);
+    } catch (e) { return null; }
+    return null;
+  }
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var guides = Array.prototype.slice.call(document.querySelectorAll(".guide"));
+  var toc = document.getElementById("toc");
+  var search = document.getElementById("search");
+  var searchStatus = document.getElementById("searchStatus");
+  var active = null;
+
+  /* ---------- Theme ---------- */
+  var themeBtn = document.getElementById("themeToggle");
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeBtn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+    themeBtn.innerHTML = theme === "dark" ? "&#9728;&#65039; Light mode" : "&#127769; Dark mode";
+  }
+  var savedTheme = store("get", THEME_KEY);
+  if (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) savedTheme = "dark";
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    store("set", THEME_KEY, next);
+  });
+
+  /* ---------- Search highlighting ---------- */
+  function clearMarks(root) {
+    var marks = root.querySelectorAll("mark");
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      var parent = m.parentNode;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+    }
+    root.normalize();
+  }
+  function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function highlight(root, query) {
+    var re = new RegExp(escapeRegExp(query), "gi");
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var p = node.parentNode;
+        if (p && (p.closest("summary") || p.closest(".section-label"))) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var count = 0;
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      re.lastIndex = 0;
+      if (!re.test(text)) return;
+      re.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0, m;
+      while ((m = re.exec(text))) {
+        if (m[0].length === 0) { re.lastIndex++; continue; }
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var mark = document.createElement("mark");
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        last = m.index + m[0].length;
+        count++;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return count;
+  }
+  function runSearch() {
+    var guide = document.getElementById(active);
+    if (!guide) return;
+    guides.forEach(clearMarks);
+    var q = search.value.trim();
+    if (!q) { searchStatus.textContent = ""; return; }
+    var n = highlight(guide, q);
+    if (n === 0) { searchStatus.textContent = "No matches in this guide"; return; }
+    var hidden = 0;
+    var marks = guide.querySelectorAll("mark");
+    for (var i = 0; i < marks.length; i++) {
+      var d = marks[i].closest("details");
+      if (d && !d.open) hidden++;
+    }
+    searchStatus.textContent = n + (n === 1 ? " match" : " matches") + (hidden ? " (" + hidden + " inside hidden answer keys)" : "");
+    var first = guide.querySelector("mark");
+    if (first) {
+      var det = first.closest("details");
+      if (!det) first.scrollIntoView({ block: "center" });
+    }
+  }
+  var searchTimer = null;
+  search.addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 120);
+  });
+  search.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      var guide = document.getElementById(active);
+      var marks = Array.prototype.slice.call(guide.querySelectorAll("mark"));
+      if (!marks.length) return;
+      var idx = marks.findIndex(function (m) { return m.classList.contains("current"); });
+      if (idx >= 0) marks[idx].classList.remove("current");
+      idx = (idx + 1) % marks.length;
+      var d = marks[idx].closest("details");
+      if (d) d.open = true;
+      marks[idx].classList.add("current");
+      marks[idx].scrollIntoView({ block: "center" });
+    } else if (e.key === "Escape") {
+      search.value = ""; runSearch();
+    }
+  });
+  document.getElementById("searchClear").addEventListener("click", function () {
+    search.value = ""; runSearch(); search.focus();
+  });
+
+  /* ---------- Outline ---------- */
+  function buildToc(guide) {
+    toc.innerHTML = "";
+    var heads = guide.querySelectorAll("h2, h3, h4");
+    for (var i = 0; i < heads.length; i++) {
+      var h = heads[i];
+      var li = document.createElement("li");
+      li.className = "lvl" + h.tagName.charAt(1);
+      if (h.closest("details.answer-key")) li.className += " answer";
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.getAttribute("data-toc") || h.textContent;
+      a.setAttribute("data-target", h.id);
+      li.appendChild(a);
+      toc.appendChild(li);
+    }
+    if (!heads.length) {
+      var li0 = document.createElement("li");
+      li0.className = "no-results";
+      li0.textContent = "No sections";
+      toc.appendChild(li0);
+    }
+  }
+  toc.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    var target = document.getElementById(a.getAttribute("data-target"));
+    if (!target) return;
+    var d = target.closest("details");
+    if (d) d.open = true;
+    target.scrollIntoView({ block: "start" });
+    if (history.replaceState) history.replaceState(null, "", "#" + target.id);
+  });
+  function updateActiveHeading() {
+    var guide = document.getElementById(active);
+    if (!guide) return;
+    var heads = guide.querySelectorAll("h2, h3, h4");
+    var current = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top <= 150) current = heads[i]; else break;
+    }
+    var links = toc.querySelectorAll("a");
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle("active", !!current && links[j].getAttribute("data-target") === current.id);
+    }
+  }
+  var scrollTick = false;
+  window.addEventListener("scroll", function () {
+    if (scrollTick) return;
+    scrollTick = true;
+    window.requestAnimationFrame(function () { updateActiveHeading(); scrollTick = false; });
+  }, { passive: true });
+
+  /* ---------- Tabs ---------- */
+  function activate(id, opts) {
+    opts = opts || {};
+    var found = guides.some(function (g) { return g.id === id; });
+    if (!found) id = guides[0].id;
+    active = id;
+    guides.forEach(function (g) { g.hidden = g.id !== id; });
+    tabs.forEach(function (t) {
+      var on = t.getAttribute("data-guide") === id;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && t.scrollIntoView) {
+        try { t.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+      }
+    });
+    store("set", TAB_KEY, id);
+    buildToc(document.getElementById(id));
+    runSearch();
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+    updateActiveHeading();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { activate(t.getAttribute("data-guide")); });
+    t.addEventListener("keydown", function (e) {
+      var dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      var next = tabs[(i + dir + tabs.length) % tabs.length];
+      next.focus();
+      activate(next.getAttribute("data-guide"));
+    });
+  });
+
+  /* ---------- Answer key controls ---------- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-keys]");
+    if (!b) return;
+    var guide = b.closest(".guide");
+    var open = b.getAttribute("data-keys") === "show";
+    guide.querySelectorAll("details.answer-key").forEach(function (d) { d.open = open; });
+  });
+
+  /* ---------- Mobile outline toggle ---------- */
+  var tocBox = document.getElementById("tocBox");
+  var tocToggle = document.getElementById("tocToggle");
+  if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) { tocBox.classList.add("collapsed"); tocToggle.textContent = "Show"; tocToggle.setAttribute("aria-expanded", "false"); }
+  tocToggle.addEventListener("click", function () {
+    var c = tocBox.classList.toggle("collapsed");
+    tocToggle.textContent = c ? "Show" : "Hide";
+    tocToggle.setAttribute("aria-expanded", c ? "false" : "true");
+  });
+  document.getElementById("toTop").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  /* ---------- Initial tab: hash > saved > first ---------- */
+  var initial = null;
+  var hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+  if (hash) {
+    var el = document.getElementById(hash);
+    if (el) {
+      var g = el.closest(".guide");
+      initial = g ? g.id : null;
+    }
+  }
+  if (!initial) initial = store("get", TAB_KEY);
+  activate(initial || guides[0].id, { keepScroll: !!hash });
+  if (hash && document.getElementById(hash)) {
+    var target = document.getElementById(hash);
+    var det = target.closest("details");
+    if (det) det.open = true;
+    if (!target.classList.contains("guide")) target.scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>
