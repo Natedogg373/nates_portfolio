@@ -118,3 +118,55 @@ test("trip-planner / Trip Planner spec is fully written", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Open app" })).toBeVisible();
   await expect(page.getByText("Password", { exact: true }).first()).toBeVisible();
 });
+
+test("spanish-study-guides / Spanish Study Guides spec is fully written", async ({ page }) => {
+  await page.goto("/apps/spanish-study-guides/");
+  await expect(page.locator("h1")).toHaveText("Spanish Study Guides");
+  await expect(page.getByText("Six grammar guides", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("215-question practice app", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open app" })).toHaveAttribute(
+    "href",
+    "/spanish-study-guides/"
+  );
+  await expect(page.getByText("Shared access", { exact: true }).first()).toBeVisible();
+});
+
+for (const width of WIDTHS) {
+  for (const path of [
+    "/spanish-study-guides/",
+    "/spanish-study-guides/spanish-homework.html",
+  ]) {
+    test(`${path} has no horizontal overflow at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path, { waitUntil: "networkidle" });
+      if (path.endsWith("spanish-homework.html")) {
+        await expect(page.getByRole("heading", { name: /Spanish Flight Practice/i })).toBeVisible();
+        await expect(page.getByRole("link", { name: /Study Guides/i })).toHaveAttribute(
+          "href",
+          "./"
+        );
+      } else {
+        await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
+        await expect(page.getByRole("link", { name: /Open Homework/i })).toHaveAttribute(
+          "href",
+          "spanish-homework.html"
+        );
+        await expect(
+          page.getByRole("tab", { name: "Por vs. Para", exact: true })
+        ).toBeVisible();
+      }
+      const extra = await overflowAmount(page);
+      expect(extra, `scrollWidth exceeds viewport by ${extra}px`).toBeLessThanOrEqual(1);
+    });
+  }
+}
+
+test("home Spanish Study Guides tile opens the static guides", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator('.app-tile[data-slug="spanish-study-guides"]');
+  await expect(tile).toBeVisible();
+  await expect(tile.locator(".tile-status")).toHaveText("Shared");
+  await tile.click();
+  await expect(page).toHaveURL(/\/spanish-study-guides\/?$/);
+  await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
+});

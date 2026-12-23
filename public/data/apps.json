@@ -334,6 +334,63 @@
       }
     },
     {
+      "name": "Spanish Study Guides",
+      "slug": "spanish-study-guides",
+      "icon": {
+        "emoji": "\ud83d\udcd6",
+        "gradient": [
+          "#32ade6",
+          "#34c759"
+        ]
+      },
+      "tagline": "Offline Spanish grammar guides plus 215 practice questions.",
+      "access": "shared",
+      "hosted": true,
+      "publicUrl": "/spanish-study-guides/",
+      "spec": {
+        "description": "Self-contained static study material hosted on this site at /spanish-study-guides/. Six tabbed grammar guides (por vs. para, pret\u00e9rito indefinido, pret\u00e9rito vs. imperfecto, el futuro, and cognates) with dark mode, in-guide search, and revealable answer keys. A companion practice app at /spanish-study-guides/spanish-homework.html offers 215 interactive questions across irregular pret\u00e9rito, imperfecto vs. pret\u00e9rito, por vs. para, and future tense. Both pages are single-file HTML with no backend and no password gate.",
+        "features": [
+          {
+            "title": "Six grammar guides",
+            "body": "Tabs for Por vs. Para, Por vs. Para \u2013 Tarea, Pret\u00e9rito Indefinido, Pret\u00e9rito vs. Imperfecto, El Futuro, and Cognates, with tables, tips, and common traps."
+          },
+          {
+            "title": "Search and answer keys",
+            "body": "Search within the active guide; answer keys stay hidden until you tap Show Answer Key."
+          },
+          {
+            "title": "Dark mode",
+            "body": "Light/dark theme toggle with preference remembered in the browser."
+          },
+          {
+            "title": "215-question practice app",
+            "body": "Spanish Flight Practice next to the guides: fill-in and multiple-choice questions with sections for irregular pret\u00e9rito, imperfecto vs. pret\u00e9rito, por vs. para, and future tense, plus an all/mixed mode."
+          },
+          {
+            "title": "Linked companions",
+            "body": "Open Homework from the guides top bar; Study Guides from the practice app. Relative links keep both pages working together offline or on Pages."
+          }
+        ],
+        "screenshots": [
+          {
+            "name": "Study Guides",
+            "caption": "Tabbed grammar guides with search, dark mode, and Open Homework."
+          },
+          {
+            "name": "Homework practice",
+            "caption": "Interactive 215-question practice with section tabs and progress."
+          }
+        ],
+        "techStack": [
+          "Static single-file HTML/CSS/JS",
+          "No build step or external CDN dependencies",
+          "localStorage for theme and practice progress",
+          "Hosted on Cloudflare Pages under /spanish-study-guides/"
+        ],
+        "architecture": "Two self-contained HTML files under public/spanish-study-guides/: index.html (guides) and spanish-homework.html (practice). Cloudflare Pages serves public/ as the site root. The portfolio registry lists this as access shared with publicUrl /spanish-study-guides/, so the home-page icon opens the guides directly. About this app still renders the generated spec at /apps/spanish-study-guides/."
+      }
+    },
+    {
       "name": "Cook Book",
       "slug": "sous-chef",
       "icon": {
