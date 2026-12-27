@@ -1,6 +1,7 @@
 import { loadRegistry, findApp, slugFromPathname } from "./registry.js";
 import {
   isWrongPasswordError,
+  clearLaunchSearch,
   openPasswordModal,
   renderWrongPasswordBanner,
 } from "./password-modal.js";
@@ -105,6 +106,7 @@ function renderApp(app) {
   if (isWrongPasswordError(window.location.search)) {
     renderWrongPasswordBanner(root, app);
   }
+  clearLaunchSearch();
 
   document.getElementById("open-password")?.addEventListener("click", () => {
     openPasswordModal(app);

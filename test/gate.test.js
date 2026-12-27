@@ -9,6 +9,7 @@ import {
 import {
   isWrongPasswordError,
   launchParams,
+  clearLaunchSearch,
   passwordFormConfig,
 } from "../public/js/password-modal.js";
 
@@ -190,6 +191,34 @@ test("launchParams and wrong-password error flag", () => {
   });
   assert.equal(isWrongPasswordError("?error=wrong-password"), true);
   assert.equal(isWrongPasswordError("?error=nope"), false);
+});
+
+test("clearLaunchSearch strips app/next/error and keeps other params", () => {
+  const calls = [];
+  const locationLike = {
+    pathname: "/",
+    search: "?app=house-tracker&next=/map&error=wrong-password&utm=keep",
+    hash: "",
+  };
+  const historyLike = {
+    state: null,
+    replaceState(state, _title, url) {
+      calls.push({ state, url });
+      const q = url.indexOf("?");
+      const h = url.indexOf("#");
+      locationLike.pathname = url.slice(0, q === -1 ? (h === -1 ? url.length : h) : q);
+      locationLike.search = q === -1 ? "" : url.slice(q, h === -1 ? undefined : h);
+      locationLike.hash = h === -1 ? "" : url.slice(h);
+    },
+  };
+
+  assert.equal(clearLaunchSearch(locationLike, historyLike), true);
+  assert.deepEqual(calls, [{ state: null, url: "/?utm=keep" }]);
+  assert.equal(clearLaunchSearch(locationLike, historyLike), false);
+
+  locationLike.search = "?app=house-tracker&next=/map";
+  assert.equal(clearLaunchSearch(locationLike, historyLike), true);
+  assert.equal(calls.at(-1).url, "/");
 });
 
 test("private hosted app opens when the origin is reachable", async () => {

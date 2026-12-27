@@ -104,6 +104,8 @@ test("?app=house-tracker deep link skips galaxy and opens password modal", async
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading")).toHaveText("Unlock House Tracker");
   await expect(dialog.locator('input[name="next"]')).toHaveAttribute("value", "/map");
+  // Deep-link query is consumed so Add to Home Screen bookmarks `/`.
+  await expect(page).toHaveURL("/");
 });
 
 test("Escape closes the expanded detail card", async ({ page }) => {
@@ -205,13 +207,16 @@ test("wrong-password deep link opens the nebula and password modal", async ({ pa
   await page.goto("/?app=house-tracker&error=wrong-password");
   await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");
   await expect(page.getByRole("heading", { name: "Unlock House Tracker" })).toBeVisible();
+  await expect(page).toHaveURL("/");
   await page.keyboard.press("Escape");
   await expect(
     page.getByText("That password wasn't right, but you can still check out how the app works")
   ).toBeVisible();
+  await expect(page).toHaveURL("/");
 
   await page.goto("/?error=wrong-password");
   await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");
+  await expect(page).toHaveURL("/");
 });
 
 test.describe("reduced motion", () => {
