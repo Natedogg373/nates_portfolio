@@ -701,8 +701,9 @@ body.launcher-page {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px
-    max(14px, env(safe-area-inset-left));
+  /* black-translucent standalone: inset + breathing room so brand clears the status bar */
+  padding: calc(12px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px))
+    12px calc(14px + env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
 
@@ -800,7 +801,7 @@ body.launcher-page {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   z-index: 5;
   margin: 0;
   text-align: center;

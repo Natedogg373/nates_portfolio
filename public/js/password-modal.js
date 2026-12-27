@@ -24,6 +24,33 @@ export function isWrongPasswordError(search) {
 }
 
 /**
+ * Drop launch deep-link query params (`app`, `next`, `error`) from the address
+ * bar so iOS "Add to Home Screen" bookmarks `/` (or the current path) instead
+ * of a stale `?app=…` bounce URL. Call only after launchParams() has been
+ * consumed for the current load.
+ */
+export function clearLaunchSearch(locationLike = globalThis.location, historyLike = globalThis.history) {
+  if (!locationLike || !historyLike?.replaceState) return false;
+  const raw = locationLike.search ?? "";
+  if (!raw || raw === "?") return false;
+  const q = new URLSearchParams(raw.startsWith("?") ? raw.slice(1) : raw);
+  let changed = false;
+  for (const key of ["app", "next", "error"]) {
+    if (q.has(key)) {
+      q.delete(key);
+      changed = true;
+    }
+  }
+  if (!changed) return false;
+  const path = locationLike.pathname || "/";
+  const hash = locationLike.hash || "";
+  const search = q.toString();
+  const url = search ? `${path}?${search}${hash}` : `${path}${hash}`;
+  historyLike.replaceState(historyLike.state, "", url);
+  return true;
+}
+
+/**
  * Native form POST to the app's loginUrl. The portfolio never reads the password.
  * @param {object} app
  * @param {{ next?: string | null }} [opts]

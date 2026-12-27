@@ -18,9 +18,52 @@ test("public/ is a complete static root for Pages", () => {
     "public/apps/index.html",
     "public/data/apps.json",
     "public/_redirects",
+    "public/manifest.webmanifest",
+    "public/apple-touch-icon.png",
+    "public/icon-192.png",
+    "public/icon-512.png",
+    "public/icon-192-maskable.png",
+    "public/icon-512-maskable.png",
   ]) {
     assert.equal(existsSync(join(root, file)), true, `missing ${file}`);
   }
+});
+
+test("web app manifest launches on Galaxy (/) in standalone", () => {
+  const manifestPath = join(root, "public/manifest.webmanifest");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  assert.equal(manifest.name, "Nate Smith · Apps");
+  assert.equal(manifest.short_name, "Nate's Apps");
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.scope, "/");
+  assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.background_color, "#05050a");
+  assert.equal(manifest.theme_color, "#05050a");
+  assert.ok(Array.isArray(manifest.icons));
+  assert.ok(manifest.icons.length >= 2);
+  for (const icon of manifest.icons) {
+    assert.match(icon.src, /^\//);
+    assert.equal(existsSync(join(root, "public", icon.src.slice(1))), true, `missing ${icon.src}`);
+    assert.equal(icon.type, "image/png");
+    assert.match(icon.sizes, /^\d+x\d+$/);
+    assert.match(icon.purpose, /^(any|maskable|any maskable)$/);
+  }
+  assert.ok(manifest.icons.some((i) => i.sizes === "192x192"));
+  assert.ok(manifest.icons.some((i) => i.sizes === "512x512"));
+});
+
+test("home page links the PWA manifest and iOS Home Screen meta", () => {
+  const html = readFileSync(join(root, "public/index.html"), "utf8");
+  assert.match(html, /<link\s+rel="manifest"\s+href="\/manifest\.webmanifest"\s*\/?>/);
+  assert.match(html, /<link\s+rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/);
+  assert.match(html, /<meta\s+name="theme-color"\s+content="#05050a"\s*\/?>/);
+  assert.match(html, /<meta\s+name="apple-mobile-web-app-capable"\s+content="yes"\s*\/?>/);
+  assert.match(html, /<meta\s+name="mobile-web-app-capable"\s+content="yes"\s*\/?>/);
+  assert.match(
+    html,
+    /<meta\s+name="apple-mobile-web-app-status-bar-style"\s+content="black-translucent"\s*\/?>/
+  );
+  assert.match(html, /<meta\s+name="apple-mobile-web-app-title"\s+content="Nate's Apps"\s*\/?>/);
 });
 
 test("home page is apps-only (no photo, bio, or resume)", () => {

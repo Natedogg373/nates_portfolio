@@ -2,6 +2,7 @@ import { loadRegistry, findApp } from "./registry.js";
 import { resolveAppDestination, specPath } from "./gate.js";
 import {
   launchParams,
+  clearLaunchSearch,
   openPasswordModal,
   passwordModalIsOpen,
   renderWrongPasswordBanner,
@@ -421,6 +422,9 @@ try {
   } else if (deepLinkApp) {
     launcher.selectApp(deepLinkApp.slug);
   }
+
+  // Consume deep-link params once so Home Screen bookmarks stay on `/`.
+  clearLaunchSearch();
 
   const year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
