@@ -17,12 +17,25 @@ test("public/ is a complete static root for Pages", () => {
     "public/index.html",
     "public/apps/index.html",
     "public/data/apps.json",
-    "public/IMG_4760.JPG",
-    "public/resume_202605.pdf",
     "public/_redirects",
   ]) {
     assert.equal(existsSync(join(root, file)), true, `missing ${file}`);
   }
+});
+
+test("home page is apps-only (no photo, bio, or resume)", () => {
+  const html = readFileSync(join(root, "public/index.html"), "utf8");
+  assert.match(html, /id="apps"/);
+  assert.match(html, /App Library/);
+  assert.doesNotMatch(html, /IMG_4760\.JPG/);
+  assert.doesNotMatch(html, /resume_202605\.pdf/);
+  assert.doesNotMatch(html, /id="about"/);
+  assert.doesNotMatch(html, /View resume/);
+  assert.equal(existsSync(join(root, "public/IMG_4760.JPG")), false);
+  assert.equal(existsSync(join(root, "public/resume_202605.pdf")), false);
+
+  const spec = readFileSync(join(root, "public/apps/index.html"), "utf8");
+  assert.doesNotMatch(spec, /resume_202605\.pdf/);
 });
 
 test("each app has a real Pages spec file and redirects do not strip the slug", () => {

@@ -44,6 +44,17 @@ test("home lists every registry app", async ({ page }) => {
   }
 });
 
+test("home is apps-only with no photo, bio, or resume", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "App Library" })).toBeVisible();
+  await expect(page.locator("#app-grid .app-tile").first()).toBeVisible();
+  await expect(page.locator(".avatar")).toHaveCount(0);
+  await expect(page.locator("#about")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /resume/i })).toHaveCount(0);
+  await expect(page.locator('img[src*="IMG_4760"]')).toHaveCount(0);
+  await expect(page.locator('a[href*="resume"]')).toHaveCount(0);
+});
+
 test("renamed apps keep their slugs and show full names", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
