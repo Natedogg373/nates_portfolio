@@ -148,6 +148,17 @@ function closeDetail() {
     (el) => el.dataset.slug === previous
   );
   node?.focus({ preventScroll: true });
+  // A backdrop click can move focus to the body after this handler finishes.
+  requestAnimationFrame(() => {
+    if (
+      launcher.getPhase() === "bloom" &&
+      !launcher.getFocusedId() &&
+      !passwordModalIsOpen() &&
+      (document.activeElement === document.body || !document.activeElement)
+    ) {
+      node?.focus({ preventScroll: true });
+    }
+  });
 }
 
 function setBackgroundInert(value) {
