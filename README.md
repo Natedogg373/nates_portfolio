@@ -1,6 +1,6 @@
-# Nate Smith — personal home page
+# Nate Smith — app library
 
-Public portfolio plus an iPhone-style app library. Static files only: nginx (or any static host) serves HTML, CSS, JS, and `apps.json`. There is no application backend.
+An iPhone-style app library home page. Static files only: nginx (or any static host) serves HTML, CSS, JS, and `apps.json`. There is no application backend.
 
 ## Local
 
@@ -72,8 +72,6 @@ pages_build_output_dir = "public"
 ```
 
 No build command is required. Each app has a committed `public/apps/<slug>/index.html`, so Pages serves `/apps/<slug>` (redirecting to the trailing slash and keeping the query string) and `/apps/<slug>/` as the spec page. `public/_redirects` only maps `/apps.json` to `/data/apps.json`. Run `npm run build` after adding an app so those spec files are written.
-
-Photo and resume live in `public/` so they are at `/IMG_4760.JPG` and `/resume_202605.pdf`.
 
 ## Tests
 
