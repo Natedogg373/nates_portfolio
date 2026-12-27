@@ -47,11 +47,26 @@ body {
 
 img,
 svg,
-video,
-canvas {
+video {
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+canvas {
+  display: block;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 a {
@@ -640,5 +655,290 @@ body.pw-open {
 
   .app-label {
     font-size: 11px;
+  }
+}
+
+/* ——— Black Hole → Nebula Bloom launcher (home) ——— */
+
+body.launcher-page {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #03040a;
+}
+
+.launcher {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #03040a;
+}
+
+.nebula-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 1;
+}
+
+.launcher-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px
+    max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.launcher-chrome > * {
+  pointer-events: auto;
+}
+
+.launcher-brand {
+  color: #f8fafc;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+}
+
+.launcher-brand .brand-mark {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+
+.replay-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(7, 11, 24, 0.72);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.replay-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.launcher-hits {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.launcher-hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 0;
+  margin: 0;
+}
+
+.launcher-hit:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 3px;
+  color: transparent;
+}
+
+.launcher-hit-launch {
+  color: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.launcher-hit-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(44vw, 118px);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.launcher-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 5;
+  margin: 0;
+  text-align: center;
+  color: rgba(148, 163, 184, 0.55);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.detail-card {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 4, 10, 0.28);
+}
+
+.detail-card[hidden] {
+  display: none !important;
+}
+
+.detail-card-panel {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 18px;
+  padding: 20px 18px;
+  background: rgba(7, 11, 24, 0.88);
+  border: 1.5px solid var(--accent, #6ec4ff);
+  box-shadow:
+    0 0 42px color-mix(in srgb, var(--accent, #6ec4ff) 33%, transparent),
+    0 18px 40px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(16px);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail-card-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.detail-card-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent, #6ec4ff);
+  box-shadow: 0 0 12px var(--accent, #6ec4ff);
+  display: inline-block;
+}
+
+.detail-card-access {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
+.detail-card-access.public {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+}
+
+.detail-card-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.detail-card-summary {
+  margin-top: -4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.84);
+}
+
+.detail-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.detail-card-actions .btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.detail-card-actions .btn:not(.ghost) {
+  background: var(--accent, #6ec4ff);
+  color: #030712;
+}
+
+.launcher-error {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px;
+  text-align: center;
+  color: #fecaca;
+}
+
+@media (max-width: 375px) {
+  .launcher-hit-label {
+    max-width: min(46vw, 110px);
+    font-size: 9px;
+  }
+
+  .detail-card {
+    padding: 14px;
+  }
+
+  .detail-card-panel {
+    padding: 16px 14px;
+  }
+
+  .detail-card-name {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher,
+  .nebula-canvas {
+    scroll-behavior: auto;
   }
 }

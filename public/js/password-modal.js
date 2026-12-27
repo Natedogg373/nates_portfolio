@@ -84,6 +84,7 @@ function focusables() {
 function onKeydown(e) {
   if (e.key === "Escape") {
     e.preventDefault();
+    e.stopPropagation();
     closePasswordModal();
     return;
   }

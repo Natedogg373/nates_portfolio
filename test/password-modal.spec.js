@@ -19,7 +19,7 @@ const TRIP = {
 };
 
 async function expectPasswordForm(page, app, { next } = {}) {
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog").filter({ has: page.getByLabel("Password") });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading")).toHaveText(`Unlock ${app.name}`);
   const form = dialog.locator("form");
@@ -44,10 +44,26 @@ async function expectPasswordForm(page, app, { next } = {}) {
   );
 }
 
+async function openPasswordAppFromHome(page, app) {
+  await page.goto("/");
+  const phase = await page.locator(".launcher").getAttribute("data-phase");
+  if (phase === "galaxy") {
+    await page.getByRole("button", { name: "Launch" }).click();
+  }
+  await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom", {
+    timeout: 8000,
+  });
+  await expect(page.locator(".launcher")).toHaveAttribute("data-orbit", "ready", {
+    timeout: 5000,
+  });
+  await page.locator(`.launcher-hit-app[data-slug="${app.slug}"]`).click();
+  await expect(page.locator("#detail-title")).toHaveText(app.name);
+  await page.locator('#detail-card [data-action="launch"]').click();
+}
+
 for (const app of [HOUSE, FITNESS, TRIP]) {
   test(`${app.slug} icon opens an accessible password modal`, async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: new RegExp(app.name) }).click();
+    await openPasswordAppFromHome(page, app);
     await expectPasswordForm(page, app);
   });
 
@@ -55,6 +71,7 @@ for (const app of [HOUSE, FITNESS, TRIP]) {
     page,
   }) => {
     await page.goto(`/?app=${app.slug}&next=/map`);
+    await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");
     await expectPasswordForm(page, app, { next: "/map" });
   });
 
@@ -83,30 +100,41 @@ for (const app of [HOUSE, FITNESS, TRIP]) {
 test("Esc closes the modal and See spec goes to the house-tracker spec page", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /House Tracker/ }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await openPasswordAppFromHome(page, HOUSE);
+  await expectPasswordForm(page, HOUSE);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("dialog").filter({ has: page.getByLabel("Password") })
+  ).toHaveCount(0);
 
-  await page.getByRole("button", { name: /House Tracker/ }).click();
-  await page.getByRole("link", { name: "See spec" }).click();
+  await page.locator('#detail-card [data-action="launch"]').click();
+  await page
+    .getByRole("dialog")
+    .filter({ has: page.getByLabel("Password") })
+    .getByRole("link", { name: "See spec" })
+    .click();
   await expect(page).toHaveURL(/\/apps\/house-tracker\/?/);
   await expect(page.locator("h1")).toHaveText("House Tracker");
 });
 
 test("See spec from Fitness Tracker modal goes to /apps/health-data/", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /Fitness Tracker/ }).click();
-  await page.getByRole("link", { name: "See spec" }).click();
+  await openPasswordAppFromHome(page, FITNESS);
+  await page
+    .getByRole("dialog")
+    .filter({ has: page.getByLabel("Password") })
+    .getByRole("link", { name: "See spec" })
+    .click();
   await expect(page).toHaveURL(/\/apps\/health-data\/?/);
   await expect(page.locator("h1")).toHaveText("Fitness Tracker");
 });
 
 test("See spec from Trip Planner modal goes to /apps/trip-planner/", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /Trip Planner/ }).click();
-  await page.getByRole("link", { name: "See spec" }).click();
+  await openPasswordAppFromHome(page, TRIP);
+  await page
+    .getByRole("dialog")
+    .filter({ has: page.getByLabel("Password") })
+    .getByRole("link", { name: "See spec" })
+    .click();
   await expect(page).toHaveURL(/\/apps\/trip-planner\/?/);
   await expect(page.locator("h1")).toHaveText("Trip Planner");
 });
@@ -127,14 +155,13 @@ test("unauthenticated trip-planner bounce URL auto-opens the modal", async ({ pa
 });
 
 test("focus stays inside the dialog when tabbing", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /House Tracker/ }).click();
-  const dialog = page.getByRole("dialog");
+  await openPasswordAppFromHome(page, HOUSE);
+  const dialog = page.getByRole("dialog").filter({ has: page.getByLabel("Password") });
   await expect(dialog).toBeVisible();
   for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press("Tab");
     const inside = await page.evaluate(() => {
-      const d = document.querySelector("[role=dialog]");
+      const d = document.querySelector(".pw-dialog[role=dialog]");
       return d && d.contains(document.activeElement);
     });
     expect(inside).toBe(true);
@@ -143,9 +170,10 @@ test("focus stays inside the dialog when tabbing", async ({ page }) => {
 
 test("modal does not overflow at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
-  await page.getByRole("button", { name: /Fitness Tracker/ }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await openPasswordAppFromHome(page, FITNESS);
+  await expect(
+    page.getByRole("dialog").filter({ has: page.getByLabel("Password") })
+  ).toBeVisible();
   const extra = await page.evaluate(
     () => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth
   );
@@ -173,9 +201,11 @@ test("submit is a top-level form POST, not fetch", async ({ page }) => {
       return orig(...args);
     };
   });
-  await page.goto("/");
-  await page.getByRole("button", { name: /Fitness Tracker/ }).click();
-  const form = page.getByRole("dialog").locator("form");
+  await openPasswordAppFromHome(page, FITNESS);
+  const form = page
+    .getByRole("dialog")
+    .filter({ has: page.getByLabel("Password") })
+    .locator("form");
   const isNative = await form.evaluate((el) => {
     const onsubmit = el.getAttribute("onsubmit");
     return el.method.toLowerCase() === "post" && !onsubmit;
