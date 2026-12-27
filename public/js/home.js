@@ -66,8 +66,15 @@ function syncHits(targets, meta) {
   const ids = targets.map((t) => t.id).join("|");
   if (ids !== lastTargetsKey) {
     lastTargetsKey = ids;
-    hits.innerHTML = "";
+    const existing = new Map(
+      [...hits.children].map((el) => [el.dataset.targetId, el])
+    );
+    const wanted = new Set(targets.map((t) => t.id));
+    for (const [id, el] of existing) {
+      if (!wanted.has(id)) el.remove();
+    }
     for (const tgt of targets) {
+      if (existing.has(tgt.id)) continue;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "launcher-hit";
@@ -98,9 +105,10 @@ function syncHits(targets, meta) {
     }
   }
 
+  const targetsById = new Map(targets.map((t) => [t.id, t]));
   const buttons = hits.querySelectorAll(".launcher-hit");
-  buttons.forEach((btn, i) => {
-    const tgt = targets[i];
+  buttons.forEach((btn) => {
+    const tgt = targetsById.get(btn.dataset.targetId);
     if (!tgt) return;
     const size = Math.max(44, tgt.r * 2);
     btn.style.left = `${tgt.x}px`;
@@ -123,7 +131,8 @@ function syncHits(targets, meta) {
     }
   });
 
-  hits.inert = Boolean(meta.focusedId);
+  const inert = Boolean(meta.focusedId);
+  if (hits.inert !== inert) hits.inert = inert;
 
   if (replayBtn) {
     replayBtn.hidden = meta.phase !== "bloom" || Boolean(meta.focusedId);

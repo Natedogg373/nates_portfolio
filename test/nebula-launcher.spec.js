@@ -171,9 +171,29 @@ test("keyboard opens an app and backdrop closes its detail card", async ({ page 
     "href",
     "/apps/house-tracker/"
   );
+  const afterFrames = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    );
+
   await page.mouse.click(10, 200);
   await expect(page.locator("#detail-card")).toBeHidden();
+  await afterFrames();
   await expect(node).toBeFocused();
+
+  for (const method of ["escape", "exit"]) {
+    await page.keyboard.press("Enter");
+    await expect(card).toBeVisible();
+    await afterFrames();
+    if (method === "escape") await page.keyboard.press("Escape");
+    else await card.getByRole("button", { name: "Exit", exact: true }).click();
+    await expect(page.locator("#detail-card")).toBeHidden();
+    await afterFrames();
+    await expect(node).toBeFocused();
+  }
 
   await page.keyboard.press("Enter");
   await expect(card).toBeVisible();
