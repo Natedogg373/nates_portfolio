@@ -71,3 +71,19 @@ test("Spanish Study Guides static pages are hosted and cross-linked", () => {
   assert.equal(app.hosted, true);
   assert.equal(app.publicUrl, "/spanish-study-guides/");
 });
+
+test("catalog preserves the required app names and launcher assets", () => {
+  const registry = JSON.parse(readFileSync(join(root, "public/data/apps.json"), "utf8"));
+  const bySlug = Object.fromEntries(registry.apps.map((app) => [app.slug, app]));
+  assert.equal(bySlug["house-tracker"].name, "House Tracker");
+  assert.equal(bySlug["financial-copilot"].name, "Financial Copilot");
+  assert.equal(bySlug["financial-copilot"].access, "private");
+  assert.equal(
+    bySlug["house-tracker"].loginUrl,
+    "https://projectserver.tail6f8e33.ts.net/auth/login"
+  );
+  assert.equal(existsSync(join(root, "public/js/nebula-launcher.js")), true);
+  const html = readFileSync(join(root, "public/index.html"), "utf8");
+  assert.match(html, /id="nebula-canvas"/);
+  assert.match(html, /src="\/js\/home\.js"/);
+});

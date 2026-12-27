@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { clickAppNode } from "./helpers/launcher.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -20,14 +21,29 @@ async function overflowAmount(page) {
   });
 }
 
+async function revealBloom(page) {
+  await page.goto("/");
+  const phase = await page.locator(".launcher").getAttribute("data-phase");
+  if (phase === "galaxy") {
+    await page.getByRole("button", { name: "Launch" }).click();
+  }
+  await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom", {
+    timeout: 8000,
+  });
+  await expect(page.locator(".launcher")).toHaveAttribute("data-orbit", "ready", {
+    timeout: 5000,
+  });
+  await expect(page.locator(".launcher-hit-app").first()).toBeVisible({ timeout: 5000 });
+}
+
 for (const width of WIDTHS) {
   for (const path of PAGES) {
     test(`${path} has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(path, { waitUntil: "networkidle" });
       if (path === "/") {
-        await expect(page.locator("#app-grid .app-tile").first()).toBeVisible();
+        await revealBloom(page);
       } else {
+        await page.goto(path, { waitUntil: "networkidle" });
         await expect(page.locator(".spec-hero h1")).toBeVisible();
       }
       const extra = await overflowAmount(page);
@@ -37,17 +53,22 @@ for (const width of WIDTHS) {
 }
 
 test("home lists every registry app", async ({ page }) => {
-  await page.goto("/");
+  await revealBloom(page);
   for (const app of apps) {
-    await expect(page.getByRole("button", { name: new RegExp(app.name) })).toBeVisible();
-    await expect(page.locator(`a[href="/apps/${app.slug}/"]`).first()).toBeVisible();
+    await expect(
+      page.locator(`.launcher-hit-app[data-slug="${app.slug}"]`)
+    ).toBeVisible();
+    await expect(
+      page.locator(`.launcher-hit-app[data-slug="${app.slug}"] .launcher-hit-label`)
+    ).toHaveText(app.name);
   }
 });
 
 test("home is apps-only with no photo, bio, or resume", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "App Library" })).toBeVisible();
-  await expect(page.locator("#app-grid .app-tile").first()).toBeVisible();
+  await expect(page.locator("#apps")).toHaveAttribute("aria-label", "App Library");
+  await expect(page.getByRole("heading", { name: "App Library" })).toHaveCount(1);
+  await expect(page.locator("#nebula-canvas")).toBeVisible();
   await expect(page.locator(".avatar")).toHaveCount(0);
   await expect(page.locator("#about")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /resume/i })).toHaveCount(0);
@@ -57,32 +78,35 @@ test("home is apps-only with no photo, bio, or resume", async ({ page }) => {
 
 test("renamed apps keep their slugs and show full names", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
-  await expect(page.locator('.app-tile[data-slug="flash-card"] .app-label')).toHaveText(
-    "Spanish Flash Cards"
-  );
-  await expect(page.locator('.app-tile[data-slug="sous-chef"] .app-label')).toHaveText(
-    "Cook Book"
-  );
+  await revealBloom(page);
   await expect(
-    page.locator('.app-tile[data-slug="financial-copilot"] .app-label')
-  ).toHaveText("Personal Financial Copilot");
-  await expect(page.locator(".icon-flashcard-front")).toHaveText("¿?");
+    page.locator('.launcher-hit-app[data-slug="flash-card"] .launcher-hit-label')
+  ).toHaveText("Spanish Flash Cards");
+  await expect(
+    page.locator('.launcher-hit-app[data-slug="sous-chef"] .launcher-hit-label')
+  ).toHaveText("Cook Book");
+  await expect(
+    page.locator('.launcher-hit-app[data-slug="financial-copilot"] .launcher-hit-label')
+  ).toHaveText("Financial Copilot");
   for (const gone of ["card-spend-optimizer", "debt-repayment", "solar-predictor"]) {
-    await expect(page.locator(`.app-tile[data-slug="${gone}"]`)).toHaveCount(0);
+    await expect(page.locator(`.launcher-hit-app[data-slug="${gone}"]`)).toHaveCount(0);
   }
 });
 
 for (const width of WIDTHS) {
-  test(`Personal Financial Copilot label fits at ${width}px`, async ({ page }) => {
+  test(`Financial Copilot label fits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    const label = page.locator('.app-tile[data-slug="financial-copilot"] .app-label');
+    await revealBloom(page);
+    const label = page.locator(
+      '.launcher-hit-app[data-slug="financial-copilot"] .launcher-hit-label'
+    );
     await expect(label).toBeVisible();
-    await expect(label).toHaveText("Personal Financial Copilot");
+    await expect(label).toHaveText("Financial Copilot");
     const box = await label.boundingBox();
     expect(box).toBeTruthy();
     expect(box.width).toBeLessThanOrEqual(width);
+    expect(box.x).toBeGreaterThanOrEqual(-1);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
     const clipped = await label.evaluate((el) => {
       const styles = getComputedStyle(el);
       return {
@@ -172,12 +196,14 @@ for (const width of WIDTHS) {
   }
 }
 
-test("home Spanish Study Guides tile opens the static guides", async ({ page }) => {
-  await page.goto("/");
-  const tile = page.locator('.app-tile[data-slug="spanish-study-guides"]');
-  await expect(tile).toBeVisible();
-  await expect(tile.locator(".tile-status")).toHaveText("Shared");
-  await tile.click();
+test("home Spanish Study Guides Launch opens the static guides", async ({ page }) => {
+  await revealBloom(page);
+  const node = page.locator('.launcher-hit-app[data-slug="spanish-study-guides"]');
+  await expect(node).toBeVisible();
+  await clickAppNode(page, "spanish-study-guides");
+  await expect(page.locator("#detail-title")).toHaveText("Spanish Study Guides");
+  await expect(page.locator("#detail-card .detail-card-access")).toHaveText("PUBLIC");
+  await page.locator('#detail-card [data-action="launch"]').click();
   await expect(page).toHaveURL(/\/spanish-study-guides\/?$/);
   await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
 });

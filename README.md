@@ -1,6 +1,6 @@
 # Nate Smith — app library
 
-An iPhone-style app library home page. Static files only: nginx (or any static host) serves HTML, CSS, JS, and `apps.json`. There is no application backend.
+A black-hole → nebula bloom launcher home page for Nate’s apps. Static files only: nginx (or any static host) serves HTML, CSS, JS, and `apps.json`. There is no application backend.
 
 ## Local
 
@@ -19,8 +19,8 @@ All library icons come from **`public/data/apps.json`**. Adding an app is one ob
 | Field | Purpose |
 | --- | --- |
 | `name`, `slug` | Label and URL `/apps/<slug>/` |
-| `icon.emoji`, `icon.gradient` | Springboard icon |
-| `tagline` | Short line for accessibility |
+| `icon.emoji`, `icon.gradient` | Spec-page icon |
+| `tagline` | Short line on the expanded launcher card |
 | `access` | `password`, `shared`, or `private` (see below) |
 | `hosted` | `true` when an app URL exists |
 | `loginUrl` | Password apps: form POST target (e.g. `https://host/auth/login`) |
@@ -29,7 +29,7 @@ All library icons come from **`public/data/apps.json`**. Adding an app is one ob
 | `repoUrl` | Optional GitHub link on the spec page |
 | `spec` | `description`, `features`, `screenshots`, `techStack`, `architecture` |
 
-Every icon also has an **About this app** link to the public spec page.
+On the home launcher, tap **LAUNCH** on the black hole to bloom the apps, then tap a node for **Launch** / **See Spec** / **Exit**. Spec pages stay at `/apps/<slug>/`.
 
 ### Access modes
 
