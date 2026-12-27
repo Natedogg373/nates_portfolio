@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { clickAppNode } from "./helpers/launcher.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -199,7 +200,7 @@ test("home Spanish Study Guides Launch opens the static guides", async ({ page }
   await revealBloom(page);
   const node = page.locator('.launcher-hit-app[data-slug="spanish-study-guides"]');
   await expect(node).toBeVisible();
-  await node.click();
+  await clickAppNode(page, "spanish-study-guides");
   await expect(page.locator("#detail-title")).toHaveText("Spanish Study Guides");
   await expect(page.locator("#detail-card .detail-card-access")).toHaveText("PUBLIC");
   await page.locator('#detail-card [data-action="launch"]').click();

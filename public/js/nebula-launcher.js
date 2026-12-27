@@ -111,9 +111,10 @@ export function createNebulaLauncher(canvas, opts = {}) {
   let focusProgress = 0;
   let cardReady = false;
   let cardTimer = null;
-  /** Locked orbit clock once bloom settles so hit targets stay clickable. */
-  let orbitClock = 0;
-  let orbitFrozen = false;
+  let orbitAngleOffset = 0;
+  let orbitReady = false;
+  let returningId = null;
+  let returnProgress = 0;
   /** @type {{ x: number, y: number, age: number } | null} */
   let ripple = null;
   const reduced = opts.reducedMotion ?? prefersReducedMotion();
@@ -144,8 +145,9 @@ export function createNebulaLauncher(canvas, opts = {}) {
     phase = "imploding";
     phaseElapsed = 0;
     bloomProgress = 0;
-    orbitClock = 0;
-    orbitFrozen = false;
+    orbitAngleOffset = 0;
+    orbitReady = false;
+    returningId = null;
     focusedId = null;
     focusProgress = 0;
     setCardReady(false);
@@ -157,8 +159,9 @@ export function createNebulaLauncher(canvas, opts = {}) {
     phase = "bloom";
     phaseElapsed = 0;
     bloomProgress = 1;
-    orbitClock = 0;
-    orbitFrozen = true;
+    orbitAngleOffset = 0;
+    orbitReady = true;
+    returningId = null;
     focusedId = null;
     focusProgress = 0;
     setCardReady(false);
@@ -168,15 +171,12 @@ export function createNebulaLauncher(canvas, opts = {}) {
 
   function resetToGalaxy() {
     clearCardTimer();
-    if (reduced) {
-      skipToBloom();
-      return;
-    }
     phase = "galaxy";
     phaseElapsed = 0;
     bloomProgress = 0;
-    orbitClock = 0;
-    orbitFrozen = false;
+    orbitAngleOffset = 0;
+    orbitReady = false;
+    returningId = null;
     focusedId = null;
     focusProgress = 0;
     setCardReady(false);
@@ -187,7 +187,8 @@ export function createNebulaLauncher(canvas, opts = {}) {
     if (phase !== "bloom") return;
     clearCardTimer();
     focusedId = appId;
-    focusProgress = 0;
+    returningId = null;
+    focusProgress = reduced ? 1 : 0;
     setCardReady(false);
     const delay = reduced ? 0 : 260;
     cardTimer = window.setTimeout(() => {
@@ -197,6 +198,12 @@ export function createNebulaLauncher(canvas, opts = {}) {
 
   function exitFocus() {
     clearCardTimer();
+    if (focusedId !== null && !reduced) {
+      returningId = focusedId;
+      returnProgress = focusProgress;
+    } else {
+      returningId = null;
+    }
     focusedId = null;
     focusProgress = 0;
     setCardReady(false);
@@ -204,14 +211,14 @@ export function createNebulaLauncher(canvas, opts = {}) {
 
   function draw(now) {
     if (!ctx || !running) return;
-    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.25));
     lastTime = now;
-    const t = now / 1000;
+    const t = reduced ? 1 : now / 1000;
 
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(280, Math.floor(rect.width));
-    const h = Math.max(320, Math.floor(rect.height));
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
 
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr);
@@ -231,26 +238,31 @@ export function createNebulaLauncher(canvas, opts = {}) {
 
     if (phase === "imploding" && phaseElapsed >= IMPLODE_DUR) {
       phase = "burst";
-      phaseElapsed = 0;
+      phaseElapsed -= IMPLODE_DUR;
       emitPhase();
-    } else if (phase === "burst" && phaseElapsed >= BURST_DUR) {
+    }
+    if (phase === "burst" && phaseElapsed >= BURST_DUR) {
       phase = "bloom";
-      phaseElapsed = 0;
+      phaseElapsed -= BURST_DUR;
       emitPhase();
     }
 
     if (phase === "bloom") {
       bloomProgress = Math.min(1, bloomProgress + dt * 2.8);
-      if (!orbitFrozen) {
-        orbitClock += dt;
-        if (bloomProgress >= 1) {
-          orbitFrozen = true;
-          opts.onOrbitReady?.();
-        }
+      if (!reduced) {
+        orbitAngleOffset += dt * (focusedId !== null ? 0.03 : 0.11);
+      }
+      if (!orbitReady && bloomProgress >= 1) {
+        orbitReady = true;
+        opts.onOrbitReady?.();
       }
     }
     if (focusedId !== null) {
-      focusProgress = Math.min(1, focusProgress + dt * 4.4);
+      focusProgress = reduced ? 1 : Math.min(1, focusProgress + dt * 4.4);
+    }
+    if (returningId !== null) {
+      returnProgress = Math.max(0, returnProgress - dt * 4.4);
+      if (returnProgress === 0) returningId = null;
     }
     if (ripple) {
       ripple.age += dt * 2.2;
@@ -285,7 +297,7 @@ export function createNebulaLauncher(canvas, opts = {}) {
         const angle = st.baseAngle + t * st.speed + spinBoost * (1.3 - st.baseRadius * 0.5);
         const x = cx + Math.cos(angle) * r;
         const y = cy + Math.sin(angle) * r * 0.78;
-        const alpha = 0.45 + 0.5 * Math.sin(t * 2 + st.twinkle);
+        const alpha = Math.max(0, 0.45 + 0.5 * Math.sin(t * 2 + st.twinkle));
 
         if (p > 0.08 && r > 4) {
           const streakLen = p * p * 38 * (0.4 + st.baseRadius);
@@ -387,7 +399,7 @@ export function createNebulaLauncher(canvas, opts = {}) {
         const sx = ((((st.baseAngle * 137.5) % 1) + 1) % 1) * w;
         const sy = st.baseRadius * 0.94 * h;
         const alpha = (0.28 + 0.55 * Math.sin(t * 1.5 + st.twinkle)) * nebulaAlpha;
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = Math.max(0, alpha);
         ctx.fillStyle = st.color;
         ctx.beginPath();
         ctx.arc(sx, sy, st.size * 0.8, 0, Math.PI * 2);
@@ -398,7 +410,12 @@ export function createNebulaLauncher(canvas, opts = {}) {
       if (phase === "bloom") {
         const rawB = bloomProgress;
         const bp = 1 - Math.pow(1 - rawB, 3);
-        const maxOrbit = minDim * (mobile ? 0.3 : 0.37);
+        const maxOrbit = minDim * 0.37;
+        const portrait = w <= 700 && h > w * 1.1;
+        const orbitRX = portrait ? Math.max(50, Math.min(w * 0.34, w / 2 - 60)) : maxOrbit;
+        const orbitRY = portrait
+          ? Math.max(orbitRX, Math.min(h * 0.32, orbitRX * 1.85))
+          : maxOrbit;
         const hasFocus = focusedId !== null;
         const fp = focusProgress;
         const focusEase = 1 - Math.pow(1 - fp, 3);
@@ -407,24 +424,29 @@ export function createNebulaLauncher(canvas, opts = {}) {
         ctx.setLineDash([4, 6]);
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(cx, cy, maxOrbit * bp, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, orbitRX * bp, orbitRY * bp, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
         for (let i = 0; i < apps.length; i += 1) {
           const app = apps[i];
           const isFocused = focusedId === app.id;
-          // orbitClock freezes after bloom so DOM hit targets stay clickable.
           const orbitAngle =
             (i / apps.length) * Math.PI * 2 -
             Math.PI / 2 +
-            orbitClock * 0.11 +
+            orbitAngleOffset +
             (1 - bp) * 1.25;
-          const baseDist = maxOrbit * bp * (i % 2 === 0 ? 1 : 0.82);
-          const orbitX = cx + Math.cos(orbitAngle) * baseDist;
-          const orbitY = cy + Math.sin(orbitAngle) * baseDist;
-          const nx = isFocused ? orbitX + (cx - orbitX) * focusEase : orbitX;
-          const ny = isFocused ? orbitY + (cy - orbitY) * focusEase : orbitY;
+          const ring = bp * (i % 2 === 0 ? 1 : portrait ? 0.9 : 0.82);
+          const orbitX = cx + Math.cos(orbitAngle) * orbitRX * ring;
+          const orbitY = cy + Math.sin(orbitAngle) * orbitRY * ring;
+          const isReturning = returningId === app.id;
+          const pullToCenter = isFocused
+            ? focusEase
+            : isReturning
+              ? 1 - Math.pow(1 - returnProgress, 3)
+              : 0;
+          const nx = orbitX + (cx - orbitX) * pullToCenter;
+          const ny = orbitY + (cy - orbitY) * pullToCenter;
           const dimFactor = hasFocus && !isFocused ? 0.32 : 1;
 
           ctx.strokeStyle = isFocused
@@ -472,8 +494,15 @@ export function createNebulaLauncher(canvas, opts = {}) {
           ctx.fill();
           ctx.globalAlpha = 1;
 
-          if (!hasFocus && bp > 0.55) {
-            targets.push({ id: app.id, x: nx, y: ny, r: mobile ? 30 : 28 });
+          if (bp > 0.55) {
+            targets.push({
+              id: app.id,
+              x: nx,
+              y: ny,
+              r: mobile ? 30 : 28,
+              dimmed: hasFocus,
+              hideLabel: isFocused && focusEase > 0.55,
+            });
           }
         }
 
@@ -560,7 +589,7 @@ export function createNebulaLauncher(canvas, opts = {}) {
   }
 
   function addRipple(x, y) {
-    ripple = { x, y, age: 0 };
+    if (!reduced) ripple = { x, y, age: 0 };
   }
 
   function start() {

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { clickAppNode } from "./helpers/launcher.js";
 
 const HOUSE = {
   name: "House Tracker",
@@ -56,7 +57,7 @@ async function openPasswordAppFromHome(page, app) {
   await expect(page.locator(".launcher")).toHaveAttribute("data-orbit", "ready", {
     timeout: 5000,
   });
-  await page.locator(`.launcher-hit-app[data-slug="${app.slug}"]`).click();
+  await clickAppNode(page, app.slug);
   await expect(page.locator("#detail-title")).toHaveText(app.name);
   await page.locator('#detail-card [data-action="launch"]').click();
 }

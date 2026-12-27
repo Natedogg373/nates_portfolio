@@ -4,6 +4,7 @@ import {
   launchParams,
   openPasswordModal,
   passwordModalIsOpen,
+  renderWrongPasswordBanner,
 } from "./password-modal.js";
 import { createNebulaLauncher, prefersReducedMotion } from "./nebula-launcher.js";
 
@@ -62,10 +63,6 @@ function setStatus(msg) {
 
 function syncHits(targets, meta) {
   if (!hits) return;
-  const key = `${meta.phase}|${meta.focusedId ?? ""}|${targets
-    .map((t) => `${t.id}:${Math.round(t.x)}:${Math.round(t.y)}`)
-    .join(",")}`;
-  // Always update positions; rebuild buttons only when set changes.
   const ids = targets.map((t) => t.id).join("|");
   if (ids !== lastTargetsKey) {
     lastTargetsKey = ids;
@@ -87,7 +84,6 @@ function syncHits(targets, meta) {
         btn.classList.add("launcher-hit-app");
         btn.dataset.slug = tgt.id;
         btn.setAttribute("aria-label", app?.name ?? tgt.id);
-        // Visible accessible name for Playwright + screen readers
         const label = document.createElement("span");
         label.className = "launcher-hit-label";
         label.textContent = app?.name ?? tgt.id;
@@ -115,15 +111,19 @@ function syncHits(targets, meta) {
 
     const label = btn.querySelector(".launcher-hit-label");
     if (label && meta.w) {
-      const maxW = Math.min(meta.w * 0.44, 118);
-      const half = maxW / 2;
-      let shift = 0;
-      if (tgt.x - half < 6) shift = 6 + half - tgt.x;
-      if (tgt.x + half > meta.w - 6) shift = meta.w - 6 - half - tgt.x;
+      const maxW = Math.min(meta.w - 16, meta.w <= 430 ? 108 : 140);
       label.style.maxWidth = `${maxW}px`;
+      const half = label.offsetWidth / 2;
+      let shift = 0;
+      if (tgt.x - half < 8) shift = 8 + half - tgt.x;
+      else if (tgt.x + half > meta.w - 8) shift = meta.w - 8 - half - tgt.x;
       label.style.transform = `translateX(calc(-50% + ${shift}px))`;
+      label.style.opacity = tgt.dimmed ? "0.35" : "1";
+      label.style.visibility = tgt.hideLabel ? "hidden" : "visible";
     }
   });
+
+  hits.inert = Boolean(meta.focusedId);
 
   if (replayBtn) {
     replayBtn.hidden = meta.phase !== "bloom" || Boolean(meta.focusedId);
@@ -136,36 +136,96 @@ function hideDetail() {
   detail.innerHTML = "";
 }
 
+function closeDetail() {
+  if (!launcher?.getFocusedId()) return;
+  const previous = launcher.getFocusedId();
+  launcher.exitFocus();
+  hideDetail();
+  hits.inert = false;
+  setBackgroundInert(false);
+  setStatus("App returned to orbit. Tap any node or the center black hole.");
+  const node = [...hits.querySelectorAll(".launcher-hit-app")].find(
+    (el) => el.dataset.slug === previous
+  );
+  node?.focus({ preventScroll: true });
+}
+
+function setBackgroundInert(value) {
+  const chrome = document.querySelector(".launcher-chrome");
+  if (chrome) chrome.inert = value;
+}
+
 function showDetail(app) {
   if (!detail || !app) return;
   const launcherApp = toLauncherApp(app);
   detail.hidden = false;
-  detail.innerHTML = `
-    <div class="detail-card-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" style="--accent:${launcherApp.accent}">
-      <div class="detail-card-top">
-        <div class="detail-card-tag">
-          <span class="detail-card-dot" aria-hidden="true"></span>
-          <span>${launcherApp.tag.toUpperCase()}</span>
-        </div>
-        <span class="detail-card-access ${launcherApp.access === "Public" ? "public" : ""}">${launcherApp.access.toUpperCase()}</span>
-      </div>
-      <h2 id="detail-title" class="detail-card-name">${app.name}</h2>
-      <p class="detail-card-summary">${launcherApp.summary}</p>
-      <div class="detail-card-actions">
-        <button type="button" class="btn" data-action="launch">Launch</button>
-        <a class="btn ghost" data-action="spec" href="${specPath(app.slug)}">See Spec</a>
-        <button type="button" class="btn ghost" data-action="exit">Exit</button>
-      </div>
-    </div>
-  `;
 
-  detail.querySelector('[data-action="launch"]')?.addEventListener("click", () => launchApp(app));
-  detail.querySelector('[data-action="exit"]')?.addEventListener("click", () => {
-    launcher?.exitFocus();
-    hideDetail();
-    setStatus("App returned to orbit. Tap any node or the center black hole.");
-  });
-  detail.querySelector('[data-action="launch"]')?.focus();
+  const panel = document.createElement("div");
+  panel.className = "detail-card-panel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-labelledby", "detail-title");
+  panel.style.setProperty("--accent", launcherApp.accent);
+
+  const top = document.createElement("div");
+  top.className = "detail-card-top";
+  const tag = document.createElement("div");
+  tag.className = "detail-card-tag";
+  const dot = document.createElement("span");
+  dot.className = "detail-card-dot";
+  dot.setAttribute("aria-hidden", "true");
+  const tagText = document.createElement("span");
+  tagText.textContent = launcherApp.tag.toUpperCase();
+  tag.append(dot, tagText);
+
+  const access = document.createElement("span");
+  access.className = `detail-card-access ${launcherApp.access === "Public" ? "public" : ""}`;
+  access.textContent = launcherApp.access.toUpperCase();
+  top.append(tag, access);
+
+  const title = document.createElement("h2");
+  title.id = "detail-title";
+  title.className = "detail-card-name";
+  title.textContent = app.name;
+
+  const summary = document.createElement("p");
+  summary.id = "detail-description";
+  summary.className = "detail-card-summary";
+  summary.textContent = launcherApp.summary;
+  panel.setAttribute("aria-describedby", "detail-description");
+
+  const actions = document.createElement("div");
+  actions.className = "detail-card-actions";
+
+  const launch = document.createElement("button");
+  launch.type = "button";
+  launch.className = "btn";
+  launch.dataset.action = "launch";
+  launch.textContent = "Launch";
+  launch.addEventListener("click", () => launchApp(app));
+  actions.appendChild(launch);
+
+  if (app.spec) {
+    const spec = document.createElement("a");
+    spec.className = "btn ghost";
+    spec.dataset.action = "spec";
+    spec.href = specPath(app.slug);
+    spec.textContent = "See Spec";
+    actions.appendChild(spec);
+  }
+
+  const exit = document.createElement("button");
+  exit.type = "button";
+  exit.className = "btn ghost";
+  exit.dataset.action = "exit";
+  exit.textContent = "Exit";
+  exit.addEventListener("click", closeDetail);
+  actions.appendChild(exit);
+
+  panel.append(top, title, summary, actions);
+  detail.replaceChildren(panel);
+  setBackgroundInert(true);
+  if (!passwordModalIsOpen()) launch.focus({ preventScroll: true });
 }
 
 async function launchApp(app) {
@@ -190,9 +250,7 @@ function onHit(targetId) {
   if (phase !== "bloom") return;
 
   if (launcher.getFocusedId()) {
-    launcher.exitFocus();
-    hideDetail();
-    setStatus("App returned to orbit. Tap any node or the center black hole.");
+    closeDetail();
     return;
   }
 
@@ -250,23 +308,29 @@ function onCanvasPointer(e) {
     return;
   }
   if (phase === "bloom" && launcher.getFocusedId() && detail && !detail.hidden) {
-    // Clicking backdrop (canvas) exits the card
-    if (e.target === canvas) {
-      launcher.exitFocus();
-      hideDetail();
-      setStatus("App returned to orbit. Tap any node or the center black hole.");
-    }
+    if (e.target === canvas) closeDetail();
   }
 }
 
 function onKeydown(e) {
-  if (e.key !== "Escape") return;
   if (passwordModalIsOpen()) return;
-  if (detail && !detail.hidden) {
+  if (e.key === "Escape" && launcher?.getFocusedId()) {
     e.preventDefault();
-    launcher?.exitFocus();
-    hideDetail();
-    setStatus("App returned to orbit. Tap any node or the center black hole.");
+    closeDetail();
+    return;
+  }
+  if (e.key === "Tab" && detail && !detail.hidden) {
+    const nodes = [...detail.querySelectorAll('a[href], button:not([disabled])')];
+    if (!nodes.length) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !detail.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !detail.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 }
 
@@ -281,9 +345,10 @@ try {
   }
 
   const reduced = prefersReducedMotion();
-  const { app: slug, next } = launchParams();
+  const { app: slug, next, error } = launchParams();
   const deepLinkApp = slug ? findApp(appsCache, slug) : null;
-  const skipGalaxy = Boolean(deepLinkApp) || reduced;
+  const wrongPassword = error === "wrong-password";
+  const skipGalaxy = Boolean(slug) || wrongPassword || reduced;
 
   launcher = createNebulaLauncher(canvas, {
     reducedMotion: reduced,
@@ -304,22 +369,37 @@ try {
   canvas.addEventListener("pointerdown", onCanvasPointer);
   replayBtn?.addEventListener("click", () => {
     hideDetail();
+    setBackgroundInert(false);
     launcher?.resetToGalaxy();
     setStatus("Tap LAUNCH on the black hole to implode the galaxy.");
+  });
+
+  document.querySelector(".skip")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (launcher.getPhase() === "galaxy") launcher.skipToBloom();
+    const focusFirst = () => {
+      const first = hits.querySelector(".launcher-hit-app");
+      if (first) first.focus({ preventScroll: true });
+      else requestAnimationFrame(focusFirst);
+    };
+    requestAnimationFrame(focusFirst);
   });
   document.addEventListener("keydown", onKeydown);
 
   // Backdrop click on detail overlay exits (panel itself stops propagation)
   detail?.addEventListener("click", (e) => {
-    if (e.target === detail) {
-      launcher?.exitFocus();
-      hideDetail();
-      setStatus("App returned to orbit. Tap any node or the center black hole.");
-    }
+    if (e.target === detail) closeDetail();
   });
+
+  if (wrongPassword && deepLinkApp?.access === "password") {
+    const banner = renderWrongPasswordBanner(root, deepLinkApp);
+    banner?.classList.add("launcher-warning");
+  }
 
   if (deepLinkApp?.access === "password") {
     openPasswordModal(deepLinkApp, { next });
+  } else if (deepLinkApp) {
+    launcher.selectApp(deepLinkApp.slug);
   }
 
   const year = document.getElementById("year");

@@ -1,4 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { clickAppNode } from "./helpers/launcher.js";
+
+const apps = JSON.parse(
+  readFileSync(new URL("../public/data/apps.json", import.meta.url), "utf8")
+).apps;
 
 async function overflowAmount(page) {
   return page.evaluate(() => {
@@ -30,7 +36,7 @@ async function launchIntoBloom(page) {
 
 async function openAppDetail(page, name, slug) {
   await launchIntoBloom(page);
-  await page.locator(`.launcher-hit-app[data-slug="${slug}"]`).click();
+  await clickAppNode(page, slug);
   await expect(page.locator("#detail-card")).toBeVisible();
   await expect(page.locator("#detail-title")).toHaveText(name);
   await expect(page.locator('#detail-card [data-action="launch"]')).toBeVisible();
@@ -55,12 +61,12 @@ test("exact labels House Tracker and Financial Copilot on bloom nodes and cards"
   await expect(house).toHaveText("House Tracker");
   await expect(finance).toHaveText("Financial Copilot");
 
-  await page.locator('.launcher-hit-app[data-slug="house-tracker"]').click();
+  await clickAppNode(page, "house-tracker");
   await expect(page.locator("#detail-title")).toHaveText("House Tracker");
   await page.locator('#detail-card [data-action="exit"]').click();
   await expect(page.locator("#detail-card")).toBeHidden();
 
-  await page.locator('.launcher-hit-app[data-slug="financial-copilot"]').click();
+  await clickAppNode(page, "financial-copilot");
   await expect(page.locator("#detail-title")).toHaveText("Financial Copilot");
 });
 
@@ -116,12 +122,13 @@ for (const { width, height } of [
     await page.setViewportSize({ width, height });
     await launchIntoBloom(page);
 
-    for (const slug of ["house-tracker", "financial-copilot"]) {
+    for (const slug of apps.map((app) => app.slug)) {
       const label = page.locator(`.launcher-hit-app[data-slug="${slug}"] .launcher-hit-label`);
       await expect(label).toBeVisible();
       const box = await label.boundingBox();
       expect(box).toBeTruthy();
       expect(box.x).toBeGreaterThanOrEqual(-1);
+      expect(box.y).toBeGreaterThanOrEqual(-1);
       expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
       expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
     }
@@ -130,3 +137,82 @@ for (const { width, height } of [
     expect(extra).toBeLessThanOrEqual(1);
   });
 }
+
+test("app nodes continue orbiting after the bloom completes", async ({ page }) => {
+  await launchIntoBloom(page);
+  const node = page.locator('.launcher-hit-app[data-slug="house-tracker"]');
+  const before = await node.boundingBox();
+  await expect.poll(async () => {
+    const after = await node.boundingBox();
+    return Math.hypot(after.x - before.x, after.y - before.y);
+  }).toBeGreaterThan(5);
+});
+
+test("replay and the central black hole return to the galaxy", async ({ page }) => {
+  await launchIntoBloom(page);
+  await page.locator("#replay-galaxy").click();
+  await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "galaxy");
+
+  await page.getByRole("button", { name: "Launch", exact: true }).click();
+  await waitForBloom(page);
+  await page.getByRole("button", { name: "Replay galaxy" }).click();
+  await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "galaxy");
+});
+
+test("keyboard opens an app and backdrop closes its detail card", async ({ page }) => {
+  await launchIntoBloom(page);
+  const node = page.getByRole("button", { name: "House Tracker", exact: true });
+  await node.focus();
+  await page.keyboard.press("Enter");
+  const card = page.getByRole("dialog", { name: "House Tracker" });
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("button", { name: "Launch", exact: true })).toBeFocused();
+  await expect(card.getByRole("link", { name: "See Spec" })).toHaveAttribute(
+    "href",
+    "/apps/house-tracker/"
+  );
+  await page.mouse.click(10, 200);
+  await expect(page.locator("#detail-card")).toBeHidden();
+  await expect(node).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(card).toBeVisible();
+  await card.getByRole("link", { name: "See Spec" }).click();
+  await expect(page).toHaveURL(/\/apps\/house-tracker\/$/);
+});
+
+test("wrong-password deep link opens the nebula and password modal", async ({ page }) => {
+  await page.goto("/?app=house-tracker&error=wrong-password");
+  await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");
+  await expect(page.getByRole("heading", { name: "Unlock House Tracker" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByText("That password wasn't right, but you can still check out how the app works")
+  ).toBeVisible();
+
+  await page.goto("/?error=wrong-password");
+  await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("shows a stationary nebula and opens cards instantly", async ({ page }) => {
+    await page.goto("/");
+    await waitForBloom(page);
+    const node = page.locator('.launcher-hit-app[data-slug="financial-copilot"]');
+    const before = await node.boundingBox();
+    await page.waitForTimeout(300);
+    expect(await node.boundingBox()).toEqual(before);
+
+    await node.click();
+    await expect(page.locator("#detail-title")).toHaveText("Financial Copilot");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#detail-card")).toBeHidden();
+
+    await page.locator("#replay-galaxy").click();
+    await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "galaxy");
+    await page.getByRole("button", { name: "Launch", exact: true }).click();
+    await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");
+  });
+});

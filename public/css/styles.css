@@ -778,19 +778,22 @@ body.launcher-page {
 .launcher-hit-label {
   position: absolute;
   left: 50%;
-  top: calc(100% + 2px);
+  top: calc(50% + 20px);
   transform: translateX(-50%);
   width: max-content;
-  max-width: min(44vw, 118px);
+  max-width: min(44vw, 140px);
   color: #f8fafc;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   text-align: center;
   text-wrap: balance;
-  overflow-wrap: anywhere;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
-  pointer-events: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 1px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .launcher-footer {
@@ -823,7 +826,10 @@ body.launcher-page {
 
 .detail-card-panel {
   width: 100%;
-  max-width: 320px;
+  max-width: 360px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  animation: detail-expand 0.24s var(--ease) both;
   border-radius: 18px;
   padding: 20px 18px;
   background: rgba(7, 11, 24, 0.88);
@@ -919,8 +925,8 @@ body.launcher-page {
 
 @media (max-width: 375px) {
   .launcher-hit-label {
-    max-width: min(46vw, 110px);
-    font-size: 9px;
+    max-width: 108px;
+    font-size: 12px;
   }
 
   .detail-card {
@@ -940,5 +946,37 @@ body.launcher-page {
   .launcher,
   .nebula-canvas {
     scroll-behavior: auto;
+  }
+}
+
+.launcher-warning {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  width: min(520px, calc(100% - 24px));
+  background: rgba(7, 11, 24, 0.92);
+}
+
+.detail-card-panel :focus-visible {
+  outline: 2px solid #f8fafc;
+  outline-offset: 3px;
+}
+
+@keyframes detail-expand {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-card-panel {
+    animation: none;
   }
 }
