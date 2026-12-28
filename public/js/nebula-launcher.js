@@ -3,6 +3,8 @@
  * Visual-only; hit targets are synced for accessible HTML overlays.
  */
 
+import { statusGlowPalette, statusGlowRgba } from "./status-glow.js";
+
 /** @typedef {"galaxy" | "imploding" | "burst" | "bloom"} Phase */
 
 /**
@@ -12,6 +14,8 @@
  * @property {string} tag
  * @property {"Private" | "Public"} access
  * @property {string} accent
+ * @property {"green"|"red"|"yellow"} [statusGlow]
+ * @property {string} [glowColor]
  * @property {string} summary
  */
 
@@ -444,10 +448,13 @@ export function createNebulaLauncher(canvas, opts = {}) {
           const nx = orbitX + (cx - orbitX) * pullToCenter;
           const ny = orbitY + (cy - orbitY) * pullToCenter;
           const dimFactor = hasFocus && !isFocused ? 0.32 : 1;
+          const glowPalette = statusGlowPalette(app.statusGlow);
+          const glowHex = app.glowColor || glowPalette.hex;
+          const glowStatus = app.statusGlow || "yellow";
 
           ctx.strokeStyle = isFocused
-            ? app.accent
-            : `rgba(186, 230, 253, ${(0.3 * bp * dimFactor).toFixed(2)})`;
+            ? glowHex
+            : statusGlowRgba(glowStatus, (0.42 * bp * dimFactor).toFixed(2));
           ctx.lineWidth = isFocused ? 2.2 : 1.1;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
@@ -458,8 +465,8 @@ export function createNebulaLauncher(canvas, opts = {}) {
             const pulseFrac = (t * 0.45 + i * 0.19) % 1;
             const px = cx + (nx - cx) * pulseFrac;
             const py = cy + (ny - cy) * pulseFrac;
-            ctx.fillStyle = app.accent;
-            ctx.globalAlpha = 0.75;
+            ctx.fillStyle = glowHex;
+            ctx.globalAlpha = 0.8;
             ctx.beginPath();
             ctx.arc(px, py, 2.1, 0, Math.PI * 2);
             ctx.fill();
@@ -468,20 +475,30 @@ export function createNebulaLauncher(canvas, opts = {}) {
 
           const nodeR = (isFocused ? 18 + focusEase * 14 : 15) * bp;
           ctx.globalAlpha = dimFactor;
-          const glow = ctx.createRadialGradient(nx, ny, 2, nx, ny, nodeR * 2.2);
-          glow.addColorStop(0, app.accent);
+          const glowRadius = nodeR * (isFocused ? 3.05 : 2.45);
+          const glowCore = isFocused ? 0.92 : 0.78;
+          const glowMid = isFocused ? 0.42 : 0.32;
+          const glow = ctx.createRadialGradient(nx, ny, 2, nx, ny, glowRadius);
+          glow.addColorStop(0, statusGlowRgba(glowStatus, glowCore));
+          glow.addColorStop(0.42, statusGlowRgba(glowStatus, glowMid));
           glow.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(nx, ny, nodeR * 2.2, 0, Math.PI * 2);
+          ctx.arc(nx, ny, glowRadius, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = "#080D1A";
-          ctx.strokeStyle = app.accent;
-          ctx.lineWidth = isFocused ? 2.6 : 1.7;
+          ctx.strokeStyle = glowHex;
+          ctx.lineWidth = isFocused ? 2.8 : 2.05;
           ctx.beginPath();
           ctx.arc(nx, ny, nodeR, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = statusGlowRgba(glowStatus, isFocused ? 0.55 : 0.38);
+          ctx.lineWidth = isFocused ? 4.4 : 3.2;
+          ctx.beginPath();
+          ctx.arc(nx, ny, nodeR + (isFocused ? 5.2 : 3.6), 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.fillStyle = app.accent;

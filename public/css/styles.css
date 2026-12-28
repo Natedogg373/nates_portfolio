@@ -769,6 +769,48 @@ body.launcher-page {
   color: transparent;
 }
 
+.launcher-hit-app[data-status-glow="yellow"] {
+  --status-glow: #facc15;
+  --status-glow-rgb: 250, 204, 21;
+}
+
+.launcher-hit-app[data-status-glow="green"] {
+  --status-glow: #22c55e;
+  --status-glow-rgb: 34, 197, 94;
+}
+
+.launcher-hit-app[data-status-glow="red"] {
+  --status-glow: #ef4444;
+  --status-glow-rgb: 239, 68, 68;
+}
+
+.launcher-hit-app[data-status-glow]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1.75px solid var(--status-glow);
+  box-shadow:
+    0 0 10px 3px color-mix(in srgb, var(--status-glow) 55%, transparent),
+    0 0 22px 8px color-mix(in srgb, var(--status-glow) 28%, transparent);
+  pointer-events: none;
+}
+
+.launcher-hit-app[data-status-glow]:hover::before,
+.launcher-hit-app[data-status-glow]:focus-visible::before,
+.launcher-hit-app[data-status-glow].is-selected::before {
+  width: 38px;
+  height: 38px;
+  border-width: 2.25px;
+  box-shadow:
+    0 0 14px 5px color-mix(in srgb, var(--status-glow) 72%, transparent),
+    0 0 30px 12px color-mix(in srgb, var(--status-glow) 38%, transparent);
+}
+
 .launcher-hit-launch {
   color: transparent;
   font-size: 11px;
@@ -825,6 +867,18 @@ body.launcher-page {
   display: none !important;
 }
 
+.detail-card-panel[data-status-glow="yellow"] {
+  --status-glow: #facc15;
+}
+
+.detail-card-panel[data-status-glow="green"] {
+  --status-glow: #22c55e;
+}
+
+.detail-card-panel[data-status-glow="red"] {
+  --status-glow: #ef4444;
+}
+
 .detail-card-panel {
   width: 100%;
   max-width: 360px;
@@ -834,9 +888,9 @@ body.launcher-page {
   border-radius: 18px;
   padding: 20px 18px;
   background: rgba(7, 11, 24, 0.88);
-  border: 1.5px solid var(--accent, #6ec4ff);
+  border: 1.5px solid var(--status-glow, var(--accent, #6ec4ff));
   box-shadow:
-    0 0 42px color-mix(in srgb, var(--accent, #6ec4ff) 33%, transparent),
+    0 0 42px color-mix(in srgb, var(--status-glow, var(--accent, #6ec4ff)) 38%, transparent),
     0 18px 40px rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(16px);
   color: #f8fafc;
