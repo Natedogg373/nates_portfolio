@@ -8,6 +8,7 @@ import {
   renderWrongPasswordBanner,
 } from "./password-modal.js";
 import { createNebulaLauncher, prefersReducedMotion } from "./nebula-launcher.js";
+import { statusGlowForApp, statusGlowPalette } from "./status-glow.js";
 
 const ACCENTS = {
   "house-tracker": "#38BDF8",
@@ -48,14 +49,27 @@ function accessBadge(app) {
 }
 
 function toLauncherApp(app) {
+  const statusGlow = statusGlowForApp(app);
+  const glow = statusGlowPalette(statusGlow);
   return {
     id: app.slug,
     name: app.name,
     tag: TAGS[app.slug] ?? app.tagline ?? "App",
     access: accessBadge(app),
     accent: ACCENTS[app.slug] ?? app.icon?.gradient?.[0] ?? "#6EC4FF",
+    statusGlow,
+    glowColor: glow.hex,
     summary: app.tagline || "",
   };
+}
+
+function applyStatusGlow(el, app) {
+  if (!el || !app) return;
+  const statusGlow = statusGlowForApp(app);
+  const glow = statusGlowPalette(statusGlow);
+  el.dataset.statusGlow = statusGlow;
+  el.style.setProperty("--status-glow", glow.hex);
+  el.style.setProperty("--status-glow-rgb", glow.rgb);
 }
 
 function setStatus(msg) {
@@ -91,6 +105,7 @@ function syncHits(targets, meta) {
         const app = appBySlug.get(tgt.id);
         btn.classList.add("launcher-hit-app");
         btn.dataset.slug = tgt.id;
+        applyStatusGlow(btn, app);
         btn.setAttribute("aria-label", app?.name ?? tgt.id);
         const label = document.createElement("span");
         label.className = "launcher-hit-label";
@@ -117,6 +132,12 @@ function syncHits(targets, meta) {
     btn.style.width = `${size}px`;
     btn.style.height = `${size}px`;
     btn.hidden = meta.phase === "imploding" || meta.phase === "burst";
+
+    if (btn.classList.contains("launcher-hit-app")) {
+      const app = appBySlug.get(btn.dataset.targetId);
+      applyStatusGlow(btn, app);
+      btn.classList.toggle("is-selected", meta.focusedId === btn.dataset.targetId);
+    }
 
     const label = btn.querySelector(".launcher-hit-label");
     if (label && meta.w) {
@@ -187,6 +208,12 @@ function showDetail(app) {
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-labelledby", "detail-title");
   panel.style.setProperty("--accent", launcherApp.accent);
+  panel.dataset.statusGlow = launcherApp.statusGlow;
+  panel.style.setProperty("--status-glow", launcherApp.glowColor);
+  panel.style.setProperty(
+    "--status-glow-rgb",
+    statusGlowPalette(launcherApp.statusGlow).rgb
+  );
 
   const top = document.createElement("div");
   top.className = "detail-card-top";

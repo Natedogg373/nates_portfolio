@@ -31,6 +31,12 @@ All library icons come from **`public/data/apps.json`**. Adding an app is one ob
 
 On the home launcher, tap **LAUNCH** on the black hole to bloom the apps, then tap a node for **Launch** / **See Spec** / **Exit**. Spec pages stay at `/apps/<slug>/`.
 
+Bloom nodes glow from `hosted` and `access` so new apps pick up the right color automatically:
+
+- **Yellow** (`#facc15`) when `hosted` is false
+- **Green** (`#22c55e`) when hosted and `access` is `shared` or `public`
+- **Red** (`#ef4444`) when hosted and `access` is `password` or `private`
+
 ### Access modes
 
 **`password`** — tapping the icon opens a modal on this site: labeled password field, **Submit**, and **See spec**. Submit is a normal top-level HTML form (`method="post"`, no `fetch`) to `loginUrl` with field `password`, plus `next` when provided. The **app** checks the password and sets its own cookie. This portfolio never checks or stores the password.
