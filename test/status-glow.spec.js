@@ -8,6 +8,7 @@ const apps = JSON.parse(
 
 const GLOW_BY_SLUG = {
   "spanish-study-guides": "green",
+  "tower-and-dungeon-conquest": "green",
   "house-tracker": "red",
   "health-data": "red",
   "trip-planner": "red",
@@ -164,6 +165,7 @@ for (const viewport of VIEWPORTS) {
 
       const cases = [
         { name: "Spanish Study Guides", slug: "spanish-study-guides", glow: "green" },
+        { name: "Tower and Dungeon Conquest", slug: "tower-and-dungeon-conquest", glow: "green" },
         { name: "House Tracker", slug: "house-tracker", glow: "red" },
         { name: "Financial Copilot", slug: "financial-copilot", glow: "yellow" },
       ];

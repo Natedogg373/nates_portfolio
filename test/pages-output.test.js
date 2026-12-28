@@ -115,6 +115,19 @@ test("Spanish Study Guides static pages are hosted and cross-linked", () => {
   assert.equal(app.publicUrl, "/spanish-study-guides/");
 });
 
+test("Tower and Dungeon Conquest is a shared hosted tailnet app with a compact node label", () => {
+  const registry = JSON.parse(readFileSync(join(root, "public/data/apps.json"), "utf8"));
+  const app = registry.apps.find((a) => a.slug === "tower-and-dungeon-conquest");
+  assert.ok(app, "tower-and-dungeon-conquest missing from apps.json");
+  assert.equal(app.name, "Tower and Dungeon Conquest");
+  assert.equal(app.shortLabel, "T&D Conquest");
+  assert.equal(app.access, "shared");
+  assert.equal(app.hosted, true);
+  assert.equal(app.publicUrl, "http://100.74.201.123:3006");
+  assert.equal(app.loginUrl, undefined);
+  assert.match(app.spec?.description ?? "", /30\u00d730|30×30/);
+});
+
 test("catalog preserves the required app names and launcher assets", () => {
   const registry = JSON.parse(readFileSync(join(root, "public/data/apps.json"), "utf8"));
   const bySlug = Object.fromEntries(registry.apps.map((app) => [app.slug, app]));

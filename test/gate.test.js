@@ -53,6 +53,14 @@ const spanishGuides = {
   publicUrl: "/spanish-study-guides/",
 };
 
+const towerConquest = {
+  name: "Tower and Dungeon Conquest",
+  slug: "tower-and-dungeon-conquest",
+  access: "shared",
+  hosted: true,
+  publicUrl: "http://100.74.201.123:3006",
+};
+
 const privateLive = {
   slug: "secret-app",
   access: "private",
@@ -110,6 +118,22 @@ test("Spanish Study Guides shared card opens the static public path", async () =
   assert.deepEqual(dest, {
     action: "open",
     url: "/spanish-study-guides/",
+    reason: "shared",
+  });
+});
+
+test("Tower and Dungeon Conquest shared card opens the live URL without probing", async () => {
+  let probed = false;
+  const dest = await resolveAppDestination(towerConquest, {
+    probe: async () => {
+      probed = true;
+      return false;
+    },
+  });
+  assert.equal(probed, false);
+  assert.deepEqual(dest, {
+    action: "open",
+    url: "http://100.74.201.123:3006",
     reason: "shared",
   });
 });

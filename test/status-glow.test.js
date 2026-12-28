@@ -26,6 +26,7 @@ const EXPECTED_RGB = {
 
 const CATALOG_GLOW = {
   "spanish-study-guides": "green",
+  "tower-and-dungeon-conquest": "green",
   "house-tracker": "red",
   "health-data": "red",
   "trip-planner": "red",

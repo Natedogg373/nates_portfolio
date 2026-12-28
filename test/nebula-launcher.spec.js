@@ -97,6 +97,38 @@ test("public Spanish Study Guides Launch opens the guides", async ({ page }) => 
   await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
 });
 
+test("public Tower and Dungeon Conquest Launch opens the live URL without a password modal", async ({
+  page,
+}) => {
+  await launchIntoBloom(page);
+  const node = page.locator('.launcher-hit-app[data-slug="tower-and-dungeon-conquest"]');
+  await expect(node.locator(".launcher-hit-label")).toHaveText("T&D Conquest");
+  await expect(node).toHaveAttribute("data-status-glow", "green");
+
+  await clickAppNode(page, "tower-and-dungeon-conquest");
+  await expect(page.locator("#detail-title")).toHaveText("Tower and Dungeon Conquest");
+  await expect(page.locator("#detail-card .detail-card-access")).toHaveText("PUBLIC");
+  await expect(page.locator("#detail-card .detail-card-panel")).toHaveAttribute(
+    "data-status-glow",
+    "green"
+  );
+
+  await page.route("http://100.74.201.123:3006**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<!doctype html><title>Tower and Dungeon Conquest</title><h1>Tower and Dungeon Conquest</h1>",
+    });
+  });
+
+  await page.locator('#detail-card [data-action="launch"]').click();
+  await expect(page).toHaveURL(/http:\/\/100\.74\.201\.123:3006\/?/);
+  await expect(page.getByRole("heading", { name: "Tower and Dungeon Conquest" })).toBeVisible();
+  await expect(page.getByRole("dialog").filter({ has: page.getByLabel("Password") })).toHaveCount(
+    0
+  );
+});
+
 test("?app=house-tracker deep link skips galaxy and opens password modal", async ({ page }) => {
   await page.goto("/?app=house-tracker&next=/map");
   await expect(page.locator(".launcher")).toHaveAttribute("data-phase", "bloom");

@@ -19,6 +19,7 @@ All library icons come from **`public/data/apps.json`**. Adding an app is one ob
 | Field | Purpose |
 | --- | --- |
 | `name`, `slug` | Label and URL `/apps/<slug>/` |
+| `shortLabel` | Optional compact label on orbiting bloom nodes (detail card still uses `name`) |
 | `icon.emoji`, `icon.gradient` | Spec-page icon |
 | `tagline` | Short line on the expanded launcher card |
 | `access` | `password`, `shared`, or `private` (see below) |
@@ -49,7 +50,7 @@ Password apps share one modal implementation keyed by slug (`?app=<slug>&next=<p
 
 Wrong password: the app redirects to `/apps/<slug>?error=wrong-password`. The spec page shows a banner and **Try again** reopens the modal for that app. Unauthenticated visitors should be sent to `/?app=<slug>&next=<path>`; the home page auto-opens the modal, posts to that app’s `loginUrl`, and links **See spec** to `/apps/<slug>/`.
 
-**`shared`** — the live app has its own public URL, typically behind a login such as Cloudflare Access (email one-time codes for an allowlist) or Tailscale Funnel. Tapping the icon **opens `publicUrl` directly**. This site does not probe the network.
+**`shared`** — the live app has its own public URL, typically behind a login such as Cloudflare Access (email one-time codes for an allowlist), Tailscale Funnel, or an open Tailscale IP with no password wall. Tapping the icon **opens `publicUrl` directly**. This site does not probe the network. Shared hosted entries (for example Spanish Study Guides and Tower and Dungeon Conquest) glow green.
 
 **`private`** — the app is only on Nate’s Tailscale network. Tapping the icon runs a **short-timeout `fetch` in the browser** against the app origin (`mode: 'no-cors'` so missing CORS headers still count as reachable). If the fetch succeeds, the browser opens `privateUrl`. If it fails or times out (~1.8s), the visitor is sent to `/apps/<slug>/`. Tailscale still enforces access; this check only chooses the next URL. No secrets are stored in the site.
 
