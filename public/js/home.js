@@ -18,6 +18,7 @@ const ACCENTS = {
   "spanish-study-guides": "#FBBF24",
   "sous-chef": "#FB923C",
   "financial-copilot": "#2DD4BF",
+  "tower-and-dungeon-conquest": "#F59E0B",
 };
 
 const TAGS = {
@@ -28,6 +29,7 @@ const TAGS = {
   "spanish-study-guides": "Public",
   "sous-chef": "Recipes",
   "financial-copilot": "Finance",
+  "tower-and-dungeon-conquest": "Strategy",
 };
 
 const root = document.getElementById("apps");
@@ -48,12 +50,17 @@ function accessBadge(app) {
   return app.access === "shared" ? "Public" : "Private";
 }
 
+function nodeLabel(app) {
+  return app?.shortLabel || app?.name || "";
+}
+
 function toLauncherApp(app) {
   const statusGlow = statusGlowForApp(app);
   const glow = statusGlowPalette(statusGlow);
   return {
     id: app.slug,
     name: app.name,
+    shortLabel: nodeLabel(app),
     tag: TAGS[app.slug] ?? app.tagline ?? "App",
     access: accessBadge(app),
     accent: ACCENTS[app.slug] ?? app.icon?.gradient?.[0] ?? "#6EC4FF",
@@ -109,7 +116,7 @@ function syncHits(targets, meta) {
         btn.setAttribute("aria-label", app?.name ?? tgt.id);
         const label = document.createElement("span");
         label.className = "launcher-hit-label";
-        label.textContent = app?.name ?? tgt.id;
+        label.textContent = nodeLabel(app) || tgt.id;
         btn.appendChild(label);
       }
       btn.addEventListener("click", (e) => {

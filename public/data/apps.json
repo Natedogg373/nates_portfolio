@@ -391,6 +391,73 @@
       }
     },
     {
+      "name": "Tower and Dungeon Conquest",
+      "slug": "tower-and-dungeon-conquest",
+      "shortLabel": "T&D Conquest",
+      "icon": {
+        "emoji": "\ud83c\udff0",
+        "gradient": [
+          "#475569",
+          "#f59e0b"
+        ]
+      },
+      "tagline": "Turn-based isometric card battles on a 30\u00d730 grid.",
+      "access": "shared",
+      "hosted": true,
+      "publicUrl": "http://100.74.201.123:3006",
+      "spec": {
+        "description": "A single-player, turn-based isometric card-collection strategy battle game on a 30\u00d730 grid. The client is a Godot web export; a PyTorch reinforcement-learning backend on projectserver drives the CPU opponent. You command the Blue team against a Red CPU and win by destroying the enemy base. The live build is served on Nate\u2019s Tailscale network at http://100.74.201.123:3006 with no login wall\u2014opening it from this site goes straight to the game.",
+        "features": [
+          {
+            "title": "Turn-based conquest",
+            "body": "Alternate turns with a CPU Red team on a shared 30\u00d730 isometric battlefield until one base falls."
+          },
+          {
+            "title": "Card-collection strategy",
+            "body": "Build and play from a card collection that defines units, structures, and battle actions each turn."
+          },
+          {
+            "title": "Isometric grid combat",
+            "body": "Godot web client renders the tower-and-dungeon map as an isometric grid so positioning and reach matter."
+          },
+          {
+            "title": "PyTorch RL opponent",
+            "body": "A reinforcement-learning backend on projectserver chooses Red-team moves so the CPU is more than a hard-coded script."
+          },
+          {
+            "title": "Destroy the enemy base",
+            "body": "Victory condition is clear: reduce the opposing base to zero while defending your own."
+          },
+          {
+            "title": "Open on the tailnet",
+            "body": "Hosted on projectserver at http://100.74.201.123:3006 with shared access and no password popup from this portfolio."
+          }
+        ],
+        "screenshots": [
+          {
+            "name": "Battlefield",
+            "caption": "Isometric 30\u00d730 grid with Blue and Red forces converging on bases."
+          },
+          {
+            "name": "Card hand",
+            "caption": "Turn actions drawn from the card collection for units and structures."
+          },
+          {
+            "name": "Base assault",
+            "caption": "Closing in on the enemy base to win the match."
+          }
+        ],
+        "techStack": [
+          "Godot (HTML5 / web export)",
+          "PyTorch reinforcement-learning backend",
+          "projectserver (Coolify / Tailscale)",
+          "HTTP live URL on the house tailnet (port 3006)",
+          "No password gate"
+        ],
+        "architecture": "Browser loads the Godot web export from http://100.74.201.123:3006 on projectserver. Game state and CPU decisions go through a PyTorch RL service on the same host. The portfolio lists this as access shared with that publicUrl, so Launch opens the game directly without a password modal. Spec detail remains at /apps/tower-and-dungeon-conquest/."
+      }
+    },
+    {
       "name": "Cook Book",
       "slug": "sous-chef",
       "icon": {

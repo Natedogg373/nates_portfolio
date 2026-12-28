@@ -60,7 +60,7 @@ test("home lists every registry app", async ({ page }) => {
     ).toBeVisible();
     await expect(
       page.locator(`.launcher-hit-app[data-slug="${app.slug}"] .launcher-hit-label`)
-    ).toHaveText(app.name);
+    ).toHaveText(app.shortLabel || app.name);
   }
 });
 
@@ -166,6 +166,22 @@ test("spanish-study-guides / Spanish Study Guides spec is fully written", async 
   await expect(page.getByText("Shared access", { exact: true }).first()).toBeVisible();
 });
 
+test("tower-and-dungeon-conquest / Tower and Dungeon Conquest spec is fully written", async ({
+  page,
+}) => {
+  await page.goto("/apps/tower-and-dungeon-conquest/");
+  await expect(page.locator("h1")).toHaveText("Tower and Dungeon Conquest");
+  await expect(page.getByText("Turn-based conquest", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Card-collection strategy", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("PyTorch RL opponent", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open app" })).toHaveAttribute(
+    "href",
+    "http://100.74.201.123:3006"
+  );
+  await expect(page.getByText("Shared access", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Hosted", { exact: true }).first()).toBeVisible();
+});
+
 for (const width of WIDTHS) {
   for (const path of [
     "/spanish-study-guides/",
@@ -206,4 +222,56 @@ test("home Spanish Study Guides Launch opens the static guides", async ({ page }
   await page.locator('#detail-card [data-action="launch"]').click();
   await expect(page).toHaveURL(/\/spanish-study-guides\/?$/);
   await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
+});
+
+test("home Tower and Dungeon Conquest uses short node label and full detail title", async ({
+  page,
+}) => {
+  await revealBloom(page);
+  const node = page.locator('.launcher-hit-app[data-slug="tower-and-dungeon-conquest"]');
+  await expect(node).toBeVisible();
+  await expect(node).toHaveAttribute("aria-label", "Tower and Dungeon Conquest");
+  await expect(node.locator(".launcher-hit-label")).toHaveText("T&D Conquest");
+  await expect(node).toHaveAttribute("data-status-glow", "green");
+  await clickAppNode(page, "tower-and-dungeon-conquest");
+  await expect(page.locator("#detail-title")).toHaveText("Tower and Dungeon Conquest");
+  await expect(page.locator("#detail-card .detail-card-access")).toHaveText("PUBLIC");
+  await expect(page.locator("#detail-card .detail-card-panel")).toHaveAttribute(
+    "data-status-glow",
+    "green"
+  );
+});
+
+test("home Tower and Dungeon Conquest Launch opens the live URL without a password modal", async ({
+  page,
+}) => {
+  await revealBloom(page);
+  await clickAppNode(page, "tower-and-dungeon-conquest");
+  await expect(page.locator("#detail-title")).toHaveText("Tower and Dungeon Conquest");
+
+  let navigated = null;
+  await page.route("http://100.74.201.123:3006/**", async (route) => {
+    navigated = route.request().url();
+    await route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<!doctype html><title>Tower and Dungeon Conquest</title><h1>Tower and Dungeon Conquest</h1>",
+    });
+  });
+  await page.route("http://100.74.201.123:3006", async (route) => {
+    navigated = route.request().url();
+    await route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<!doctype html><title>Tower and Dungeon Conquest</title><h1>Tower and Dungeon Conquest</h1>",
+    });
+  });
+
+  await page.locator('#detail-card [data-action="launch"]').click();
+  await expect(page).toHaveURL(/http:\/\/100\.74\.201\.123:3006\/?/);
+  await expect(page.getByRole("heading", { name: "Tower and Dungeon Conquest" })).toBeVisible();
+  expect(navigated).toMatch(/^http:\/\/100\.74\.201\.123:3006\/?/);
+  await expect(page.getByRole("dialog").filter({ has: page.getByLabel("Password") })).toHaveCount(
+    0
+  );
 });
