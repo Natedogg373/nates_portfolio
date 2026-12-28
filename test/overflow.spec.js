@@ -176,7 +176,7 @@ test("tower-and-dungeon-conquest / Tower and Dungeon Conquest spec is fully writ
   await expect(page.getByText("PyTorch RL opponent", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Open app" })).toHaveAttribute(
     "href",
-    "http://100.74.201.123:3006"
+    "https://projectserver.tail6f8e33.ts.net:8446"
   );
   await expect(page.getByText("Shared access", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Hosted", { exact: true }).first()).toBeVisible();
@@ -250,7 +250,7 @@ test("home Tower and Dungeon Conquest Launch opens the live URL without a passwo
   await expect(page.locator("#detail-title")).toHaveText("Tower and Dungeon Conquest");
 
   let navigated = null;
-  await page.route("http://100.74.201.123:3006/**", async (route) => {
+  await page.route("https://projectserver.tail6f8e33.ts.net:8446/**", async (route) => {
     navigated = route.request().url();
     await route.fulfill({
       status: 200,
@@ -258,7 +258,7 @@ test("home Tower and Dungeon Conquest Launch opens the live URL without a passwo
       body: "<!doctype html><title>Tower and Dungeon Conquest</title><h1>Tower and Dungeon Conquest</h1>",
     });
   });
-  await page.route("http://100.74.201.123:3006", async (route) => {
+  await page.route("https://projectserver.tail6f8e33.ts.net:8446", async (route) => {
     navigated = route.request().url();
     await route.fulfill({
       status: 200,
@@ -268,9 +268,9 @@ test("home Tower and Dungeon Conquest Launch opens the live URL without a passwo
   });
 
   await page.locator('#detail-card [data-action="launch"]').click();
-  await expect(page).toHaveURL(/http:\/\/100\.74\.201\.123:3006\/?/);
+  await expect(page).toHaveURL(/https:\/\/projectserver\.tail6f8e33\.ts\.net:8446\/?/);
   await expect(page.getByRole("heading", { name: "Tower and Dungeon Conquest" })).toBeVisible();
-  expect(navigated).toMatch(/^http:\/\/100\.74\.201\.123:3006\/?/);
+  expect(navigated).toMatch(/^https:\/\/projectserver\.tail6f8e33\.ts\.net:8446\/?/);
   await expect(page.getByRole("dialog").filter({ has: page.getByLabel("Password") })).toHaveCount(
     0
   );

@@ -113,7 +113,7 @@ test("public Tower and Dungeon Conquest Launch opens the live URL without a pass
     "green"
   );
 
-  await page.route("http://100.74.201.123:3006**", async (route) => {
+  await page.route("https://projectserver.tail6f8e33.ts.net:8446**", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "text/html",
@@ -122,7 +122,7 @@ test("public Tower and Dungeon Conquest Launch opens the live URL without a pass
   });
 
   await page.locator('#detail-card [data-action="launch"]').click();
-  await expect(page).toHaveURL(/http:\/\/100\.74\.201\.123:3006\/?/);
+  await expect(page).toHaveURL(/https:\/\/projectserver\.tail6f8e33\.ts\.net:8446\/?/);
   await expect(page.getByRole("heading", { name: "Tower and Dungeon Conquest" })).toBeVisible();
   await expect(page.getByRole("dialog").filter({ has: page.getByLabel("Password") })).toHaveCount(
     0
