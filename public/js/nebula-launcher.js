@@ -369,10 +369,6 @@ export function createNebulaLauncher(canvas, opts = {}) {
         ctx.textBaseline = "middle";
         ctx.fillText("LAUNCH", cx, cy);
         ctx.textBaseline = "alphabetic";
-
-        ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
-        ctx.font = "500 12px system-ui, -apple-system, sans-serif";
-        ctx.fillText("Tap the black hole to implode into apps", cx, cy + bhRadius + 46);
         targets.push({ id: "__launch__", x: cx, y: cy, r: 58 });
       }
     } else {
