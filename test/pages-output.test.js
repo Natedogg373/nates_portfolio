@@ -123,7 +123,7 @@ test("Tower and Dungeon Conquest is a shared hosted tailnet app with a compact n
   assert.equal(app.shortLabel, "T&D Conquest");
   assert.equal(app.access, "shared");
   assert.equal(app.hosted, true);
-  assert.equal(app.publicUrl, "http://100.74.201.123:3006");
+  assert.equal(app.publicUrl, "https://projectserver.tail6f8e33.ts.net:8446");
   assert.equal(app.loginUrl, undefined);
   assert.match(app.spec?.description ?? "", /30\u00d730|30×30/);
 });

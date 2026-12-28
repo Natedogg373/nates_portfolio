@@ -404,9 +404,9 @@
       "tagline": "Turn-based isometric card battles on a 30\u00d730 grid.",
       "access": "shared",
       "hosted": true,
-      "publicUrl": "http://100.74.201.123:3006",
+      "publicUrl": "https://projectserver.tail6f8e33.ts.net:8446",
       "spec": {
-        "description": "A single-player, turn-based isometric card-collection strategy battle game on a 30\u00d730 grid. The client is a Godot web export; a PyTorch reinforcement-learning backend on projectserver drives the CPU opponent. You command the Blue team against a Red CPU and win by destroying the enemy base. The live build is served on Nate\u2019s Tailscale network at http://100.74.201.123:3006 with no login wall\u2014opening it from this site goes straight to the game.",
+        "description": "A single-player, turn-based isometric card-collection strategy battle game on a 30\u00d730 grid. The client is a Godot web export; a PyTorch reinforcement-learning backend on projectserver drives the CPU opponent. You command the Blue team against a Red CPU and win by destroying the enemy base. The live build is served on Nate\u2019s Tailscale network at https://projectserver.tail6f8e33.ts.net:8446 (tailnet-only HTTPS via Tailscale Serve, required for Godot Web\u2019s Secure Context and Brotli) with no login wall\u2014opening it from this site goes straight to the game.",
         "features": [
           {
             "title": "Turn-based conquest",
@@ -430,7 +430,7 @@
           },
           {
             "title": "Open on the tailnet",
-            "body": "Hosted on projectserver at http://100.74.201.123:3006 with shared access and no password popup from this portfolio."
+            "body": "Hosted on projectserver at https://projectserver.tail6f8e33.ts.net:8446 with shared access and no password popup from this portfolio."
           }
         ],
         "screenshots": [
@@ -451,10 +451,10 @@
           "Godot (HTML5 / web export)",
           "PyTorch reinforcement-learning backend",
           "projectserver (Coolify / Tailscale)",
-          "HTTP live URL on the house tailnet (port 3006)",
+          "HTTPS live URL via Tailscale Serve (port 8446)",
           "No password gate"
         ],
-        "architecture": "Browser loads the Godot web export from http://100.74.201.123:3006 on projectserver. Game state and CPU decisions go through a PyTorch RL service on the same host. The portfolio lists this as access shared with that publicUrl, so Launch opens the game directly without a password modal. Spec detail remains at /apps/tower-and-dungeon-conquest/."
+        "architecture": "Browser loads the Godot web export from https://projectserver.tail6f8e33.ts.net:8446 on projectserver (Tailscale Serve HTTPS for Secure Context and Brotli). Game state and CPU decisions go through a PyTorch RL service on the same host. The portfolio lists this as access shared with that publicUrl, so Launch opens the game directly without a password modal. Spec detail remains at /apps/tower-and-dungeon-conquest/."
       }
     },
     {
