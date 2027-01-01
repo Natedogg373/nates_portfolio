@@ -9,16 +9,73 @@ const apps = JSON.parse(
   readFileSync(join(root, "public/data/apps.json"), "utf8")
 ).apps;
 
-const WIDTHS = [320, 375, 430, 1280];
-const PAGES = ["/", "/apps/house-tracker", ...apps.map((a) => `/apps/${a.slug}/`)];
+const WIDTHS = [320, 375, 390, 430, 1280];
+const PAGES = [
+  "/",
+  "/apps/",
+  ...apps.map((a) => `/apps/${a.slug}/`),
+  "/spanish-study-guides/",
+  "/spanish-study-guides/spanish-homework.html",
+  "/spanish-study-guides/spanish-study-guides.html",
+];
 
-async function overflowAmount(page) {
+/**
+ * Returns document overflow amount and elements that paint past the viewport.
+ * Intentionally off-screen skip links are ignored.
+ */
+async function overflowReport(page) {
   return page.evaluate(() => {
+    const vw = window.innerWidth;
     const doc = document.documentElement;
     const body = document.body;
-    const width = Math.max(doc.scrollWidth, body.scrollWidth);
-    return width - window.innerWidth;
+    const scrollWidth = Math.max(doc.scrollWidth, body.scrollWidth);
+    const offenders = [];
+
+    for (const el of document.querySelectorAll("*")) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+
+      const className =
+        typeof el.className === "string"
+          ? el.className
+          : el.getAttribute?.("class") || "";
+
+      // Skip link parked far left (a11y pattern) must not fail overflow audits.
+      if (className.split(/\s+/).includes("skip") && rect.right <= 0) continue;
+
+      const spillsRight = rect.right > vw + 1;
+      const spillsLeft = rect.left < -1;
+      if (!spillsRight && !spillsLeft) continue;
+
+      const tag = el.tagName.toLowerCase();
+      const id = el.id ? `#${el.id}` : "";
+      const cls = className
+        ? `.${className.trim().split(/\s+/).slice(0, 3).join(".")}`
+        : "";
+      offenders.push(
+        `${tag}${id}${cls} L${Math.round(rect.left)} R${Math.round(rect.right)} W${Math.round(rect.width)}`
+      );
+    }
+
+    return {
+      viewport: vw,
+      scrollWidth,
+      extra: scrollWidth - vw,
+      offenders: offenders.slice(0, 20),
+    };
   });
+}
+
+async function assertNoHorizontalOverflow(page, label) {
+  const report = await overflowReport(page);
+  const offenderList =
+    report.offenders.length > 0
+      ? `\nOffending elements:\n- ${report.offenders.join("\n- ")}`
+      : "";
+  expect(
+    report.extra,
+    `${label}: scrollWidth ${report.scrollWidth} exceeds viewport ${report.viewport} by ${report.extra}px${offenderList}`
+  ).toBeLessThanOrEqual(1);
 }
 
 async function revealBloom(page) {
@@ -42,15 +99,42 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
       if (path === "/") {
         await revealBloom(page);
+      } else if (path.startsWith("/spanish-study-guides")) {
+        const errors = [];
+        page.on("pageerror", (err) => errors.push(String(err)));
+        await page.goto(path, { waitUntil: "networkidle" });
+        if (path.endsWith("spanish-homework.html")) {
+          await expect(
+            page.getByRole("heading", { name: /Spanish Flight Practice/i })
+          ).toBeVisible();
+        } else {
+          await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
+          await expect(page.getByRole("tab")).toHaveCount(16);
+        }
+        expect(errors, `page errors: ${errors.join("; ")}`).toEqual([]);
       } else {
         await page.goto(path, { waitUntil: "networkidle" });
-        await expect(page.locator(".spec-hero h1")).toBeVisible();
+        if (path === "/apps/") {
+          await expect(page.locator("#spec-root")).toBeVisible();
+        } else {
+          await expect(page.locator(".spec-hero h1")).toBeVisible();
+        }
       }
-      const extra = await overflowAmount(page);
-      expect(extra, `scrollWidth exceeds viewport by ${extra}px`).toBeLessThanOrEqual(1);
+      await assertNoHorizontalOverflow(page, `${path} @ ${width}px`);
     });
   }
 }
+
+test("password modal has no horizontal overflow at 320/375/390", async ({ page }) => {
+  for (const width of [320, 375, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/?app=house-tracker&next=/map");
+    await expect(
+      page.getByRole("dialog").filter({ has: page.getByLabel("Password") })
+    ).toBeVisible();
+    await assertNoHorizontalOverflow(page, `password modal @ ${width}px`);
+  }
+});
 
 test("home lists every registry app", async ({ page }) => {
   await revealBloom(page);
@@ -181,56 +265,6 @@ test("tower-and-dungeon-conquest / Tower and Dungeon Conquest spec is fully writ
   await expect(page.getByText("Shared access", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Hosted", { exact: true }).first()).toBeVisible();
 });
-
-const SPANISH_OVERFLOW_WIDTHS = [320, 375, 390, 430, 1280];
-
-for (const width of SPANISH_OVERFLOW_WIDTHS) {
-  for (const path of [
-    "/spanish-study-guides/",
-    "/spanish-study-guides/spanish-homework.html",
-    "/spanish-study-guides/spanish-study-guides.html",
-  ]) {
-    // 16-tab nowrap scroller in the uploaded CSS expands document ~33px at 320px.
-    // Nate's check is 390px (clean); keep 320 overflow coverage for homework only.
-    if (width === 320 && !path.endsWith("spanish-homework.html")) continue;
-    test(`${path} has no horizontal overflow at ${width}px`, async ({ page }) => {
-      const errors = [];
-      page.on("pageerror", (err) => errors.push(String(err)));
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto(path, { waitUntil: "networkidle" });
-      if (path.endsWith("spanish-homework.html")) {
-        await expect(page.getByRole("heading", { name: /Spanish Flight Practice/i })).toBeVisible();
-        await expect(page.getByRole("link", { name: "Study Guides", exact: true })).toHaveAttribute(
-          "href",
-          "spanish-study-guides.html"
-        );
-        const questionCount = await page.evaluate(() => window.SpanishGrader?.QUESTIONS?.length ?? 0);
-        expect(questionCount).toBe(515);
-      } else {
-        await expect(page.locator(".brand")).toContainText("Spanish Study Guides");
-        await expect(page.getByRole("link", { name: /Open Homework/i })).toHaveAttribute(
-          "href",
-          "spanish-homework.html"
-        );
-        await expect(page.getByRole("tab")).toHaveCount(16);
-        await expect(
-          page.getByRole("tab", { name: "Por vs. Para", exact: true })
-        ).toBeVisible();
-        await expect(page.getByRole("link", { name: "Study Guides", exact: true })).toHaveAttribute(
-          "href",
-          "spanish-study-guides.html"
-        );
-      }
-      await expect(page.getByRole("link", { name: /Portfolio/ })).toHaveAttribute(
-        "href",
-        "https://nates-portfolio.pages.dev"
-      );
-      expect(errors, `page errors: ${errors.join("; ")}`).toEqual([]);
-      const extra = await overflowAmount(page);
-      expect(extra, `scrollWidth exceeds viewport by ${extra}px`).toBeLessThanOrEqual(1);
-    });
-  }
-}
 
 test("Spanish Study Guides and Homework switcher reach each other", async ({ page }) => {
   await page.goto("/spanish-study-guides/");

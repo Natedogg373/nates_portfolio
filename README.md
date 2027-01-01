@@ -83,10 +83,11 @@ No build command is required. Each app has a committed `public/apps/<slug>/index
 ## Tests
 
 - `test/gate.test.js` — Node’s test runner; mocked fetch plus password form config.
-- `test/overflow.spec.js` — Playwright loads every page at **320, 375, 430, and 1280px** and fails if `scrollWidth` exceeds the viewport.
+- `test/overflow.spec.js` — Playwright loads every route at **320, 375, 390, 430, and 1280px** (Chromium + mobile WebKit) and fails if `documentElement.scrollWidth` exceeds the viewport, listing offending elements.
 - `test/password-modal.spec.js` — modal, `?app=` auto-open, wrong-password banner, focus trap, Esc.
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium webkit
 npm test
+npm run test:overflow   # overflow suite only
 ```
