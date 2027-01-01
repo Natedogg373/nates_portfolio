@@ -177,7 +177,7 @@ details.answer-key[open] > summary::before { transform: rotate(90deg); }
 details.answer-key > summary .hint { font-weight: 400; font-size: .85rem; color: var(--muted); margin-left: auto; }
 details.answer-key .answer-body { padding: 4px 18px 12px; border-top: 1px dashed var(--key-border); }
 details.answer-key .answer-body h2, details.answer-key .answer-body h3 { margin-top: 14px; }
-.key-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.key-controls { display: flex; gap: 8px; margin: 18px 0 0; }
 
 mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
 mark.current { outline: 2px solid var(--accent); }
@@ -202,22 +202,225 @@ mark.current { outline: 2px solid var(--accent); }
   .guide { border: 0; box-shadow: none; padding: 0; }
   details.answer-key .answer-body { display: block; }
 }
+
+/* ---------- 16-tab grouped navigation ---------- */
+.tabs.tabs-grouped { display: flex; flex-direction: column; gap: 6px; overflow: visible; padding: 4px 18px 10px; }
+.tab-group { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.tab-group-label {
+  flex: 0 0 92px; margin-top: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap;
+}
+.tab-group-label small { font-weight: 700; opacity: .75; }
+.tab-group-label-next { color: var(--accent); }
+.tab-row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.tabs-grouped .tab { padding: 6px 12px; font-size: .92rem; display: inline-flex; align-items: center; gap: 6px; }
+.tab-num {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.35em; height: 1.35em; padding: 0 3px;
+  border-radius: 999px; font-size: .72rem; font-weight: 700; background: var(--border); color: var(--muted);
+}
+.tab[aria-selected="true"] .tab-num { background: rgba(255, 255, 255, .25); color: inherit; }
+.jump-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.jump-label { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+.jump {
+  font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 999px; max-width: 240px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
+}
+.jump:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .tabs.tabs-grouped { padding: 4px 12px 8px; gap: 5px; }
+  .tab-group { gap: 8px; align-items: center; }
+  .tab-group-label { flex-basis: 70px; margin-top: 0; font-size: .66rem; }
+  .tab-row { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0; }
+  .tab-row::-webkit-scrollbar { display: none; }
+  .tabs-grouped .tab { padding: 6px 10px; font-size: .88rem; }
+}
+@media (max-width: 420px) {
+  .tab-group-label { flex-basis: 58px; }
+  .jump-label { display: none; }
+  .jump { max-width: 150px; }
+}
+/* Keep the sticky outline below the taller two-row header */
+@media (min-width: 901px) {
+  .sidebar { top: 210px; max-height: calc(100vh - 226px); }
+  .guide h1, .guide h2, .guide h3, .guide h4 { scroll-margin-top: 210px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .sidebar { top: 296px; max-height: calc(100vh - 312px); }
+  .guide h1, .guide h2, .guide h3, .guide h4 { scroll-margin-top: 296px; }
+}
+
+/* ===== Portfolio navigation ===== */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); }
+.portfolio-nav {
+  --pn-back-bg: #1d4ed8; --pn-back-fg: #ffffff;
+  --pn-active-bg: #292524; --pn-active-fg: #ffffff;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  max-width: 1280px; margin: 0 auto; padding: 8px 18px 0;
+  box-sizing: border-box; min-width: 0;
+  font-size: 14px; line-height: 1.2;
+}
+[data-theme="dark"] .portfolio-nav {
+  --pn-back-bg: #93c5fd; --pn-back-fg: #0f172a;
+  --pn-active-bg: #f3f0e8; --pn-active-fg: #1c1917;
+}
+.portfolio-nav-hw { max-width: 960px; }
+.portfolio-nav .portfolio-back {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  min-height: 36px; padding: 6px 12px; border-radius: 8px;
+  background: var(--pn-back-bg); color: var(--pn-back-fg);
+  font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.portfolio-nav .portfolio-back:hover { filter: brightness(.95); text-decoration: underline; }
+.portfolio-nav .page-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface-2, var(--surface-subtle)); min-width: 0;
+}
+.portfolio-nav .page-switch a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 30px; padding: 4px 10px; border-radius: 6px;
+  color: var(--text); text-decoration: none; font-weight: 600; white-space: nowrap;
+}
+.portfolio-nav .page-switch a:hover { text-decoration: underline; }
+.portfolio-nav .page-switch a[aria-current="page"] {
+  background: var(--pn-active-bg); color: var(--pn-active-fg);
+  font-weight: 700; text-decoration: none;
+}
+.portfolio-nav a:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (max-width: 420px) {
+  .portfolio-nav { padding: 6px 8px 0; gap: 4px; font-size: 12px; }
+  .portfolio-nav .portfolio-back { min-height: 36px; padding: 5px 8px; }
+  .portfolio-nav .page-switch a { padding: 4px 6px; }
+}
+@media (min-width: 901px) {
+  .has-portfolio-nav.guides-page .sidebar { top: 254px; max-height: calc(100vh - 270px); }
+  .has-portfolio-nav.guides-page .guide h1,
+  .has-portfolio-nav.guides-page .guide h2,
+  .has-portfolio-nav.guides-page .guide h3,
+  .has-portfolio-nav.guides-page .guide h4 { scroll-margin-top: 254px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .has-portfolio-nav.guides-page .sidebar { top: 340px; max-height: calc(100vh - 356px); }
+  .has-portfolio-nav.guides-page .guide h1,
+  .has-portfolio-nav.guides-page .guide h2,
+  .has-portfolio-nav.guides-page .guide h3,
+  .has-portfolio-nav.guides-page .guide h4 { scroll-margin-top: 340px; }
+}
+
+/* ===== Flashcard Sync styles ===== */
+.fc-sync-btn { white-space: nowrap; }
+.fc-badge { display: inline-block; min-width: 1.3em; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: #d97706; color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.4; }
+.fc-modal-backdrop { position: fixed; inset: 0; background: rgba(20, 15, 10, .5); z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 24px 10px; overflow-y: auto; }
+.fc-modal-backdrop[hidden] { display: none; }
+body.fc-modal-open { overflow: hidden; }
+.fc-modal { background: var(--surface, #fff); color: var(--text, #222); border: 1px solid var(--border, #ddd); border-radius: 14px; width: min(680px, 100%); padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25); box-sizing: border-box; }
+.fc-modal *, .fc-vocab *, .fc-row-actions * { box-sizing: border-box; }
+.fc-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fc-modal-head h2 { margin: 0; font-size: 1.2rem; }
+.fc-settings, .fc-custom { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border, #ddd); border-radius: 10px; margin-bottom: 10px; }
+.fc-settings label { display: flex; flex-direction: column; gap: 3px; font-size: .85rem; font-weight: 600; }
+.fc-settings input, .fc-custom input, .fc-custom-inline input { font: inherit; font-size: .92rem; padding: 7px 9px; border: 1px solid var(--border, #ccc); border-radius: 8px; background: var(--bg, #fff); color: inherit; min-width: 0; width: 100%; }
+.fc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fc-custom .fc-row input { flex: 1 1 140px; width: auto; }
+.fc-custom-title { font-size: .85rem; font-weight: 600; }
+.fc-btn { font: inherit; font-size: .85rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border, #ccc); background: var(--surface, #fff); color: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.fc-btn:hover { filter: brightness(.96); }
+.fc-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.fc-danger { color: #b91c1c; }
+.fc-status { font-size: .85rem; min-height: 1.2em; color: var(--muted, var(--text-muted, #555)); }
+.fc-list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; font-size: .9rem; }
+.fc-list { max-height: 40vh; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: 10px; }
+.fc-empty { padding: 14px; font-size: .9rem; color: var(--muted, var(--text-muted, #666)); }
+.fc-item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border, #eee); align-items: center; }
+.fc-item:last-child { border-bottom: 0; }
+.fc-item-main { min-width: 0; flex: 1; }
+.fc-item-es { font-weight: 700; }
+.fc-item-en { color: var(--muted, var(--text-muted, #666)); font-size: .88rem; }
+.fc-item-meta { font-size: .76rem; margin-top: 2px; color: var(--muted, var(--text-muted, #666)); }
+.fc-item-ex { font-style: italic; }
+.fc-item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.fc-pill { display: inline-block; padding: 0 6px; border-radius: 999px; font-weight: 600; }
+.fc-pill.practice { background: #dbeafe; color: #1e40af; }
+.fc-pill.known { background: #dcfce7; color: #166534; }
+.fc-pill.queued { background: #fef3c7; color: #92400e; }
+.fc-pill.synced { background: #e5e7eb; color: #374151; }
+.fc-note { font-size: .78rem; color: var(--muted, var(--text-muted, #666)); margin: 8px 0 0; }
+
+.fc-vocab { margin-top: 12px; border: 1px dashed var(--border-strong, #cfc5b6); border-radius: 10px; padding: 8px 10px; background: var(--surface-subtle, #f8f5f0); }
+.fc-vocab > summary { cursor: pointer; font-weight: 700; font-size: .92rem; }
+.fc-vocab > summary small { font-weight: 500; color: var(--text-muted, #666); }
+.fc-vocab-body { margin-top: 8px; }
+.fc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fc-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 6px; border: 1px solid var(--border, #ddd); border-radius: 10px; background: var(--surface, #fff); max-width: 100%; }
+.fc-chip-word { font-weight: 700; margin-right: 2px; overflow-wrap: anywhere; }
+.fc-mini { font: inherit; font-size: .74rem; line-height: 1.3; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border, #ccc); background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+.fc-mini.fc-practice { border-color: #93c5fd; color: #1d4ed8; }
+.fc-mini.fc-known { border-color: #86efac; color: #15803d; }
+.fc-mini[aria-pressed="true"].fc-practice { background: #2563eb; border-color: #2563eb; color: #fff; }
+.fc-mini[aria-pressed="true"].fc-known { background: #15803d; border-color: #15803d; color: #fff; }
+.fc-state { font-size: .7rem; color: var(--text-muted, var(--muted, #666)); }
+.fc-state:empty { display: none; }
+.fc-chip.fc-is-practice { border-color: #60a5fa; box-shadow: inset 0 0 0 1px #60a5fa; }
+.fc-chip.fc-is-known { border-color: #4ade80; box-shadow: inset 0 0 0 1px #4ade80; }
+.fc-custom-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.fc-custom-inline input { flex: 1 1 180px; width: auto; }
+.fc-vocab-hint { font-size: .74rem; color: var(--text-muted, #666); margin-top: 6px; }
+
+.fc-row-actions-group { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; vertical-align: middle; }
+.fc-row-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 1px 3px; border-radius: 8px; border: 1px solid transparent; }
+.fc-row-actions .fc-mini { font-size: .7rem; padding: 1px 5px; }
+.fc-row-actions.fc-is-practice { border-color: #60a5fa; background: rgba(96,165,250,.12); }
+.fc-row-actions.fc-is-known { border-color: #4ade80; background: rgba(74,222,128,.14); }
+.guide li .fc-row-actions { margin-left: 6px; }
+[data-theme="dark"] .fc-mini.fc-practice { color: #93c5fd; }
+[data-theme="dark"] .fc-mini.fc-known { color: #86efac; }
+[data-theme="dark"] .fc-pill.practice { background: #1e3a8a; color: #dbeafe; }
+[data-theme="dark"] .fc-pill.known { background: #14532d; color: #dcfce7; }
+[data-theme="dark"] .fc-pill.queued { background: #78350f; color: #fef3c7; }
+[data-theme="dark"] .fc-pill.synced { background: #374151; color: #e5e7eb; }
+[data-theme="dark"] .fc-primary { background: #3b82f6; border-color: #3b82f6; }
+@media (max-width: 420px) {
+  .fc-item { flex-direction: column; align-items: stretch; }
+  .fc-modal { padding: 12px; }
+}
 </style>
 </head>
-<body>
+<body class="has-portfolio-nav guides-page">
 <header class="topbar">
+  <nav class="portfolio-nav" aria-label="Portfolio and Spanish pages"><a class="portfolio-back" href="https://nates-portfolio.pages.dev"><span aria-hidden="true">←&nbsp;</span>Portfolio</a><span class="page-switch"><a href="spanish-study-guides.html" aria-current="page">Study Guides</a><a href="spanish-homework.html">Homework</a></span></nav>
   <div class="topbar-row">
     <div class="brand">Spanish Study Guides <small>offline copy</small></div>
+    <label class="jump-wrap"><span class="jump-label">Jump to</span><select id="jumpGuide" class="jump" aria-label="Jump to a study guide"><optgroup label="Core (6)"><option value="guide-por-vs-para">1. Por vs. Para</option><option value="guide-por-vs-para-tarea">2. Por vs. Para – Tarea</option><option value="guide-preterito-indefinido">3. Pretérito Indefinido</option><option value="guide-preterito-vs-imperfecto">4. Pretérito vs. Imperfecto</option><option value="guide-el-futuro">5. El Futuro</option><option value="guide-cognates">6. Cognates</option></optgroup><optgroup label="Next Level (10)"><option value="guide-el-condicional">7. El Condicional</option><option value="guide-object-pronouns">8. Object Pronouns &amp; Gustar</option><option value="guide-present-perfect">9. Present Perfect</option><option value="guide-commands">10. Everyday Commands</option><option value="guide-present-subjunctive">11. Present Subjunctive</option><option value="guide-ser-vs-estar">12. Ser vs. Estar</option><option value="guide-reflexives-se">13. Reflexives &amp; Se</option><option value="guide-verb-pairs">14. Verb Pairs</option><option value="guide-comparatives-connectors">15. Comparatives &amp; Connectors</option><option value="guide-past-perfect-si">16. Past Perfect &amp; Si Clauses</option></optgroup></select></label>
     <a class="btn primary" href="spanish-homework.html">Open Homework &#8599;</a>
     <button class="btn" id="themeToggle" type="button" aria-pressed="false">&#127769; Dark mode</button>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Study guides">
-    <button class="tab" role="tab" type="button" id="tab-por-vs-para" data-guide="guide-por-vs-para" aria-controls="guide-por-vs-para" aria-selected="true">Por vs. Para</button>
-    <button class="tab" role="tab" type="button" id="tab-por-vs-para-tarea" data-guide="guide-por-vs-para-tarea" aria-controls="guide-por-vs-para-tarea" aria-selected="false">Por vs. Para – Tarea</button>
-    <button class="tab" role="tab" type="button" id="tab-preterito-indefinido" data-guide="guide-preterito-indefinido" aria-controls="guide-preterito-indefinido" aria-selected="false">Pretérito Indefinido</button>
-    <button class="tab" role="tab" type="button" id="tab-preterito-vs-imperfecto" data-guide="guide-preterito-vs-imperfecto" aria-controls="guide-preterito-vs-imperfecto" aria-selected="false">Pretérito vs. Imperfecto</button>
-    <button class="tab" role="tab" type="button" id="tab-el-futuro" data-guide="guide-el-futuro" aria-controls="guide-el-futuro" aria-selected="false">El Futuro</button>
-    <button class="tab" role="tab" type="button" id="tab-cognates" data-guide="guide-cognates" aria-controls="guide-cognates" aria-selected="false">Cognates</button>
+  <nav class="tabs tabs-grouped" role="tablist" aria-label="Study guides">
+    <div class="tab-group" role="group" aria-label="Core guides">
+      <span class="tab-group-label">Core <small>6</small></span>
+      <div class="tab-row">
+      <button class="tab" role="tab" type="button" id="tab-por-vs-para" data-guide="guide-por-vs-para" aria-controls="guide-por-vs-para" aria-selected="true"><span class="tab-num" aria-hidden="true">1</span>Por vs. Para</button>
+      <button class="tab" role="tab" type="button" id="tab-por-vs-para-tarea" data-guide="guide-por-vs-para-tarea" aria-controls="guide-por-vs-para-tarea" aria-selected="false"><span class="tab-num" aria-hidden="true">2</span>Por vs. Para – Tarea</button>
+      <button class="tab" role="tab" type="button" id="tab-preterito-indefinido" data-guide="guide-preterito-indefinido" aria-controls="guide-preterito-indefinido" aria-selected="false"><span class="tab-num" aria-hidden="true">3</span>Pretérito Indefinido</button>
+      <button class="tab" role="tab" type="button" id="tab-preterito-vs-imperfecto" data-guide="guide-preterito-vs-imperfecto" aria-controls="guide-preterito-vs-imperfecto" aria-selected="false"><span class="tab-num" aria-hidden="true">4</span>Pretérito vs. Imperfecto</button>
+      <button class="tab" role="tab" type="button" id="tab-el-futuro" data-guide="guide-el-futuro" aria-controls="guide-el-futuro" aria-selected="false"><span class="tab-num" aria-hidden="true">5</span>El Futuro</button>
+      <button class="tab" role="tab" type="button" id="tab-cognates" data-guide="guide-cognates" aria-controls="guide-cognates" aria-selected="false"><span class="tab-num" aria-hidden="true">6</span>Cognates</button>
+      </div>
+    </div>
+    <div class="tab-group" role="group" aria-label="Next Level guides">
+      <span class="tab-group-label tab-group-label-next">Next Level <small>10</small></span>
+      <div class="tab-row">
+      <button class="tab" role="tab" type="button" id="tab-el-condicional" data-guide="guide-el-condicional" aria-controls="guide-el-condicional" aria-selected="false"><span class="tab-num" aria-hidden="true">7</span>El Condicional</button>
+      <button class="tab" role="tab" type="button" id="tab-object-pronouns" data-guide="guide-object-pronouns" aria-controls="guide-object-pronouns" aria-selected="false"><span class="tab-num" aria-hidden="true">8</span>Object Pronouns &amp; Gustar</button>
+      <button class="tab" role="tab" type="button" id="tab-present-perfect" data-guide="guide-present-perfect" aria-controls="guide-present-perfect" aria-selected="false"><span class="tab-num" aria-hidden="true">9</span>Present Perfect</button>
+      <button class="tab" role="tab" type="button" id="tab-commands" data-guide="guide-commands" aria-controls="guide-commands" aria-selected="false"><span class="tab-num" aria-hidden="true">10</span>Everyday Commands</button>
+      <button class="tab" role="tab" type="button" id="tab-present-subjunctive" data-guide="guide-present-subjunctive" aria-controls="guide-present-subjunctive" aria-selected="false"><span class="tab-num" aria-hidden="true">11</span>Present Subjunctive</button>
+      <button class="tab" role="tab" type="button" id="tab-ser-vs-estar" data-guide="guide-ser-vs-estar" aria-controls="guide-ser-vs-estar" aria-selected="false"><span class="tab-num" aria-hidden="true">12</span>Ser vs. Estar</button>
+      <button class="tab" role="tab" type="button" id="tab-reflexives-se" data-guide="guide-reflexives-se" aria-controls="guide-reflexives-se" aria-selected="false"><span class="tab-num" aria-hidden="true">13</span>Reflexives &amp; Se</button>
+      <button class="tab" role="tab" type="button" id="tab-verb-pairs" data-guide="guide-verb-pairs" aria-controls="guide-verb-pairs" aria-selected="false"><span class="tab-num" aria-hidden="true">14</span>Verb Pairs</button>
+      <button class="tab" role="tab" type="button" id="tab-comparatives-connectors" data-guide="guide-comparatives-connectors" aria-controls="guide-comparatives-connectors" aria-selected="false"><span class="tab-num" aria-hidden="true">15</span>Comparatives &amp; Connectors</button>
+      <button class="tab" role="tab" type="button" id="tab-past-perfect-si" data-guide="guide-past-perfect-si" aria-controls="guide-past-perfect-si" aria-selected="false"><span class="tab-num" aria-hidden="true">16</span>Past Perfect &amp; Si Clauses</button>
+      </div>
+    </div>
   </nav>
 </header>
 
@@ -558,6 +761,378 @@ mark.current { outline: 2px solid var(--accent); }
 <p><strong>Half-false friends</strong> (in the main list, but check the extra meaning): <em>banco</em> (also bench), <em>educación</em> (also manners), <em>económico</em> (also cheap), <em>efectivo</em> (el efectivo = cash), <em>único</em> (usually &quot;only&quot;), <em>presentar</em> (also to introduce a person), <em>real</em> (also royal), <em>terminar</em> (to finish, not to fire someone).</p>
 </div>
 </article>
+
+<article class="guide" id="guide-el-condicional" role="tabpanel" aria-labelledby="tab-el-condicional" data-source="guides-next/el-condicional.md" hidden>
+<h1 id="el-condicional-el-condicional-would">El Condicional: &quot;Would&quot;</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> The conditional means &quot;would&quot;. It is built exactly like the simple future: the <strong>same stem</strong> (the full infinitive, or one of the same 12 irregular stems) plus the <strong>-er/-ir imperfecto endings</strong>: <strong>-ía, -ías, -ía, -íamos, -ían</strong>.</p>
+<p class="callout callout-tip">Speech tip: the conditional is the polite &quot;would&quot; of everyday conversation: <em>¿Podrías pasarme la sal?</em>, <em>Me gustaría un café</em>, <em>Yo iría, pero tengo que trabajar</em>.</p>
+<div class="section section-rule">
+<h2 data-toc="The big picture: one stem, two tenses" id="el-condicional-the-big-picture-one-stem-two-tenses"><span class="section-label">Rules</span>The big picture: one stem, two tenses</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Stem</th><th>Endings</th><th>Example (poder)</th></tr></thead><tbody><tr><td>Simple future (&quot;will&quot;)</td><td>full infinitive, or irregular stem</td><td>-é, -ás, -á, -emos, -án</td><td>podré</td></tr><tr><td>Conditional (&quot;would&quot;)</td><td><strong>the same stem</strong></td><td>-ía, -ías, -ía, -íamos, -ían</td><td>podría</td></tr></tbody></table></div>
+<p>Rule: if you know the simple future stem, you already know the conditional stem. Only the ending changes: <em>tendré → tendría</em>, <em>haré → haría</em>, <em>diré → diría</em>.</p>
+</div>
+<h2 id="el-condicional-regular-verbs-full-infinitive-ia-endings">Regular verbs: full infinitive + -ía endings</h2>
+<p>The endings are the same for <strong>-ar, -er, and -ir</strong> verbs, and <strong>every form has an accent</strong> on the <em>í</em>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Ending</th><th>hablar</th><th>comer</th><th>vivir</th></tr></thead><tbody><tr><td>yo</td><td>-ía</td><td>hablaría</td><td>comería</td><td>viviría</td></tr><tr><td>tú</td><td>-ías</td><td>hablarías</td><td>comerías</td><td>vivirías</td></tr><tr><td>él / ella / usted</td><td>-ía</td><td>hablaría</td><td>comería</td><td>viviría</td></tr><tr><td>nosotros</td><td>-íamos</td><td>hablaríamos</td><td>comeríamos</td><td>viviríamos</td></tr><tr><td>ellos / ustedes</td><td>-ían</td><td>hablarían</td><td>comerían</td><td>vivirían</td></tr></tbody></table></div>
+<p>Note: yo and él / ella / usted are identical (<em>hablaría</em>). The subject comes from context, just like in the imperfecto.</p>
+<h2 id="el-condicional-irregular-stems-the-same-3-patterns-as-the-simple-future">Irregular stems: the same 3 patterns as the simple future</h2>
+<p>Only the <strong>stem</strong> changes. The endings never change.</p>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Rule</th><th>Verb → stem</th><th>Conditional (yo)</th><th>Simple future (yo)</th></tr></thead><tbody><tr><td>1. Drop the vowel</td><td>Drop the <em>e</em> or <em>i</em> before the <em>r</em></td><td>poder → podr-</td><td>podría</td><td>podré</td></tr><tr><td></td><td></td><td>haber → habr-</td><td>habría (there would be)</td><td>habrá</td></tr><tr><td></td><td></td><td>saber → sabr-</td><td>sabría</td><td>sabré</td></tr><tr><td></td><td></td><td>caber → cabr-</td><td>cabría</td><td>cabré</td></tr><tr><td></td><td></td><td>querer → querr-</td><td>querría</td><td>querré</td></tr><tr><td>2. Swap the vowel for <em>d</em></td><td>Replace the <em>e</em> or <em>i</em> before the <em>r</em> with <em>d</em></td><td>tener → tendr-</td><td>tendría</td><td>tendré</td></tr><tr><td></td><td></td><td>venir → vendr-</td><td>vendría</td><td>vendré</td></tr><tr><td></td><td></td><td>poner → pondr-</td><td>pondría</td><td>pondré</td></tr><tr><td></td><td></td><td>salir → saldr-</td><td>saldría</td><td>saldré</td></tr><tr><td></td><td></td><td>valer → valdr-</td><td>valdría</td><td>valdré</td></tr><tr><td>3. Short stems (2 exceptions)</td><td>The stem shrinks</td><td>hacer → har-</td><td>haría</td><td>haré</td></tr><tr><td></td><td></td><td>decir → dir-</td><td>diría</td><td>diré</td></tr></tbody></table></div>
+<p>Notes:</p>
+<ul><li><em>querer</em> drops the <em>e</em> and doubles the <em>r</em>: querría.</li><li>Compounds inherit the parent's stem: mantener → mantendría, componer → compondría, deshacer → desharía.</li><li><strong>habría</strong> = &quot;there would be&quot;: <em>Habría más gente si fuera sábado.</em></li></ul>
+<h2 id="el-condicional-when-to-use-the-conditional">When to use the conditional</h2>
+<div class="table-wrap"><table><thead><tr><th>Use</th><th>Signal</th><th>Example</th></tr></thead><tbody><tr><td>Polite requests</td><td><em>¿Podrías...? ¿Me darías...?</em></td><td>¿Podrías pasarme la sal, por favor?</td></tr><tr><td>Polite wishes</td><td><em>Me gustaría..., Quisiera...</em></td><td>Me gustaría probar el encebollado.</td></tr><tr><td>Advice</td><td><em>Yo que tú..., Deberías...</em></td><td>Yo que tú, hablaría con ella. <em>Deberías descansar.</em></td></tr><tr><td>Hypothetical results</td><td>the &quot;would&quot; half of a <em>si</em> sentence</td><td>Si tuviera tiempo, viajaría más.</td></tr><tr><td>Reported speech (the future seen from the past)</td><td><em>dijo que..., prometió que...</em></td><td>Ella dijo que vendría el sábado.</td></tr><tr><td>Guessing about the past (&quot;I wonder... was&quot;)</td><td>a past time word</td><td>¿Qué hora sería? Serían las diez.</td></tr></tbody></table></div>
+<p class="callout callout-tip">Speech tip: <em>quisiera</em> is the imperfecto de subjuntivo of <em>querer</em>, but it works like <em>me gustaría</em>: <em>Quisiera una mesa para dos, por favor.</em> Learn it as a polite chunk.</p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="el-condicional-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Does the English say &quot;would&quot; (a polite request, a wish, advice, a hypothetical result, or &quot;said that ... would&quot;)? Use the conditional.</li><li>Exception: &quot;would&quot; meaning &quot;used to&quot; in the past is the <strong>imperfecto</strong>, not the conditional: <em>Cuando era niño, jugaba fútbol</em> = &quot;I would play soccer.&quot;</li><li>Is the verb on the irregular list? Change the stem exactly as in the simple future, then add <strong>-ía, -ías, -ía, -íamos, -ían</strong>.</li><li>Anything else: keep the full infinitive and add those endings.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="el-condicional-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>podería</del></td><td><strong>podría</strong></td><td>irregular stem <em>podr-</em>, same as <em>podré</em></td></tr><tr><td><del>tenería</del>, <del>hacería</del></td><td><strong>tendría</strong>, <strong>haría</strong></td><td>swap for <em>d</em> (<em>tendr-</em>); short stem (<em>har-</em>)</td></tr><tr><td><del>hablariamos</del></td><td><strong>hablaríamos</strong></td><td>every conditional form has an accent on the <em>í</em></td></tr><tr><td><del>Yo gustaría un café.</del></td><td><strong>Me gustaría</strong> un café.</td><td><em>gustar</em> works backwards: the thing is pleasing <em>to me</em></td></tr><tr><td><del>Cuando era niño, jugaría fútbol todos los sábados.</del></td><td>Cuando era niño, <strong>jugaba</strong> fútbol todos los sábados.</td><td>&quot;would&quot; = &quot;used to&quot; is the imperfecto</td></tr><tr><td><del>¿Puedes pasarme la sal?</del> as the only option</td><td>¿<strong>Podrías</strong> pasarme la sal?</td><td><em>¿Puedes...?</em> is fine; <em>¿Podrías...?</em> is softer and more polite</td></tr></tbody></table></div>
+</div>
+<h2 id="el-condicional-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>Write the yo form of the conditional: hacer → <em><span class="blank">____</span></em>, tener → <em><span class="blank">____</span></em>, decir → <em><span class="blank">____</span></em>, salir → <em><span class="blank">____</span></em></li><li>¿<em><span class="blank">____</span></em> (poder, tú) ayudarme con las maletas, por favor?</li><li>Me <em><span class="blank">____</span></em> (gustar) conocer Quito algún día.</li><li>Si tuviera más tiempo, <em><span class="blank">____</span></em> (aprender) a tocar la guitarra mejor.</li><li>Mi novia dijo que <em><span class="blank">____</span></em> (venir) a las ocho.</li><li>Yo que tú, <em><span class="blank">____</span></em> (hablar) con su madre en español.</li><li>En tu lugar, nosotros <em><span class="blank">____</span></em> (pedir) el encebollado.</li><li>Cuando era niño, yo <em><span class="blank">____</span></em> (ir) a la playa todos los veranos. (Watch the tense!)</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="el-condicional-clave">Clave</h2>
+<ol><li>haría, tendría, diría, saldría — short stem <em>har-</em>, <em>dir-</em>; <em>d</em> swap <em>tendr-</em>, <em>saldr-</em></li><li>podrías — polite request; <em>podr-</em> + <em>-ías</em></li><li>gustaría — polite wish; <em>me gustaría</em> = &quot;I would like&quot;</li><li>aprendería — hypothetical result; regular, full infinitive + <em>-ía</em></li><li>vendría — reported speech: &quot;she said she would come&quot;; <em>vendr-</em> + <em>-ía</em></li><li>hablaría — advice (<em>yo que tú</em> = &quot;if I were you&quot;)</li><li>pediríamos — advice (<em>en tu lugar</em> = &quot;in your place&quot;); nosotros <em>-íamos</em></li><li>iba — &quot;would&quot; = &quot;used to&quot; (habitual past), so imperfecto, not the conditional</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-object-pronouns" role="tabpanel" aria-labelledby="tab-object-pronouns" data-source="guides-next/object-pronouns-gustar.md" hidden>
+<h1 id="object-pronouns-object-pronouns-gustar-verbs">Object Pronouns &amp; Gustar Verbs</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> Object pronouns replace nouns so you don't repeat them: <strong>direct</strong> objects (<em>lo, la, los, las</em> = it, him, her, them) and <strong>indirect</strong> objects (<em>me, te, le, nos, les</em> = to/for someone). They go in one of two places, and when both appear, the indirect one comes first.</p>
+<p class="callout callout-tip">Speech tip: family conversation is full of these tiny words: <em>¿Lo viste?</em>, <em>Te lo digo</em>, <em>Se lo di a tu mamá</em>, <em>Nos vemos</em>. Recognizing them is the fastest way to follow fast speech.</p>
+<h2 id="object-pronouns-direct-vs-indirect-the-two-sets">Direct vs. indirect: the two sets</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Direct (what? whom?)</th><th>Indirect (to whom? for whom?)</th></tr></thead><tbody><tr><td>yo</td><td>me</td><td>me</td></tr><tr><td>tú</td><td>te</td><td>te</td></tr><tr><td>él / ella / usted</td><td><strong>lo</strong> (him, it, you-formal) / <strong>la</strong> (her, it, you-formal)</td><td><strong>le</strong></td></tr><tr><td>nosotros</td><td>nos</td><td>nos</td></tr><tr><td>ellos / ustedes</td><td><strong>los / las</strong></td><td><strong>les</strong></td></tr></tbody></table></div>
+<p>Rule: only the third person differs between the two sets (<em>lo/la/los/las</em> vs. <em>le/les</em>). The other four forms are identical.</p>
+<ul><li>Direct: <em>¿Viste la película?</em> → <em>Sí, <strong>la</strong> vi.</em> (What did you see? The movie.)</li><li>Indirect: <em>¿Le diste el regalo a tu mamá?</em> → <em>Sí, <strong>le</strong> di el regalo.</em> (To whom? To your mom.)</li></ul>
+<p>Note: in much of Latin America, <em>lo/la</em> are also used for a person as the direct object (<em>Lo vi</em> = I saw him). You may also hear <em>le</em> for &quot;him&quot; in some regions; <em>lo</em> is the safe choice.</p>
+<h2 id="object-pronouns-placement-two-rules">Placement: two rules</h2>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Where the pronoun goes</th><th>Example</th></tr></thead><tbody><tr><td>One conjugated verb</td><td><strong>Before</strong> the verb</td><td><strong>Lo</strong> compré ayer. <strong>No te</strong> preocupes.</td></tr><tr><td>Infinitive or gerundio (-ndo)</td><td><strong>Glued to the end</strong>, or before the conjugated verb</td><td>Voy a comprar<strong>lo</strong>. = <strong>Lo</strong> voy a comprar. Estoy leyéndo<strong>lo</strong>. = <strong>Lo</strong> estoy leyendo.</td></tr><tr><td>Positive command</td><td><strong>Glued to the end</strong></td><td>Dime. Pásamelo.</td></tr><tr><td>Negative command</td><td><strong>Before</strong> the verb</td><td>No me digas. No se lo des.</td></tr></tbody></table></div>
+<p>Accent rule: when gluing pronouns adds syllables, add an accent if needed to keep the original stress: <em>leyendo → leyéndolo</em>, <em>da → dámelo</em>, <em>compra → cómpralo</em>.</p>
+<h2 id="object-pronouns-two-pronouns-together-indirect-before-direct">Two pronouns together: indirect before direct</h2>
+<p>Order rule: <strong>indirect + direct</strong> (the person before the thing).</p>
+<div class="table-wrap"><table><thead><tr><th>Indirect</th><th>Direct</th><th>Result</th><th>Example</th></tr></thead><tbody><tr><td>me</td><td>lo / la / los / las</td><td>me lo, me la, me los, me las</td><td>¿Me lo prestas?</td></tr><tr><td>te</td><td>lo / la / los / las</td><td>te lo, te la, te los, te las</td><td>Te lo digo mañana.</td></tr><tr><td>nos</td><td>lo / la / los / las</td><td>nos lo, nos la, nos los, nos las</td><td>Nos la mostró.</td></tr><tr><td><strong>le / les</strong></td><td>lo / la / los / las</td><td><strong>se</strong> lo, <strong>se</strong> la, <strong>se</strong> los, <strong>se</strong> las</td><td><strong>Se lo</strong> di a tu mamá.</td></tr></tbody></table></div>
+<p>The <strong>le/les → se</strong> rule: Spanish never says <del>le lo</del> or <del>les la</del>. When <em>le</em> or <em>les</em> comes before <em>lo/la/los/las</em>, it turns into <strong>se</strong>: <em>Le di el libro a Ana</em> → <strong><em>Se lo</strong> di.</em></p>
+<p>Because <em>se</em> can mean &quot;to him, to her, to you (usted), to them&quot;, speakers often add <em>a él, a ella, a usted, a ellos</em> to be clear: <em>Se lo di <strong>a ella</strong>.</em></p>
+<p>The indirect pronoun is often doubled even when the person is named: <strong><em>Le</strong> di el regalo <strong>a mi suegra</strong>.</em> This is normal, not a mistake.</p>
+<h2 id="object-pronouns-gustar-style-verbs">Gustar-style verbs</h2>
+<p>Pattern: the thing you like is the subject, and the person is an <strong>indirect object</strong>. So the verb agrees with the <strong>thing</strong>, not the person.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Singular thing / infinitive</th><th>Plural thing</th></tr></thead><tbody><tr><td>me, te, le, nos, les +</td><td>gusta, encanta, importa, molesta, falta, queda, duele</td><td>gustan, encantan, importan, molestan, faltan, quedan, duelen</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>gustar</td><td>to like (be pleasing)</td><td>Me gusta el café. Me gustan los tacos.</td></tr><tr><td>encantar</td><td>to love (really like)</td><td>Me encanta la comida ecuatoriana.</td></tr><tr><td>faltar</td><td>to be missing / lacking</td><td>Me faltan dos ingredientes. Nos falta tiempo.</td></tr><tr><td>quedar</td><td>to fit / suit; to have left</td><td>Te queda bien esa camisa. Me quedan diez dólares.</td></tr><tr><td>importar</td><td>to matter</td><td>No me importa.</td></tr><tr><td>molestar</td><td>to bother</td><td>¿Te molesta la música?</td></tr><tr><td>doler</td><td>to hurt</td><td>Me duele la cabeza. Me duelen los pies.</td></tr></tbody></table></div>
+<p>To say who, use <strong>a + person / a mí, a ti, a él...</strong>: <strong><em>A mi novia le<strong> encanta bailar.* </em></strong>A mí me</strong> gusta más el verde.*</p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="object-pronouns-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Ask &quot;what/whom?&quot; → direct pronoun (<em>lo, la, los, las</em>). Ask &quot;to whom/for whom?&quot; → indirect pronoun (<em>me, te, le, nos, les</em>).</li><li>Place it: before a conjugated verb, or glued to an infinitive, gerundio, or positive command.</li><li>Two pronouns? Indirect first, then direct.</li><li>Would that make <em>le lo</em> or <em>les la</em>? Change <em>le/les</em> to <strong>se</strong>.</li><li>Is it a <em>gustar</em>-style verb? Use the indirect pronoun, and match the verb to the thing (<em>gusta</em> vs. <em>gustan</em>).</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="object-pronouns-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>Le lo di.</del></td><td><strong>Se lo</strong> di.</td><td><em>le/les</em> → <em>se</em> before <em>lo/la/los/las</em></td></tr><tr><td><del>Lo te digo.</del></td><td><strong>Te lo</strong> digo.</td><td>indirect before direct</td></tr><tr><td><del>Compré lo ayer.</del></td><td><strong>Lo</strong> compré ayer.</td><td>pronouns go before a conjugated verb</td></tr><tr><td><del>Me gustan el fútbol.</del></td><td>Me <strong>gusta</strong> el fútbol.</td><td>the verb agrees with the thing (singular)</td></tr><tr><td><del>Yo gusto los tacos.</del></td><td><strong>Me gustan</strong> los tacos.</td><td><em>gustar</em> = &quot;are pleasing to me&quot;</td></tr><tr><td><del>Mi cabeza duele.</del></td><td><strong>Me duele</strong> la cabeza.</td><td>body parts use the indirect pronoun + <em>el/la</em>, not <em>mi</em></td></tr><tr><td><del>Voy a lo comprar.</del></td><td>Voy a comprar<strong>lo</strong>. / <strong>Lo</strong> voy a comprar.</td><td>glue to the infinitive, or put it before the conjugated verb</td></tr></tbody></table></div>
+</div>
+<h2 id="object-pronouns-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>¿Compraste el pan? Sí, <em><span class="blank">____</span></em> compré esta mañana.</li><li>¿Viste a mis hermanas? Sí, <em><span class="blank">____</span></em> vi en la fiesta.</li><li><em><span class="blank">____</span></em> di el regalo a mi suegra. (to her)</li><li>¿Me prestas tu carro? Sí, <em><span class="blank">____</span></em> presto. (it, to you)</li><li>Voy a llamar a tu mamá. → Voy a llamar<span class="blank">______</span> / <em><span class="blank">____</span></em> voy a llamar.</li><li><em><span class="blank">____</span></em> encanta<span class="blank">______</span> las empanadas a mi novia.</li><li><em><span class="blank">____</span></em> duele<span class="blank">______</span> los pies después de correr.</li><li>No <em><span class="blank">____</span></em> digas nada a tus padres. (to them)</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="object-pronouns-clave">Clave</h2>
+<ol><li>lo — <em>el pan</em> is masculine singular, direct object</li><li>las — <em>mis hermanas</em> is feminine plural, direct object</li><li>Le — indirect (<em>a mi suegra</em>); doubling <em>le</em> with the named person is normal</li><li>te lo — indirect <em>te</em> + direct <em>lo</em></li><li>llamarla / La — glue to the infinitive, or place before <em>voy</em></li><li>Le, encantan — <em>a mi novia</em> → <em>le</em>; <em>las empanadas</em> is plural → <em>encantan</em></li><li>Me, duelen — <em>los pies</em> is plural → <em>duelen</em></li><li>les — negative command, pronoun before the verb; <em>a tus padres</em> → <em>les</em></li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-present-perfect" role="tabpanel" aria-labelledby="tab-present-perfect" data-source="guides-next/present-perfect.md" hidden>
+<h1 id="present-perfect-present-perfect-he-hecho">Present Perfect: He Hecho</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> The present perfect = &quot;have done&quot;. Formula: <strong>haber (present) + past participle</strong>. Use it for life experiences and for recent actions inside a time period that is still open (<em>hoy, esta semana, ya, todavía no</em>).</p>
+<p class="callout callout-tip">Speech tip: in Latin America the pretérito often covers recent actions too (<em>¿Ya comiste?</em> is very common). The present perfect is still everywhere for experiences: <em>¿Alguna vez has probado el cuy?</em>, <em>Nunca he ido a Galápagos</em>.</p>
+<h2 id="present-perfect-part-1-haber-in-the-present">Part 1: haber in the present</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>haber</th><th>Example</th></tr></thead><tbody><tr><td>yo</td><td><strong>he</strong></td><td>He comido.</td></tr><tr><td>tú</td><td><strong>has</strong></td><td>¿Has comido?</td></tr><tr><td>él / ella / usted</td><td><strong>ha</strong></td><td>Ha comido.</td></tr><tr><td>nosotros</td><td><strong>hemos</strong></td><td>Hemos comido.</td></tr><tr><td>ellos / ustedes</td><td><strong>han</strong></td><td>Han comido.</td></tr></tbody></table></div>
+<p>Rule: <em>haber</em> is only the helper. It never changes for gender or number; only the participle follows the verb.</p>
+<h2 id="present-perfect-part-2-the-past-participle">Part 2: the past participle</h2>
+<div class="table-wrap"><table><thead><tr><th>Verb type</th><th>Rule</th><th>Examples</th></tr></thead><tbody><tr><td>-ar</td><td>stem + <strong>-ado</strong></td><td>hablar → hablado, trabajar → trabajado</td></tr><tr><td>-er / -ir</td><td>stem + <strong>-ido</strong></td><td>comer → comido, vivir → vivido, salir → salido</td></tr></tbody></table></div>
+<p>Spelling rule: if the stem ends in a vowel, <strong>-ido</strong> takes an accent: leer → le<strong>í</strong>do, traer → tra<strong>í</strong>do, oír → o<strong>í</strong>do, caer → ca<strong>í</strong>do.</p>
+<h2 id="present-perfect-the-irregular-participles-3-groups">The irregular participles: 3 groups</h2>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Pattern</th><th>Infinitive → participle</th></tr></thead><tbody><tr><td>1. -cho</td><td>ends in <em>-cho</em></td><td>hacer → <strong>hecho</strong>, decir → <strong>dicho</strong></td></tr><tr><td>2. -to</td><td>ends in <em>-to</em></td><td>ver → <strong>visto</strong>, poner → <strong>puesto</strong>, volver → <strong>vuelto</strong>, escribir → <strong>escrito</strong>, abrir → <strong>abierto</strong>, romper → <strong>roto</strong>, morir → <strong>muerto</strong>, cubrir → <strong>cubierto</strong></td></tr><tr><td>3. -suelto</td><td>ends in <em>-suelto</em></td><td>resolver → <strong>resuelto</strong></td></tr></tbody></table></div>
+<p>Compounds inherit the participle: descubrir → descubierto, devolver → devuelto, describir → descrito, suponer → supuesto, prever → previsto.</p>
+<h2 id="present-perfect-when-to-use-it-vs-the-preterito">When to use it vs. the pretérito</h2>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Tense</th><th>Example</th></tr></thead><tbody><tr><td>Life experience, no specific time</td><td>Present perfect</td><td>¿Alguna vez has viajado a Ecuador? Nunca he probado el cuy.</td></tr><tr><td>Recent action in an open time period (<em>hoy, esta semana, este año</em>)</td><td>Present perfect</td><td>Esta semana hemos estado muy ocupados.</td></tr><tr><td><em>ya</em> (already) / <em>todavía no</em> (not yet)</td><td>Present perfect</td><td>Ya he terminado. Todavía no han llegado.</td></tr><tr><td>Finished action at a closed, specific time (<em>ayer, anoche, el año pasado</em>)</td><td>Pretérito</td><td>Ayer comí encebollado. El año pasado viajamos a Virginia.</td></tr></tbody></table></div>
+<p>Rule: the present perfect connects the past to <strong>now</strong>. If the time is closed and finished, use the pretérito.</p>
+<p>Word order rule: nothing goes between <em>haber</em> and the participle. Pronouns go <strong>before</strong> <em>haber</em>: <strong><em>Lo<strong> he visto*, </em></strong>Nunca</strong> he ido*, <strong><em>¿Ya</strong> has comido?</em></p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="present-perfect-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is it a life experience (<em>alguna vez, nunca</em>) or <em>ya / todavía no</em>? Use the present perfect.</li><li>Is the time period still open and includes now (<em>hoy, esta semana, este mes, este año</em>)? The present perfect fits.</li><li>Is the time closed and specific (<em>ayer, anoche, el sábado pasado, en 2020</em>)? Use the pretérito.</li><li>Build it: <em>haber</em> for the subject + participle. Is the verb in the irregular list? Use that participle.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="present-perfect-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>he hacido</del></td><td>he <strong>hecho</strong></td><td>irregular participle</td></tr><tr><td><del>he escribido</del>, <del>he abrido</del></td><td>he <strong>escrito</strong>, he <strong>abierto</strong></td><td>irregular participles</td></tr><tr><td><del>he volvido</del>, <del>he ponido</del></td><td>he <strong>vuelto</strong>, he <strong>puesto</strong></td><td>irregular participles</td></tr><tr><td><del>he leido</del></td><td>he le<strong>í</strong>do</td><td>accent on <em>-ído</em> when the stem ends in a vowel</td></tr><tr><td><del>Ayer he ido al gimnasio.</del></td><td><strong>Ayer fui</strong> al gimnasio.</td><td>closed time (<em>ayer</em>) → pretérito</td></tr><tr><td><del>He lo visto.</del></td><td><strong>Lo he</strong> visto.</td><td>pronouns go before <em>haber</em>; nothing splits <em>haber</em> + participle</td></tr><tr><td><del>La puerta ha abierta.</del></td><td>La puerta <strong>está</strong> abierta. / He <strong>abierto</strong> la puerta.</td><td>the participle after <em>haber</em> never changes; agreement happens with <em>estar</em></td></tr></tbody></table></div>
+</div>
+<h2 id="present-perfect-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>¿Alguna vez <em><span class="blank">____</span></em> (tú / probar) el cuy?</li><li>Nunca <em><span class="blank">____</span></em> (yo / ir) a las Islas Galápagos.</li><li>Esta semana nosotros <em><span class="blank">____</span></em> (estar) muy ocupados.</li><li>¿Ya <em><span class="blank">____</span></em> (ustedes / ver) la nueva película?</li><li>Todavía no <em><span class="blank">____</span></em> (yo / hacer) la tarea.</li><li>Mi novia me <em><span class="blank">____</span></em> (escribir) un mensaje hoy.</li><li>¿Qué <em><span class="blank">____</span></em> (tú / decir)?</li><li>Ayer yo <em><span class="blank">____</span></em> (comer) encebollado con su familia. (Watch the tense!)</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="present-perfect-clave">Clave</h2>
+<ol><li>has probado — life experience (<em>alguna vez</em>)</li><li>he ido — <em>nunca</em> + experience; <em>ir</em> has a regular participle (<em>ido</em>)</li><li>hemos estado — open time period (<em>esta semana</em>)</li><li>han visto — <em>ustedes</em> → <em>han</em>; irregular participle <em>visto</em></li><li>he hecho — <em>todavía no</em>; irregular participle <em>hecho</em></li><li>ha escrito — <em>hoy</em> is still open; irregular participle <em>escrito</em></li><li>has dicho — irregular participle <em>dicho</em></li><li>comí — closed time (<em>ayer</em>) → pretérito</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-commands" role="tabpanel" aria-labelledby="tab-commands" data-source="guides-next/everyday-commands.md" hidden>
+<h1 id="commands-everyday-commands-el-imperativo">Everyday Commands: El Imperativo</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> Commands tell someone to do something. A <strong>positive tú</strong> command is just the <strong>él/ella present</strong> (<em>habla, come, vive</em>), with 8 short irregulars. <strong>Negative tú</strong>, <strong>usted</strong>, and <strong>ustedes</strong> commands all use the &quot;flip the vowel&quot; form, which is the same form as the present subjunctive.</p>
+<p class="callout callout-tip">Speech tip: at the family table you'll hear <em>pasa la sal</em>, <em>siéntate</em>, <em>ven acá</em>, <em>dime</em>, <em>no te preocupes</em>. Soften commands with <em>por favor</em> or <em>¿Puedes...?</em>: <em>¿Puedes pasarme la sal, por favor?</em></p>
+<h2 id="commands-positive-tu-commands-el-ella-present-8-irregulars">Positive tú commands: él/ella present + 8 irregulars</h2>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Positive tú</th><th>Note</th></tr></thead><tbody><tr><td>hablar</td><td>habla</td><td>= él/ella present</td></tr><tr><td>comer</td><td>come</td><td>= él/ella present</td></tr><tr><td>escribir</td><td>escribe</td><td>= él/ella present</td></tr><tr><td>cerrar</td><td>cierra</td><td>stem change carries over (<em>cierra</em>)</td></tr><tr><td>pedir</td><td>pide</td><td>stem change carries over (<em>pide</em>)</td></tr></tbody></table></div>
+<h3 id="commands-the-8-short-irregulars">The 8 short irregulars</h3>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Command</th><th>Example</th></tr></thead><tbody><tr><td>venir</td><td><strong>ven</strong></td><td>Ven acá.</td></tr><tr><td>decir</td><td><strong>di</strong></td><td>Dime la verdad.</td></tr><tr><td>salir</td><td><strong>sal</strong></td><td>Sal temprano.</td></tr><tr><td>hacer</td><td><strong>haz</strong></td><td>Haz la tarea.</td></tr><tr><td>tener</td><td><strong>ten</strong></td><td>Ten cuidado.</td></tr><tr><td>ir</td><td><strong>ve</strong></td><td>Ve a la tienda.</td></tr><tr><td>poner</td><td><strong>pon</strong></td><td>Pon la mesa.</td></tr><tr><td>ser</td><td><strong>sé</strong></td><td>Sé amable.</td></tr></tbody></table></div>
+<p>Memory: these are the only 8. Everything else follows the él/ella present.</p>
+<h2 id="commands-the-flip-the-vowel-form-negative-tu-usted-ustedes">The &quot;flip the vowel&quot; form: negative tú, usted, ustedes</h2>
+<p>Formula: start from the <strong>yo present</strong>, drop the <strong>-o</strong>, and flip the vowel: <strong>-ar → e</strong>, <strong>-er/-ir → a</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>yo present</th><th>Stem</th><th>tú (negative)</th><th>usted</th><th>ustedes</th></tr></thead><tbody><tr><td>hablar</td><td>hablo</td><td>habl-</td><td>no hables</td><td>hable</td><td>hablen</td></tr><tr><td>comer</td><td>como</td><td>com-</td><td>no comas</td><td>coma</td><td>coman</td></tr><tr><td>escribir</td><td>escribo</td><td>escrib-</td><td>no escribas</td><td>escriba</td><td>escriban</td></tr><tr><td>tener</td><td>tengo</td><td>teng-</td><td>no tengas</td><td>tenga</td><td>tengan</td></tr><tr><td>hacer</td><td>hago</td><td>hag-</td><td>no hagas</td><td>haga</td><td>hagan</td></tr><tr><td>salir</td><td>salgo</td><td>salg-</td><td>no salgas</td><td>salga</td><td>salgan</td></tr><tr><td>poner</td><td>pongo</td><td>pong-</td><td>no pongas</td><td>ponga</td><td>pongan</td></tr><tr><td>decir</td><td>digo</td><td>dig-</td><td>no digas</td><td>diga</td><td>digan</td></tr><tr><td>venir</td><td>vengo</td><td>veng-</td><td>no vengas</td><td>venga</td><td>vengan</td></tr></tbody></table></div>
+<p>Rule: because the stem comes from the <strong>yo</strong> form, irregularities like <em>teng-, hag-, dig-</em> carry over automatically.</p>
+<p>Spelling changes keep the sound: buscar → busque, llegar → llegue, empezar → empiece.</p>
+<p>Verbs whose yo form doesn't end in -o have special forms: ir → <strong>vaya</strong>, ser → <strong>sea</strong>, estar → <strong>esté</strong>, dar → <strong>dé</strong>, saber → <strong>sepa</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>ir</th><th>ser</th><th>estar</th></tr></thead><tbody><tr><td>usted</td><td>vaya</td><td>sea</td><td>esté</td></tr><tr><td>ustedes</td><td>vayan</td><td>sean</td><td>estén</td></tr><tr><td>negative tú</td><td>no vayas</td><td>no seas</td><td>no estés</td></tr></tbody></table></div>
+<h2 id="commands-pronouns-with-commands">Pronouns with commands</h2>
+<div class="table-wrap"><table><thead><tr><th>Command type</th><th>Where the pronoun goes</th><th>Example</th></tr></thead><tbody><tr><td>Positive</td><td><strong>Glued to the end</strong></td><td>Di → <strong>Dime</strong>. Pasa → <strong>Pásame</strong> la sal. Siénta- + te → <strong>Siéntate</strong>.</td></tr><tr><td>Negative</td><td><strong>Before</strong> the verb</td><td><strong>No me</strong> digas. <strong>No te</strong> preocupes. <strong>No se</strong> levante.</td></tr></tbody></table></div>
+<p>Accent rule: the stress stays on the same syllable of the command after a pronoun is glued on. If that syllable is now third from the end (or earlier), add an accent: <em>pasa → pásame → pásamelo</em>, <em>di → dime</em> (two syllables, no accent needed), <em>da → dame / dámelo</em>.</p>
+<p>Two pronouns: indirect before direct, and <em>le/les</em> → <em>se</em>: <em>Pásamelo</em>, <em>Dáselo a tu abuela</em>.</p>
+<p>Reflexive <em>ustedes</em> positive commands drop the final <em>s</em> before <em>se</em>: <em>sienten + se</em> → <strong>siéntense</strong>. Reflexive <em>nosotros</em> commands drop the final <em>s</em> before <em>nos</em>: <em>sentemos + nos</em> → <strong>sentémonos</strong>.</p>
+<h2 id="commands-softening-commands">Softening commands</h2>
+<div class="table-wrap"><table><thead><tr><th>Softer option</th><th>Example</th></tr></thead><tbody><tr><td>por favor</td><td>Pásame la sal, por favor.</td></tr><tr><td>¿Puedes / ¿Podrías + infinitive?</td><td>¿Podrías cerrar la puerta?</td></tr><tr><td>¿Me + verb...?</td><td>¿Me pasas el pan?</td></tr></tbody></table></div>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="commands-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Who are you talking to? <em>tú</em>, <em>usted</em>, or <em>ustedes</em>.</li><li>Positive <em>tú</em>? Use the él/ella present, unless it's one of the 8 irregulars (<em>ven, di, sal, haz, ten, ve, pon, sé</em>).</li><li>Negative <em>tú</em>, or any <em>usted / ustedes</em> command? Use the flip-the-vowel form (yo present → drop -o → flip).</li><li>Pronouns: glue them to the end of a positive command (add an accent if needed); put them before a negative command.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="commands-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>No habla tan rápido.</del> (as a command)</td><td><strong>No hables</strong> tan rápido.</td><td>negative <em>tú</em> uses the flipped form</td></tr><tr><td><del>Vene acá.</del> / <del>Hace la tarea.</del></td><td><strong>Ven</strong> acá. / <strong>Haz</strong> la tarea.</td><td>8 short irregulars</td></tr><tr><td><del>Me di la verdad.</del></td><td><strong>Dime</strong> la verdad.</td><td>positive command: pronoun glued to the end</td></tr><tr><td><del>No digas me eso.</del></td><td><strong>No me</strong> digas eso.</td><td>negative command: pronoun before the verb</td></tr><tr><td><del>Pasame la sal.</del></td><td><strong>Pásame</strong> la sal.</td><td>accent keeps the original stress</td></tr><tr><td><del>No te preocupas.</del></td><td><strong>No te preocupes</strong>.</td><td>negative <em>tú</em> flips <em>a → e</em></td></tr><tr><td><del>Habla más despacio, señor.</del> (to an older man you call <em>usted</em>)</td><td><strong>Hable</strong> más despacio, señor.</td><td><em>usted</em> always uses the flipped form, positive or negative</td></tr></tbody></table></div>
+</div>
+<h2 id="commands-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li><em><span class="blank">____</span></em> (venir, tú) acá, por favor.</li><li><em><span class="blank">____</span></em> (hacer, tú) la tarea antes de salir.</li><li>No <em><span class="blank">____</span></em> (hablar, tú) tan rápido, por favor.</li><li><em><span class="blank">____</span></em> (pasar, usted) por aquí, señora.</li><li><em><span class="blank">____</span></em> (decir, tú) + me → <em><span class="blank">____</span></em> la verdad.</li><li>No <em><span class="blank">____</span></em> (preocuparse, tú). Todo va a salir bien.</li><li><em><span class="blank">____</span></em> (sentarse, ustedes), por favor.</li><li><em><span class="blank">____</span></em> (tener, tú) cuidado en la carretera.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="commands-clave">Clave</h2>
+<ol><li>Ven — irregular positive <em>tú</em> (<em>venir</em>)</li><li>Haz — irregular positive <em>tú</em> (<em>hacer</em>)</li><li>hables — negative <em>tú</em>: flip <em>-ar → -e</em></li><li>Pase — <em>usted</em>: flip <em>-ar → -e</em></li><li>Dime — irregular <em>di</em> + <em>me</em> glued on (two syllables, no accent)</li><li>te preocupes — negative command: pronoun before the verb; flip <em>a → e</em></li><li>Siéntense — <em>ustedes</em> flipped form <em>sienten</em> + <em>se</em>, drop the <em>s</em> → <em>siéntense</em>; accent added</li><li>Ten — irregular positive <em>tú</em> (<em>tener</em>)</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-present-subjunctive" role="tabpanel" aria-labelledby="tab-present-subjunctive" data-source="guides-next/present-subjunctive-starter.md" hidden>
+<h1 id="present-subjunctive-present-subjunctive-starter-pack">Present Subjunctive: Starter Pack</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> The subjunctive is not a time; it's a <strong>mood</strong> for what someone wants, suggests, or doubts about <strong>someone else</strong>. Formula: <strong>trigger + que + subjunctive</strong>. You already know the conjugation from commands: <strong>yo present → drop -o → flip the vowel</strong> (<em>-ar → -e</em>, <em>-er/-ir → -a</em>).</p>
+<p class="callout callout-tip">Speech tip: you'll hear it constantly in wishes and advice: <em>Espero que tengas un buen viaje</em>, <em>Ojalá que venga tu familia</em>, <em>Te recomiendo que pruebes el encebollado</em>.</p>
+<h2 id="present-subjunctive-step-1-conjugate-it-in-3-steps">Step 1: conjugate it in 3 steps</h2>
+<ol><li>Start with the <strong>yo present</strong>.</li><li>Drop the <strong>-o</strong>.</li><li>Flip the vowel: <strong>-ar verbs take -e endings</strong>; <strong>-er/-ir verbs take -a endings</strong>.</li></ol>
+<div class="table-wrap"><table><thead><tr><th></th><th>hablar (hablo)</th><th>comer (como)</th><th>vivir (vivo)</th><th>tener (tengo)</th></tr></thead><tbody><tr><td>yo</td><td>hable</td><td>coma</td><td>viva</td><td>tenga</td></tr><tr><td>tú</td><td>hables</td><td>comas</td><td>vivas</td><td>tengas</td></tr><tr><td>él / ella / usted</td><td>hable</td><td>coma</td><td>viva</td><td>tenga</td></tr><tr><td>nosotros</td><td>hablemos</td><td>comamos</td><td>vivamos</td><td>tengamos</td></tr><tr><td>ellos / ustedes</td><td>hablen</td><td>coman</td><td>vivan</td><td>tengan</td></tr></tbody></table></div>
+<p>Rule: the stem comes from the <strong>yo</strong> form, so <em>tengo → tenga</em>, <em>hago → haga</em>, <em>digo → diga</em>, <em>conozco → conozca</em>, <em>salgo → salga</em>, <em>pongo → ponga</em>, <em>vengo → venga</em>.</p>
+<p>Spelling changes keep the sound: buscar → busque, llegar → llegue, empezar → empiece.</p>
+<p>Stem-changing -ar and -er verbs keep their boot pattern (<em>quiera, puedas, piense</em>). Stem-changing -ir verbs also change nosotros: dormir → durmamos, pedir → pidamos.</p>
+<h2 id="present-subjunctive-the-6-irregular-verbs">The 6 irregular verbs</h2>
+<p>These don't follow the yo-form rule. Learn them as a list.</p>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>yo</th><th>tú</th><th>él / ella / usted</th><th>nosotros</th><th>ellos / ustedes</th></tr></thead><tbody><tr><td>dar</td><td>dé</td><td>des</td><td>dé</td><td>demos</td><td>den</td></tr><tr><td>ir</td><td>vaya</td><td>vayas</td><td>vaya</td><td>vayamos</td><td>vayan</td></tr><tr><td>ser</td><td>sea</td><td>seas</td><td>sea</td><td>seamos</td><td>sean</td></tr><tr><td>haber</td><td>haya</td><td>hayas</td><td>haya</td><td>hayamos</td><td>hayan</td></tr><tr><td>estar</td><td>esté</td><td>estés</td><td>esté</td><td>estemos</td><td>estén</td></tr><tr><td>saber</td><td>sepa</td><td>sepas</td><td>sepa</td><td>sepamos</td><td>sepan</td></tr></tbody></table></div>
+<h2 id="present-subjunctive-step-2-the-4-big-triggers">Step 2: the 4 big triggers</h2>
+<div class="table-wrap"><table><thead><tr><th>Trigger type</th><th>Common triggers</th><th>Example</th></tr></thead><tbody><tr><td>Wishes and hopes</td><td><em>quiero que, espero que, ojalá (que), deseo que</em></td><td>Espero que <strong>tengas</strong> un buen viaje. Quiero que <strong>vengas</strong> a la cena.</td></tr><tr><td>Suggestions and recommendations</td><td><em>te recomiendo que, es mejor que, es importante que, te sugiero que</em></td><td>Te recomiendo que <strong>pruebes</strong> el encebollado. Es mejor que <strong>salgamos</strong> temprano.</td></tr><tr><td>Doubt and disbelief</td><td><em>dudo que, no creo que, no pienso que, es posible que</em></td><td>No creo que <strong>llueva</strong> mañana. Dudo que <strong>sea</strong> verdad.</td></tr><tr><td>Purpose: &quot;so that&quot;</td><td><em>para que</em></td><td>Te llamo para que <strong>sepas</strong> la hora.</td></tr></tbody></table></div>
+<p>Key condition: the subjunctive needs a <strong>change of subject</strong>. Same subject → use the infinitive: *Quiero <strong>viajar<strong><em> (I want to travel) vs. *Quiero que </strong>viajes</em></strong> (I want you to travel).</p>
+<p>Opposite rule for belief: <em>creo que</em> (I believe) takes the normal indicative (<em>Creo que <strong>es</strong> verdad</em>), but <em>no creo que</em> takes the subjunctive (<em>No creo que <strong>sea</strong> verdad</em>).</p>
+<p><em>Ojalá</em> always takes the subjunctive: <em>Ojalá que <strong>haga</strong> buen tiempo.</em></p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="present-subjunctive-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is there a <em>que</em> connecting two clauses?</li><li>Is the first clause one of the 4 triggers (wish, suggestion, doubt, <em>para que</em>)?</li><li>Is the subject different in the second clause? If yes → subjunctive. If the subject is the same → infinitive, no <em>que</em>.</li><li>Conjugate: yo present → drop -o → flip the vowel, unless it's one of the 6 irregulars.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="present-subjunctive-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>Quiero que viajar.</del></td><td>Quiero que <strong>viajes</strong>.</td><td>after <em>que</em> + new subject, conjugate</td></tr><tr><td><del>Quiero que yo viajo.</del></td><td>Quiero <strong>viajar</strong>.</td><td>same subject → infinitive</td></tr><tr><td><del>Espero que tienes un buen viaje.</del></td><td>Espero que <strong>tengas</strong> un buen viaje.</td><td>wish → subjunctive; stem from <em>tengo</em></td></tr><tr><td><del>No creo que es verdad.</del></td><td>No creo que <strong>sea</strong> verdad.</td><td>doubt → subjunctive</td></tr><tr><td><del>Ojalá que viene.</del></td><td>Ojalá que <strong>venga</strong>.</td><td><em>ojalá</em> always takes the subjunctive</td></tr><tr><td><del>Te recomiendo que prueba el encebollado.</del></td><td>Te recomiendo que <strong>pruebes</strong> el encebollado.</td><td>suggestion → subjunctive</td></tr><tr><td><del>Espero que vayes.</del></td><td>Espero que <strong>vayas</strong>.</td><td><em>ir</em> is irregular: <em>vaya, vayas</em></td></tr></tbody></table></div>
+</div>
+<h2 id="present-subjunctive-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>Espero que <em><span class="blank">____</span></em> (tú / tener) un buen viaje a Ecuador.</li><li>Quiero que mi familia <em><span class="blank">____</span></em> (conocer) a tu familia.</li><li>Te recomiendo que <em><span class="blank">____</span></em> (tú / probar) el encebollado.</li><li>No creo que <em><span class="blank">____</span></em> (llover) mañana.</li><li>Te llamo para que <em><span class="blank">____</span></em> (tú / saber) la hora de la cena.</li><li>Ojalá que <em><span class="blank">____</span></em> (nosotros / poder) viajar juntos.</li><li>Es mejor que ustedes <em><span class="blank">____</span></em> (salir) temprano.</li><li>Quiero <em><span class="blank">____</span></em> (viajar) a Quito en octubre. (Same subject!)</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="present-subjunctive-clave">Clave</h2>
+<ol><li>tengas — wish; stem from <em>tengo</em></li><li>conozca — wish; <em>mi familia</em> = ella; stem from <em>conozco</em></li><li>pruebes — recommendation; stem change <em>o → ue</em></li><li>llueva — doubt (<em>no creo que</em>); stem change</li><li>sepas — <em>para que</em>; <em>saber</em> is one of the 6 irregulars</li><li>podamos — <em>ojalá</em>; <em>poder</em> stem-changes to <em>pued-</em> in the boot forms, but nosotros is <em>podamos</em></li><li>salgan — suggestion (<em>es mejor que</em>); stem from <em>salgo</em></li><li>viajar — same subject, so infinitive</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-ser-vs-estar" role="tabpanel" aria-labelledby="tab-ser-vs-estar" data-source="guides-next/ser-vs-estar-beyond-basics.md" hidden>
+<h1 id="ser-vs-estar-ser-vs-estar-beyond-the-basics">Ser vs. Estar: Beyond the Basics</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> <strong>Ser</strong> tells what something <strong>is</strong> (identity, origin, time, and where an event takes place). <strong>Estar</strong> tells how or where something <strong>is right now</strong> (location, condition, ongoing action, and the result of an action).</p>
+<p class="callout callout-tip">Speech tip: the high-payoff cases are location of events (<em>La fiesta es en mi casa</em>), results (<em>La puerta está abierta</em>), and adjectives that change meaning (<em>Estoy listo</em> = I'm ready).</p>
+<h2 id="ser-vs-estar-decision-rules">Decision rules</h2>
+<div class="table-wrap"><table><thead><tr><th>Use <strong>ser</strong></th><th>Example</th><th>Use <strong>estar</strong></th><th>Example</th></tr></thead><tbody><tr><td>Identity / definition</td><td>Soy ingeniero. Es mi novia.</td><td>Physical location</td><td>Estoy en Dallas. Quito está en Ecuador.</td></tr><tr><td>Origin / material</td><td>Soy de Texas. La mesa es de madera.</td><td>Temporary condition or mood</td><td>Estoy cansado. La sopa está fría.</td></tr><tr><td>Characteristics</td><td>Su familia es muy amable.</td><td>Ongoing action (<em>estar + -ndo</em>)</td><td>Estoy estudiando español.</td></tr><tr><td>Time, day, date</td><td>Son las ocho. Hoy es viernes.</td><td>Result of an action (past participle)</td><td>La puerta está abierta. Todo está hecho.</td></tr><tr><td>Possession / for whom</td><td>Es de mi hermana. El regalo es para ti.</td><td></td><td></td></tr><tr><td><strong>Where an event takes place</strong></td><td>La boda <strong>es</strong> en Quito. La fiesta <strong>es</strong> en mi casa.</td><td></td><td></td></tr></tbody></table></div>
+<p>Rule for events: an event &quot;is held&quot; somewhere, so it uses <strong>ser</strong>. A person or object is located somewhere, so it uses <strong>estar</strong>: <em>La fiesta <strong>es</strong> en mi casa</em>, but <em>Mi casa <strong>está</strong> en Dallas</em>.</p>
+<p>Rule for results: a past participle used as a state takes <strong>estar</strong> and agrees in gender and number: <em>La tienda está cerrada. Los platos están rotos.</em></p>
+<h2 id="ser-vs-estar-adjectives-that-change-meaning">Adjectives that change meaning</h2>
+<div class="table-wrap"><table><thead><tr><th>Adjective</th><th>With <strong>ser</strong></th><th>With <strong>estar</strong></th></tr></thead><tbody><tr><td>listo</td><td>clever</td><td>ready: <em>¿Estás listo?</em></td></tr><tr><td>aburrido</td><td>boring: <em>La película es aburrida.</em></td><td>bored: <em>Estoy aburrido.</em></td></tr><tr><td>rico</td><td>rich</td><td>delicious: <em>¡Está rico!</em></td></tr><tr><td>seguro</td><td>safe: <em>El barrio es seguro.</em></td><td>sure: <em>Estoy seguro.</em></td></tr><tr><td>verde</td><td>green (color)</td><td>unripe; inexperienced</td></tr><tr><td>malo</td><td>bad (quality or character)</td><td>sick; spoiled (food): <em>Estoy malo. La leche está mala.</em></td></tr><tr><td>vivo</td><td>clever, sharp</td><td>alive</td></tr><tr><td>cansado</td><td>tiring: <em>Es un trabajo cansado.</em></td><td>tired: <em>Estoy cansado.</em></td></tr><tr><td>bueno</td><td>good (quality, a good person)</td><td>tasty; in good health: <em>¡Está bueno!</em></td></tr><tr><td>orgulloso</td><td>proud (arrogant)</td><td>proud of something: <em>Estoy orgulloso de ti.</em></td></tr></tbody></table></div>
+<p>Pattern: with <strong>ser</strong>, the adjective is a trait. With <strong>estar</strong>, it's a current state or condition.</p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="ser-vs-estar-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Is it an event's location, time, identity, origin, material, characteristic, or possession? Use <strong>ser</strong>.</li><li>Is it a person or thing's physical location? Use <strong>estar</strong>.</li><li>Is it an ongoing action (<em>-ndo</em>) or the result of an action (participle)? Use <strong>estar</strong>.</li><li>Is it a condition or mood that can change? Use <strong>estar</strong>.</li><li>Is it one of the meaning-change adjectives? Choose by meaning: trait → <em>ser</em>, current state → <em>estar</em>.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="ser-vs-estar-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>La fiesta está en mi casa.</del></td><td>La fiesta <strong>es</strong> en mi casa.</td><td>event location → <em>ser</em></td></tr><tr><td><del>Soy listo para salir.</del></td><td><strong>Estoy listo</strong> para salir.</td><td><em>estar listo</em> = ready</td></tr><tr><td><del>La puerta es abierta.</del></td><td>La puerta <strong>está</strong> abierta.</td><td>result of an action → <em>estar</em></td></tr><tr><td><del>La sopa es rica.</del> (meaning tasty, right now)</td><td>La sopa <strong>está</strong> rica.</td><td><em>estar rico</em> = delicious</td></tr><tr><td><del>Estoy de Texas.</del></td><td><strong>Soy</strong> de Texas.</td><td>origin → <em>ser</em></td></tr><tr><td><del>Soy cansado.</del></td><td><strong>Estoy</strong> cansado.</td><td>tired is a condition → <em>estar</em></td></tr><tr><td><del>La boda está en Quito.</del></td><td>La boda <strong>es</strong> en Quito.</td><td>event location → <em>ser</em></td></tr></tbody></table></div>
+</div>
+<h2 id="ser-vs-estar-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>La boda de Pablo <em><span class="blank">____</span></em> en Quito en octubre.</li><li>¿<em><span class="blank">____</span></em> (tú) listo para salir?</li><li>La puerta <em><span class="blank">____</span></em> abierta.</li><li>Mi novia <em><span class="blank">____</span></em> muy lista; habla tres idiomas.</li><li>¡Este encebollado <em><span class="blank">____</span></em> rico!</li><li>Hoy <em><span class="blank">____</span></em> viernes y <em><span class="blank">____</span></em> las ocho.</li><li>Nosotros <em><span class="blank">____</span></em> estudiando español.</li><li>La leche <em><span class="blank">____</span></em> mala; no la tomes.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="ser-vs-estar-clave">Clave</h2>
+<ol><li>es — event location → <em>ser</em></li><li>Estás — <em>estar listo</em> = ready</li><li>está — result of an action → <em>estar</em></li><li>es — <em>ser lista</em> = clever (trait)</li><li>está — <em>estar rico</em> = delicious</li><li>es, son — day and time → <em>ser</em></li><li>estamos — ongoing action → <em>estar + -ndo</em></li><li>está — <em>estar mala</em> = spoiled</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-reflexives-se" role="tabpanel" aria-labelledby="tab-reflexives-se" data-source="guides-next/reflexive-verbs-everyday-se.md" hidden>
+<h1 id="reflexives-se-reflexive-verbs-everyday-se">Reflexive Verbs &amp; Everyday Se</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> A reflexive verb has a pronoun that matches the subject (<em>me, te, se, nos, se</em>) because the action comes back to the doer: <em>me levanto</em> = I get myself up. The same little <strong>se</strong> also does three other everyday jobs: unplanned events (<em>se me olvidó</em>), general statements (<em>se dice</em>), and &quot;each other&quot; (<em>nos vemos</em>).</p>
+<p class="callout callout-tip">Speech tip: <em>se</em> is one of the most common words in spoken Spanish. Learn the chunks: <em>¿Cómo se dice...?</em>, <em>Se me olvidó</em>, <em>Nos vemos mañana</em>, <em>Me llevo bien con su familia</em>.</p>
+<h2 id="reflexives-se-reflexive-pronouns">Reflexive pronouns</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Pronoun</th><th>levantarse</th></tr></thead><tbody><tr><td>yo</td><td>me</td><td>me levanto</td></tr><tr><td>tú</td><td>te</td><td>te levantas</td></tr><tr><td>él / ella / usted</td><td>se</td><td>se levanta</td></tr><tr><td>nosotros</td><td>nos</td><td>nos levantamos</td></tr><tr><td>ellos / ustedes</td><td>se</td><td>se levantan</td></tr></tbody></table></div>
+<p>Placement: same as object pronouns. Before a conjugated verb (<em>me levanto</em>), or glued to an infinitive or gerundio (<em>voy a levantar<strong>me<strong><em> = </em></strong>me</strong> voy a levantar</em>).</p>
+<h2 id="reflexives-se-daily-and-emotional-reflexives">Daily and emotional reflexives</h2>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>levantarse</td><td>to get up</td><td>Me levanto a las seis.</td></tr><tr><td>acostarse</td><td>to go to bed</td><td>Nos acostamos tarde.</td></tr><tr><td>ducharse</td><td>to shower</td><td>Se ducha por la mañana.</td></tr><tr><td>sentirse</td><td>to feel</td><td>Me siento bien.</td></tr><tr><td>ponerse + adjective</td><td>to become (a mood)</td><td>Se puso feliz.</td></tr><tr><td>quedarse</td><td>to stay</td><td>Nos quedamos en casa.</td></tr><tr><td>irse</td><td>to leave</td><td>Me voy. ¡Ya nos vamos!</td></tr></tbody></table></div>
+<h2 id="reflexives-se-meaning-changes-without-se-vs-with-se">Meaning changes: without se vs. with se</h2>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Without se</th><th>With se</th></tr></thead><tbody><tr><td>ir / irse</td><td>ir = to go (to a place): <em>Voy al mercado.</em></td><td>irse = to leave: <em>Me voy a las ocho.</em></td></tr><tr><td>quedar / quedarse</td><td>quedar = to meet up, be located, fit, have left: <em>¿Quedamos a las siete?</em></td><td>quedarse = to stay: <em>Me quedo en casa.</em></td></tr><tr><td>llevar / llevarse</td><td>llevar = to carry, wear, take: <em>Llevo una chaqueta.</em></td><td>llevarse bien/mal = to get along: <em>Me llevo bien con su hermano.</em></td></tr><tr><td>poner / ponerse</td><td>poner = to put: <em>Pongo la mesa.</em></td><td>ponerse = to put on (clothes); to become: <em>Me pongo la chaqueta. Se puso triste.</em></td></tr><tr><td>dormir / dormirse</td><td>dormir = to sleep: <em>Duermo ocho horas.</em></td><td>dormirse = to fall asleep: <em>Me dormí en el sofá.</em></td></tr><tr><td>dar / darse cuenta</td><td>dar = to give</td><td>darse cuenta (de) = to realize: <em>Me di cuenta de que era tarde.</em></td></tr></tbody></table></div>
+<h2 id="reflexives-se-accidental-unplanned-se">Accidental / unplanned se</h2>
+<p>Pattern: <strong>se + indirect pronoun + verb</strong>. The verb agrees with the <strong>thing</strong>. It says &quot;it happened to me&quot;, not &quot;I did it&quot;.</p>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Example</th><th>English</th></tr></thead><tbody><tr><td>se + me/te/le/nos/les + olvidar</td><td>Se me olvidó la tarea. Se me olvidaron las llaves.</td><td>I forgot the homework / the keys.</td></tr><tr><td>se + pronoun + caer</td><td>Se me cayó el vaso.</td><td>I dropped the glass.</td></tr><tr><td>se + pronoun + romper</td><td>Se nos rompió el carro.</td><td>The car broke down on us.</td></tr><tr><td>se + pronoun + perder</td><td>Se le perdieron los documentos.</td><td>He lost the documents.</td></tr><tr><td>se + pronoun + quedar</td><td>Se me quedó el celular en casa.</td><td>I left my phone at home.</td></tr></tbody></table></div>
+<h2 id="reflexives-se-impersonal-general-se">Impersonal / general se</h2>
+<p>Pattern: <strong>se + verb (3rd person)</strong>. English &quot;one / you / they / people&quot;.</p>
+<ul><li>¿Cómo <strong>se dice</strong> &quot;groceries&quot; en español?</li><li>Aquí <strong>se come</strong> bien.</li><li><strong>Se habla</strong> español.</li><li>No <strong>se puede</strong> fumar aquí.</li></ul>
+<p>Agreement: plural thing → plural verb: <em>Se venden casas. Aquí se hablan dos idiomas.</em></p>
+<h2 id="reflexives-se-reciprocal-se-each-other">Reciprocal se: &quot;each other&quot;</h2>
+<p>Use <em>nos, se</em> (plural subjects) for actions done to each other.</p>
+<ul><li><strong>Nos vemos</strong> mañana. (See you tomorrow.)</li><li>Mis padres <strong>se conocieron</strong> en Quito.</li><li>Ariana y yo <strong>nos llamamos</strong> todos los días.</li><li><strong>Se abrazaron</strong> en el aeropuerto.</li></ul>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="reflexives-se-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Does the action come back to the subject (myself, yourself)? → reflexive pronoun matching the subject.</li><li>Is it &quot;each other&quot; with a plural subject? → reciprocal <em>nos / se</em>.</li><li>Is it an accident or something unplanned that happened to someone? → <em>se + indirect pronoun + verb</em>, verb agrees with the thing.</li><li>Is it a general statement (&quot;one&quot;, &quot;you&quot;, &quot;people&quot;, signs)? → impersonal <em>se</em> + 3rd person verb.</li><li>Check the meaning-change pairs: adding <em>se</em> can change the meaning (<em>ir</em> vs. <em>irse</em>).</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="reflexives-se-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>Yo levanto a las seis.</del></td><td><strong>Me levanto</strong> a las seis.</td><td>getting yourself up is reflexive</td></tr><tr><td><del>Olvidé la tarea.</del> (sounds like you forgot on purpose)</td><td><strong>Se me olvidó</strong> la tarea.</td><td>the accidental <em>se</em> pattern is the natural way to say &quot;I forgot&quot; (<em>Me olvidé de la tarea</em> also works)</td></tr><tr><td><del>Se me olvidó las llaves.</del></td><td>Se me <strong>olvidaron</strong> las llaves.</td><td>the verb agrees with the thing (plural)</td></tr><tr><td><del>¿Cómo dice &quot;please&quot;?</del></td><td>¿Cómo <strong>se dice</strong> &quot;please&quot;?</td><td>general &quot;how do you say&quot; → impersonal <em>se</em></td></tr><tr><td><del>Voy, ¡hasta luego!</del> (leaving)</td><td><strong>Me voy</strong>, ¡hasta luego!</td><td><em>irse</em> = to leave</td></tr><tr><td><del>Llevo bien con su familia.</del></td><td>Me <strong>llevo bien</strong> con su familia.</td><td><em>llevarse bien</em> = to get along</td></tr><tr><td><del>Me di cuenta que...</del></td><td>Me di cuenta <strong>de</strong> que...</td><td><em>darse cuenta</em> takes <em>de</em></td></tr></tbody></table></div>
+</div>
+<h2 id="reflexives-se-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>Todos los días yo <em><span class="blank">____</span></em> (levantarse) a las seis.</li><li>¡Ya <em><span class="blank">____</span></em> (nosotros / irse)! Nos vemos mañana.</li><li><em><span class="blank">____</span></em> (yo) llevo muy bien con la familia de mi novia.</li><li><em><span class="blank">____</span></em> olvidó la tarea. (I forgot)</li><li><em><span class="blank">____</span></em> cayeron las llaves. (I dropped)</li><li>¿Cómo <em><span class="blank">____</span></em> dice &quot;wedding&quot; en español?</li><li>Cuando vi el regalo, <em><span class="blank">____</span></em> (ella / ponerse) muy feliz.</li><li>No <em><span class="blank">____</span></em> (yo / darse cuenta) <em><span class="blank">____</span></em> que era tan tarde.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="reflexives-se-clave">Clave</h2>
+<ol><li>me levanto — reflexive, daily routine</li><li>nos vamos — <em>irse</em> = to leave</li><li>Me — <em>llevarse bien</em> = to get along</li><li>Se me — accidental <em>se</em>; <em>la tarea</em> singular → <em>olvidó</em></li><li>Se me — accidental <em>se</em>; <em>las llaves</em> plural → <em>cayeron</em></li><li>se — impersonal <em>se</em></li><li>se puso — <em>ponerse</em> + adjective = to become</li><li>me di cuenta, de — <em>darse cuenta de</em></li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-verb-pairs" role="tabpanel" aria-labelledby="tab-verb-pairs" data-source="guides-next/high-frequency-verb-pairs.md" hidden>
+<h1 id="verb-pairs-high-frequency-verb-pairs">High-Frequency Verb Pairs</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> Some English verbs split into two Spanish verbs. Pick by the <strong>job</strong> the verb does, not by the English word: facts vs. familiarity, asking for vs. asking a question, returning yourself vs. returning a thing, taking away vs. bringing here.</p>
+<p class="callout callout-tip">Speech tip: these pairs come up in almost every family conversation: <em>¿Conoces Quito?</em>, <em>¿Me pides un café?</em>, <em>Te traje algo</em>, <em>¿Quedamos a las siete?</em></p>
+<h2 id="verb-pairs-saber-vs-conocer">Saber vs. conocer</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>saber</th><th>conocer</th></tr></thead><tbody><tr><td>Job</td><td>facts, information, skills (<em>saber + infinitive</em> = know how to)</td><td>familiarity with people, places, things</td></tr><tr><td>Example</td><td>Sé que la boda es en octubre. Sé cocinar.</td><td>Conozco a tu primo. Conozco Quito.</td></tr></tbody></table></div>
+<p>Rule: <em>conocer</em> + a person takes the personal <strong>a</strong>: <em>Conozco <strong>a</strong> su madre.</em></p>
+<p>Pretérito meaning shift:</p>
+<div class="table-wrap"><table><thead><tr><th>Verb</th><th>Pretérito meaning</th><th>Example</th></tr></thead><tbody><tr><td>saber</td><td>found out</td><td>Supe la noticia ayer.</td></tr><tr><td>conocer</td><td>met (for the first time)</td><td>Conocí a su hermano el año pasado.</td></tr></tbody></table></div>
+<h2 id="verb-pairs-pedir-vs-preguntar">Pedir vs. preguntar</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>pedir</th><th>preguntar</th></tr></thead><tbody><tr><td>Job</td><td>ask for something / order</td><td>ask a question</td></tr><tr><td>Example</td><td>Pedí la cuenta. ¿Me pides un café?</td><td>Le pregunté a su padre dónde estaba el hotel.</td></tr></tbody></table></div>
+<h2 id="verb-pairs-volver-vs-devolver">Volver vs. devolver</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>volver</th><th>devolver</th></tr></thead><tbody><tr><td>Job</td><td>return yourself (come/go back)</td><td>return an object</td></tr><tr><td>Example</td><td>Vuelvo a casa a las seis.</td><td>Tengo que devolver el libro.</td></tr></tbody></table></div>
+<p>Both stem-change <em>o → ue</em>: <em>vuelvo, devuelvo</em>. <em>Volver a + infinitive</em> = to do again: <em>Volví a llamar.</em></p>
+<h2 id="verb-pairs-llevar-vs-traer">Llevar vs. traer</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>llevar</th><th>traer</th></tr></thead><tbody><tr><td>Job</td><td>take (away from here) / carry / wear</td><td>bring (toward here)</td></tr><tr><td>Example</td><td>Llevo el postre a la fiesta.</td><td>¿Me traes un vaso de agua? Te traje un regalo.</td></tr></tbody></table></div>
+<p>Rule: direction decides. Away from the speaker → <em>llevar</em>. Toward the speaker or the place being talked about → <em>traer</em>.</p>
+<h2 id="verb-pairs-quedar-vs-quedarse">Quedar vs. quedarse</h2>
+<div class="table-wrap"><table><thead><tr><th>Form</th><th>Job</th><th>Example</th></tr></thead><tbody><tr><td>quedar</td><td>agree to meet</td><td>¿Quedamos el sábado?</td></tr><tr><td>quedar</td><td>be located</td><td>¿Dónde queda el hotel?</td></tr><tr><td>quedar</td><td>fit / suit</td><td>Esa camisa te queda bien.</td></tr><tr><td>quedar</td><td>have left</td><td>Me quedan diez dólares.</td></tr><tr><td>quedarse</td><td>stay</td><td>Nos quedamos en casa.</td></tr></tbody></table></div>
+<h2 id="verb-pairs-tocar-vs-jugar">Tocar vs. jugar</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>tocar</th><th>jugar</th></tr></thead><tbody><tr><td>Job</td><td>play an instrument; touch; be someone's turn</td><td>play a sport or game</td></tr><tr><td>Example</td><td>Toco la guitarra. Te toca a ti.</td><td>Juego fútbol los domingos.</td></tr></tbody></table></div>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="verb-pairs-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>&quot;Know&quot;: a fact or skill → <em>saber</em>. A person, place, or thing you're familiar with → <em>conocer</em>.</li><li>&quot;Ask&quot;: for a thing → <em>pedir</em>. A question → <em>preguntar</em>.</li><li>&quot;Return&quot;: yourself → <em>volver</em>. An object → <em>devolver</em>.</li><li>&quot;Take/bring&quot;: away → <em>llevar</em>. Here → <em>traer</em>.</li><li>&quot;Stay&quot; → <em>quedarse</em>. &quot;Meet up / fit / be located / have left&quot; → <em>quedar</em>.</li><li>&quot;Play&quot;: instrument → <em>tocar</em>. Sport or game → <em>jugar</em>.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="verb-pairs-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>Sé a tu hermano.</del></td><td><strong>Conozco a</strong> tu hermano.</td><td>people → <em>conocer</em></td></tr><tr><td><del>Conozco cocinar.</del></td><td><strong>Sé</strong> cocinar.</td><td>skill → <em>saber + infinitive</em></td></tr><tr><td><del>Te pregunto un favor.</del></td><td>Te <strong>pido</strong> un favor.</td><td>ask for a thing → <em>pedir</em></td></tr><tr><td><del>Voy a volver el libro.</del></td><td>Voy a <strong>devolver</strong> el libro.</td><td>return an object → <em>devolver</em></td></tr><tr><td><del>¿Me llevas un vaso de agua?</del> (you're in the kitchen)</td><td>¿Me <strong>traes</strong> un vaso de agua?</td><td>toward the speaker → <em>traer</em></td></tr><tr><td><del>Quedo en casa hoy.</del></td><td>Me <strong>quedo</strong> en casa hoy.</td><td>stay → <em>quedarse</em></td></tr><tr><td><del>Juego la guitarra.</del></td><td><strong>Toco</strong> la guitarra.</td><td>instrument → <em>tocar</em></td></tr></tbody></table></div>
+</div>
+<h2 id="verb-pairs-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>¿<em><span class="blank">____</span></em> (tú) a la familia de Ariana?</li><li>Yo no <em><span class="blank">____</span></em> cocinar muy bien, pero estoy aprendiendo.</li><li><em><span class="blank">____</span></em> (yo) la cuenta después de la cena. (asked for)</li><li>Le <em><span class="blank">____</span></em> (yo) a su padre cómo llegar al hotel. (asked a question)</li><li>Tengo que <em><span class="blank">____</span></em> estos zapatos a la tienda. (return)</li><li>¿Me <em><span class="blank">____</span></em> un café, por favor? (bring here)</li><li>Hoy estoy cansado; me <em><span class="blank">____</span></em> en casa.</li><li>Mi sobrino <em><span class="blank">____</span></em> la guitarra y también <em><span class="blank">____</span></em> fútbol.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="verb-pairs-clave">Clave</h2>
+<ol><li>Conoces — familiarity with people → <em>conocer</em></li><li>sé — skill → <em>saber + infinitive</em></li><li>Pedí — ask for a thing → <em>pedir</em></li><li>pregunté — ask a question → <em>preguntar</em></li><li>devolver — return an object → <em>devolver</em></li><li>traes — toward the speaker → <em>traer</em></li><li>quedo — stay → <em>quedarse</em></li><li>toca, juega — instrument → <em>tocar</em>; sport → <em>jugar</em></li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-comparatives-connectors" role="tabpanel" aria-labelledby="tab-comparatives-connectors" data-source="guides-next/comparatives-superlatives-connectors.md" hidden>
+<h1 id="comparatives-connectors-comparatives-superlatives-connectors">Comparatives, Superlatives &amp; Connectors</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> Comparisons follow one split: <strong>que</strong> before a comparison (<em>más alto que</em>), <strong>de</strong> before a number (<em>más de diez</em>). Equality uses <strong>tan</strong> before adjectives/adverbs and <strong>tanto</strong> before nouns. Connectors are glue words grouped by job: contrast, cause/result, and sequence.</p>
+<p class="callout callout-tip">Speech tip: connectors make you sound fluent fast: <em>Me gusta Quito, pero hace frío. Por eso llevo chaqueta. Sin embargo, la comida es increíble.</em></p>
+<h2 id="comparatives-connectors-comparatives">Comparatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Rule</th><th>Example</th></tr></thead><tbody><tr><td>más + adj/adv/noun + <strong>que</strong></td><td>more ... than</td><td>Quito está más alto que Dallas.</td></tr><tr><td>menos + adj/adv/noun + <strong>que</strong></td><td>less ... than</td><td>Hoy hace menos frío que ayer.</td></tr><tr><td>más / menos + <strong>de</strong> + number</td><td>more/less than a number</td><td>Hay más de diez personas. Tengo menos de veinte dólares.</td></tr><tr><td>tan + adj/adv + <strong>como</strong></td><td>as ... as</td><td>Mi hermano es tan alto como yo.</td></tr><tr><td>tanto/a/os/as + noun + <strong>como</strong></td><td>as much/many ... as</td><td>Tengo tantas preguntas como tú.</td></tr><tr><td>tanto como</td><td>as much as (no noun)</td><td>Trabajo tanto como tú.</td></tr></tbody></table></div>
+<p>Agreement: <em>tanto</em> agrees with the noun: <em>tanto café, tanta comida, tantos libros, tantas preguntas</em>. <em>Tan</em> never changes.</p>
+<p>Exception: after a negative, <em>más que</em> + number is also common (<em>No tengo más que diez dólares</em> = I only have ten dollars). For plain &quot;more than a number&quot;, use <strong>de</strong>.</p>
+<h2 id="comparatives-connectors-the-4-irregular-comparatives">The 4 irregular comparatives</h2>
+<div class="table-wrap"><table><thead><tr><th>Adjective</th><th>Comparative</th><th>Example</th></tr></thead><tbody><tr><td>bueno</td><td><strong>mejor</strong></td><td>Esta sopa es mejor que la otra.</td></tr><tr><td>malo</td><td><strong>peor</strong></td><td>El tráfico hoy es peor.</td></tr><tr><td>grande (age)</td><td><strong>mayor</strong></td><td>Mi hermana es mayor que yo.</td></tr><tr><td>pequeño (age)</td><td><strong>menor</strong></td><td>Mi primo es menor que yo.</td></tr></tbody></table></div>
+<p>Rule: don't say <del>más mejor</del> for &quot;better&quot;. Use <em>mejor</em>. <em>Más grande / más pequeño</em> are fine for size; <em>mayor / menor</em> are mainly for age.</p>
+<h2 id="comparatives-connectors-superlatives">Superlatives</h2>
+<p>Pattern: <strong>el / la / los / las + (noun) + más / menos + adjective (+ de)</strong></p>
+<ul><li>Es <strong>el</strong> restaurante <strong>más</strong> rico <strong>de</strong> la ciudad.</li><li>Es <strong>la</strong> mejor opción.</li><li>Son <strong>los</strong> días más felices.</li></ul>
+<p>Rule: &quot;in&quot; after a superlative is <strong>de</strong>: <em>la montaña más alta <strong>del</strong> mundo</em>.</p>
+<h2 id="comparatives-connectors-connectors-by-job">Connectors by job</h2>
+<div class="table-wrap"><table><thead><tr><th>Job</th><th>Connector</th><th>Meaning</th><th>Example</th></tr></thead><tbody><tr><td>Contrast</td><td>pero</td><td>but</td><td>Quiero ir, pero estoy cansado.</td></tr><tr><td>Contrast</td><td>aunque</td><td>although / even though</td><td>Aunque llueve, vamos a salir.</td></tr><tr><td>Contrast</td><td>sin embargo</td><td>however</td><td>Es caro; sin embargo, vale la pena.</td></tr><tr><td>Contrast</td><td>en cambio</td><td>on the other hand</td><td>A mí me gusta el café; en cambio, a ella le gusta el té.</td></tr><tr><td>Cause / result</td><td>porque</td><td>because</td><td>Estudio español porque quiero hablar con su familia.</td></tr><tr><td>Cause / result</td><td>por eso</td><td>that's why</td><td>Llovía; por eso nos quedamos en casa.</td></tr><tr><td>Cause / result</td><td>así que</td><td>so</td><td>Tengo hambre, así que voy a cocinar.</td></tr><tr><td>Cause / result</td><td>ya que</td><td>since / given that</td><td>Ya que estás aquí, vamos a comer.</td></tr><tr><td>Sequence / clarifying</td><td>mientras</td><td>while</td><td>Mientras cocinas, pongo la mesa.</td></tr><tr><td>Sequence / clarifying</td><td>o sea</td><td>I mean / that is</td><td>Llego a las ocho, o sea, después de la cena.</td></tr><tr><td>Sequence / clarifying</td><td>además</td><td>besides / also</td><td>Además, quiero visitar la costa.</td></tr><tr><td>Sequence</td><td>primero, luego, después, finalmente</td><td>first, then, after, finally</td><td>Primero comemos, luego caminamos.</td></tr></tbody></table></div>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="comparatives-connectors-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>Comparing two things with an adjective, adverb, or noun? Use <em>más/menos ... <strong>que</strong></em>.</li><li>Is the comparison before a number? Use <em>más/menos <strong>de</strong></em> + number.</li><li>&quot;As ... as&quot;: adjective/adverb → <em>tan ... como</em>; noun → <em>tanto/a/os/as ... como</em>.</li><li>Better / worse / older / younger → <em>mejor, peor, mayor, menor</em>.</li><li>&quot;The most...&quot; → <em>el/la/los/las más ... de</em>.</li><li>Pick a connector by job: contrast, cause/result, or sequence.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="comparatives-connectors-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>más alto de mi hermano</del></td><td>más alto <strong>que</strong> mi hermano</td><td>comparison → <em>que</em></td></tr><tr><td><del>más que diez personas</del></td><td>más <strong>de</strong> diez personas</td><td>before a number → <em>de</em></td></tr><tr><td><del>tan libros como</del></td><td><strong>tantos</strong> libros como</td><td>noun → <em>tanto</em> agrees</td></tr><tr><td><del>tanto alto como</del></td><td><strong>tan</strong> alto como</td><td>adjective → <em>tan</em></td></tr><tr><td><del>más mejor</del></td><td><strong>mejor</strong></td><td>irregular; no <em>más</em></td></tr><tr><td><del>la montaña más alta en el mundo</del></td><td>la montaña más alta <strong>del</strong> mundo</td><td>superlative &quot;in&quot; → <em>de</em></td></tr><tr><td><del>Porque llovía, por eso nos quedamos.</del></td><td>Llovía; <strong>por eso</strong> nos quedamos. / Nos quedamos <strong>porque</strong> llovía.</td><td>don't stack both: <em>porque</em> introduces the cause, <em>por eso</em> introduces the result</td></tr></tbody></table></div>
+</div>
+<h2 id="comparatives-connectors-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>Quito está más alto <em><span class="blank">____</span></em> Dallas.</li><li>En la fiesta había más <em><span class="blank">____</span></em> cincuenta personas.</li><li>Mi hermano es <em><span class="blank">____</span></em> alto como yo.</li><li>Tengo <em><span class="blank">____</span></em> preguntas como tú.</li><li>Esta sopa es <em><span class="blank">____</span></em> (better) que la otra.</li><li>Mi hermana es <em><span class="blank">____</span></em> (older) que yo.</li><li>Es el restaurante más rico <em><span class="blank">____</span></em> la ciudad.</li><li>Llovía; <em><span class="blank">____</span></em> <em><span class="blank">____</span></em> nos quedamos en casa. (that's why)</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="comparatives-connectors-clave">Clave</h2>
+<ol><li>que — comparison between two things → <em>que</em></li><li>de — before a number → <em>de</em></li><li>tan — adjective → <em>tan ... como</em></li><li>tantas — noun (<em>preguntas</em>, feminine plural) → <em>tantas</em></li><li>mejor — irregular comparative of <em>bueno</em></li><li>mayor — irregular comparative for age</li><li>de — superlative &quot;in&quot; → <em>de</em></li><li>por eso — result connector</li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
+
+<article class="guide" id="guide-past-perfect-si" role="tabpanel" aria-labelledby="tab-past-perfect-si" data-source="guides-next/past-perfect-si-clauses.md" hidden>
+<h1 id="past-perfect-si-past-perfect-si-clauses">Past Perfect &amp; Si Clauses</h1>
+<p class="callout callout-core"><strong>Core idea:</strong> The past perfect = &quot;had done&quot;: <strong>había + past participle</strong>, using the same participles as the present perfect. <em>Si</em> clauses come in two conversational formulas: <strong>real/likely</strong> (<em>Si + present → present / ir a / command / future</em>) and <strong>hypothetical</strong> (<em>Si + imperfecto de subjuntivo → conditional</em>).</p>
+<p class="callout callout-tip">Speech tip: hypotheticals are how you talk about dreams and polite wishes: <em>Si tuviera más tiempo, viajaría más. Si pudiera, iría a Ecuador mañana.</em></p>
+<h2 id="past-perfect-si-past-perfect-habia-participle">Past perfect: había + participle</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>haber (imperfecto)</th><th>Example</th></tr></thead><tbody><tr><td>yo</td><td>había</td><td>había comido</td></tr><tr><td>tú</td><td>habías</td><td>habías comido</td></tr><tr><td>él / ella / usted</td><td>había</td><td>había comido</td></tr><tr><td>nosotros</td><td>habíamos</td><td>habíamos comido</td></tr><tr><td>ellos / ustedes</td><td>habían</td><td>habían comido</td></tr></tbody></table></div>
+<p>Rule: the participles are exactly the ones from the present perfect: regular <em>-ado/-ido</em>, plus <em>hecho, dicho, visto, puesto, vuelto, escrito, abierto, roto, muerto, cubierto, resuelto</em>.</p>
+<p>Use: an action that happened <strong>before another past action</strong>. Signal words: <em>ya, todavía no, nunca, antes</em>.</p>
+<ul><li>Cuando llegué, ellos <strong>ya habían cenado</strong>. (When I arrived, they had already eaten.)</li><li>Nunca <strong>había probado</strong> el cuy antes de ese viaje.</li><li>Todavía no <strong>habíamos visto</strong> la película.</li></ul>
+<p>Pronouns go before <em>había</em>: <strong><em>Lo</strong> había visto.</em></p>
+<h2 id="past-perfect-si-si-clauses-two-formulas">Si clauses: two formulas</h2>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Si clause</th><th>Result clause</th><th>Example</th></tr></thead><tbody><tr><td>Real / likely</td><td>Si + <strong>present</strong></td><td>present, <em>ir a</em> + infinitive, command, or simple future</td><td>Si tengo tiempo, voy al gimnasio. Si llueve, vamos a quedarnos en casa.</td></tr><tr><td>Hypothetical / unlikely</td><td>Si + <strong>imperfecto de subjuntivo</strong> (-ra)</td><td><strong>conditional</strong></td><td>Si tuviera más tiempo, viajaría más.</td></tr></tbody></table></div>
+<p>Rule: <strong>never</strong> put the conditional or the future right after <em>si</em> in these patterns. The <em>si</em> clause takes present (real) or the -ra form (hypothetical).</p>
+<p>The two halves can switch order: <em>Viajaría más si tuviera más tiempo.</em></p>
+<h2 id="past-perfect-si-imperfecto-de-subjuntivo-the-ra-form">Imperfecto de subjuntivo: the -ra form</h2>
+<p>Shortcut: take the <strong>ellos pretérito</strong>, drop <strong>-ron</strong>, add <strong>-ra, -ras, -ra, -ramos, -ran</strong>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>hablar (hablaron)</th><th>tener (tuvieron)</th><th>poder (pudieron)</th><th>ir / ser (fueron)</th></tr></thead><tbody><tr><td>yo</td><td>hablara</td><td>tuviera</td><td>pudiera</td><td>fuera</td></tr><tr><td>tú</td><td>hablaras</td><td>tuvieras</td><td>pudieras</td><td>fueras</td></tr><tr><td>él / ella / usted</td><td>hablara</td><td>tuviera</td><td>pudiera</td><td>fuera</td></tr><tr><td>nosotros</td><td>habláramos</td><td>tuviéramos</td><td>pudiéramos</td><td>fuéramos</td></tr><tr><td>ellos / ustedes</td><td>hablaran</td><td>tuvieran</td><td>pudieran</td><td>fueran</td></tr></tbody></table></div>
+<p>Rule: because it comes from the pretérito, irregular pretérito stems carry over: <em>tuvieron → tuviera</em>, <em>hicieron → hiciera</em>, <em>dijeron → dijera</em>, <em>estuvieron → estuviera</em>.</p>
+<p>Nosotros always has an accent: <em>habláramos, tuviéramos</em>.</p>
+<p>Useful chunks: <em>Si yo fuera tú...</em> (If I were you...), <em>Si pudiera...</em> (If I could...).</p>
+<div class="section section-rule">
+<h2 data-toc="Decision flow" id="past-perfect-si-decision-flow"><span class="section-label">Rules</span>Decision flow</h2>
+<ol><li>&quot;Had done&quot; before another past moment? → <em>había</em> + participle.</li><li><em>Si</em> sentence: is the condition real or likely? → <em>Si</em> + present, then present / <em>ir a</em> / command / future.</li><li>Is the condition hypothetical, unlikely, or imaginary? → <em>Si</em> + -ra form, then conditional.</li><li>Check: no conditional and no future directly after <em>si</em>.</li></ol>
+</div>
+<div class="section section-trap">
+<h2 data-toc="Common traps" id="past-perfect-si-common-traps"><span class="section-label">Watch out</span>Common traps</h2>
+<div class="table-wrap"><table><thead><tr><th>Wrong</th><th>Right</th><th>Why</th></tr></thead><tbody><tr><td><del>Cuando llegué, ellos ya han cenado.</del></td><td>Cuando llegué, ellos ya <strong>habían</strong> cenado.</td><td>earlier past → past perfect</td></tr><tr><td><del>había hacido</del></td><td>había <strong>hecho</strong></td><td>irregular participle</td></tr><tr><td><del>Si tendría tiempo, viajaría.</del></td><td>Si <strong>tuviera</strong> tiempo, viajaría.</td><td>no conditional after <em>si</em></td></tr><tr><td><del>Si tendré tiempo, iré.</del></td><td>Si <strong>tengo</strong> tiempo, iré.</td><td>no future after <em>si</em></td></tr><tr><td><del>Si tendría más dinero, compraría una casa.</del></td><td>Si <strong>tuviera</strong> más dinero, compraría una casa.</td><td>hypothetical → -ra form</td></tr><tr><td><del>Si yo sería tú...</del></td><td>Si yo <strong>fuera</strong> tú...</td><td><em>ser</em> → <em>fuera</em></td></tr><tr><td><del>habiamos</del></td><td>hab<strong>ía</strong>mos</td><td>accent on the <em>í</em></td></tr></tbody></table></div>
+</div>
+<h2 id="past-perfect-si-mini-practice">Mini Practice</h2>
+<p>Answers are in the <em>Clave</em> at the bottom.</p>
+<ol><li>Cuando llegué a la fiesta, mis amigos ya <em><span class="blank">____</span></em> (irse).</li><li>Nunca <em><span class="blank">____</span></em> (yo / probar) el cuy antes de ese viaje.</li><li>Si <em><span class="blank">____</span></em> (tener, yo) tiempo mañana, te llamo.</li><li>Si <em><span class="blank">____</span></em> (tener, yo) más tiempo, viajaría más.</li><li>Si <em><span class="blank">____</span></em> (poder, yo), iría a Ecuador mañana.</li><li>Si llueve, <em><span class="blank">____</span></em> (nosotros / quedarse) en casa. (use <em>ir a</em>)</li><li>Si yo <em><span class="blank">____</span></em> (ser) tú, hablaría con ella.</li><li>Todavía no <em><span class="blank">____</span></em> (nosotros / ver) esa película cuando salió la segunda.</li></ol>
+<details class="answer-key"><summary>Show Answer Key (Clave)</summary><div class="answer-body">
+<h2 data-toc="Clave" id="past-perfect-si-clave">Clave</h2>
+<ol><li>se habían ido — earlier past; pronoun before <em>habían</em></li><li>había probado — &quot;had never tried&quot;</li><li>tengo — real/likely → <em>si</em> + present</li><li>tuviera — hypothetical → -ra form; <em>tuvieron → tuviera</em></li><li>pudiera — hypothetical → -ra form; <em>pudieron → pudiera</em></li><li>vamos a quedarnos / nos vamos a quedar — real → result with <em>ir a</em></li><li>fuera — <em>si yo fuera tú</em>; <em>fueron → fuera</em></li><li>habíamos visto — earlier past; nosotros <em>habíamos</em></li></ol>
+</div></details>
+<div class="key-controls"><button class="btn" type="button" data-keys="show">Show all answer keys</button><button class="btn" type="button" data-keys="hide">Hide answer keys</button></div>
+</article>
   </main>
 </div>
 <p class="footer-note">Saved offline from Google Drive &rsaquo; Spanish &rsaquo; Study Guides on December 20, 2026. Answer keys are hidden until you tap &ldquo;Show Answer Key&rdquo;.</p>
@@ -617,7 +1192,7 @@ mark.current { outline: 2px solid var(--accent); }
       acceptNode: function (node) {
         if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         var p = node.parentNode;
-        if (p && (p.closest("summary") || p.closest(".section-label"))) return NodeFilter.FILTER_REJECT;
+        if (p && (p.closest("summary") || p.closest(".section-label") || p.closest(".fc-row-actions"))) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -779,6 +1354,34 @@ mark.current { outline: 2px solid var(--accent); }
     });
   });
 
+  /* ---------- Quick-jump dropdown (kept in sync with the active tab) ---------- */
+  var jumpSel = document.getElementById("jumpGuide");
+  if (jumpSel) {
+    jumpSel.addEventListener("change", function () {
+      activate(jumpSel.value);
+      window.scrollTo(0, 0);
+    });
+    var syncJump = function () { if (active && jumpSel.value !== active) jumpSel.value = active; };
+    tabs.forEach(function (t) {
+      t.addEventListener("click", syncJump);
+      t.addEventListener("keydown", function () { setTimeout(syncJump, 0); });
+    });
+    window.addEventListener("hashchange", function () { setTimeout(syncJump, 0); });
+    setTimeout(syncJump, 0);
+  }
+  /* ---------- Keep the selected tab visible inside its scrollable row (mobile) ---------- */
+  function revealTab(t) {
+    var row = t.parentNode;
+    if (!row || !row.classList || !row.classList.contains("tab-row") || row.scrollWidth <= row.clientWidth) return;
+    var left = t.offsetLeft - row.offsetLeft - (row.clientWidth - t.offsetWidth) / 2;
+    try { row.scrollTo({ left: Math.max(0, left), behavior: "smooth" }); } catch (e) { row.scrollLeft = Math.max(0, left); }
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { revealTab(t); }); });
+  if (jumpSel) jumpSel.addEventListener("change", function () {
+    var t = document.querySelector('.tab[data-guide="' + active + '"]');
+    if (t) revealTab(t);
+  });
+
   /* ---------- Answer key controls ---------- */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-keys]");
@@ -819,5 +1422,512 @@ mark.current { outline: 2px solid var(--accent); }
   }
 })();
 </script>
+<script>
+window.FC_SYNC_PAGE_SOURCE = "study-guide";
+/* ===== Flashcard Sync (shared by homework + study guides) — storage key spanish_flashcard_sync_v1 ===== */
+(function () {
+  "use strict";
+  var SYNC_KEY = "spanish_flashcard_sync_v1";
+  var DEFAULT_URL = "http://100.74.201.123:3004";
+  var PAGE_SOURCE = window.FC_SYNC_PAGE_SOURCE || "homework";
+
+  function load() {
+    var d = {};
+    try { d = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}") || {}; } catch (e) { d = {}; }
+    return {
+      serverUrl: typeof d.serverUrl === "string" && d.serverUrl ? d.serverUrl : DEFAULT_URL,
+      token: typeof d.token === "string" ? d.token : "",
+      items: Array.isArray(d.items) ? d.items.filter(function (x) { return x && x.es; }) : []
+    };
+  }
+  function save(d) { try { localStorage.setItem(SYNC_KEY, JSON.stringify(d)); } catch (e) {} }
+  var data = load();
+  function reload() { data = load(); }
+
+  function normKey(s) {
+    return String(s || "").toLowerCase().replace(/[¿¡?!.,;:"“”«»]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function findItem(es) {
+    var k = normKey(es);
+    for (var i = 0; i < data.items.length; i++) if (normKey(data.items[i].es) === k) return data.items[i];
+    return null;
+  }
+  function pendingCount() { return data.items.filter(function (x) { return !x.synced; }).length; }
+
+  function payloadOf(it) {
+    var p = { es: it.es, pileName: it.pileName, markedKnown: !!it.markedKnown, source: it.source };
+    if (it.en) p.en = it.en;
+    if (it.exampleEs) p.exampleEs = it.exampleEs;
+    if (it.exampleEn) p.exampleEn = it.exampleEn;
+    return p;
+  }
+  function baseUrl() { return String(data.serverUrl || DEFAULT_URL).replace(/\/+$/, ""); }
+  function headers() {
+    var h = { "Content-Type": "application/json" };
+    if (data.token) h["Authorization"] = "Bearer " + data.token;
+    return h;
+  }
+  function fetchWithTimeout(url, opts, ms) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var o = Object.assign({}, opts || {});
+    if (ctrl) o.signal = ctrl.signal;
+    var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 6000);
+    return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+
+  var flushing = null;
+  function flush() {
+    if (flushing) return flushing;
+    reload();
+    var pend = data.items.filter(function (x) { return !x.synced; });
+    if (!pend.length) { updateBadge(); return Promise.resolve({ ok: true, sent: 0 }); }
+    var snapshot = pend.map(function (x) { return { key: normKey(x.es), updatedAt: x.updatedAt, body: payloadOf(x) }; });
+    var req;
+    if (snapshot.length === 1) {
+      req = fetchWithTimeout(baseUrl() + "/api/cards/upsert", { method: "POST", headers: headers(), body: JSON.stringify(snapshot[0].body) });
+    } else {
+      req = fetchWithTimeout(baseUrl() + "/api/cards/bulk-upsert", { method: "POST", headers: headers(), body: JSON.stringify({ cards: snapshot.map(function (s) { return s.body; }) }) }, 12000);
+    }
+    flushing = req.then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      reload();
+      snapshot.forEach(function (s) {
+        var it = findItem(s.key);
+        if (it && it.updatedAt === s.updatedAt) it.synced = true;
+      });
+      save(data);
+      return { ok: true, sent: snapshot.length };
+    }).catch(function (e) {
+      return { ok: false, sent: 0, error: String(e && e.message || e) };
+    }).then(function (res) {
+      flushing = null;
+      refreshAll();
+      if (res.ok && pendingCount() > 0) return flush();
+      return res;
+    });
+    return flushing;
+  }
+
+  // action: "practice" | "known"
+  function flag(es, action, meta) {
+    es = String(es || "").replace(/\s+/g, " ").trim();
+    if (!es) return null;
+    reload();
+    meta = meta || {};
+    var it = findItem(es);
+    if (!it) { it = { es: es, addedAt: Date.now() }; data.items.push(it); }
+    var known = action === "known";
+    it.markedKnown = known;
+    it.pileName = known ? "Known" : "From Homework";
+    it.source = meta.source || it.source || PAGE_SOURCE;
+    if (meta.en) it.en = meta.en;
+    if (meta.exampleEs) it.exampleEs = meta.exampleEs;
+    if (meta.exampleEn) it.exampleEn = meta.exampleEn;
+    it.synced = false;
+    it.updatedAt = Date.now() + Math.random();
+    save(data);
+    refreshAll();
+    flush();
+    return it;
+  }
+  function removeItem(es) {
+    reload();
+    var k = normKey(es);
+    data.items = data.items.filter(function (x) { return normKey(x.es) !== k; });
+    save(data);
+    refreshAll();
+  }
+  function toggleItem(es) {
+    reload();
+    var it = findItem(es);
+    if (!it) return;
+    flag(it.es, it.markedKnown ? "practice" : "known", {});
+  }
+
+  /* ---------- UI helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function stateOf(es) {
+    var it = findItem(es);
+    if (!it) return null;
+    return { known: !!it.markedKnown, synced: !!it.synced };
+  }
+  function stateLabel(st) {
+    if (!st) return "";
+    if (st.known) return st.synced ? "✓ Known · synced" : "✓ Known · queued";
+    return st.synced ? "Synced to Practice" : "Queued for Practice";
+  }
+
+  var syncBtn = null, modal = null;
+
+  function updateBadge() {
+    if (!syncBtn) return;
+    var n = pendingCount();
+    syncBtn.innerHTML = "Flashcards Sync" + (n ? ' <span class="fc-badge" aria-label="' + n + ' queued">' + n + "</span>" : "");
+    syncBtn.title = n ? n + " word(s) waiting to sync" : "Send words to your flashcard app";
+  }
+
+  function buildModal() {
+    modal = document.createElement("div");
+    modal.className = "fc-modal-backdrop";
+    modal.id = "fcSyncModal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "fcSyncTitle");
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="fc-modal">' +
+        '<div class="fc-modal-head"><h2 id="fcSyncTitle">Flashcards Sync</h2><button type="button" class="fc-btn" data-fc="close">Close</button></div>' +
+        '<div class="fc-settings">' +
+          '<label>Server URL<input type="url" id="fcServerUrl" spellcheck="false" autocomplete="off"></label>' +
+          '<label>API token <small>(optional)</small><input type="password" id="fcToken" spellcheck="false" autocomplete="off" placeholder="Leave blank if none"></label>' +
+          '<div class="fc-row">' +
+            '<button type="button" class="fc-btn" data-fc="save">Save Settings</button>' +
+            '<button type="button" class="fc-btn" data-fc="test">Test Connection</button>' +
+            '<button type="button" class="fc-btn fc-primary" data-fc="sync">Sync Now</button>' +
+            '<a class="fc-btn" id="fcOpenApp" href="#" target="_blank" rel="noopener">Open Flashcard App ↗</a>' +
+          '</div>' +
+          '<div class="fc-status" id="fcStatus" aria-live="polite"></div>' +
+        '</div>' +
+        '<div class="fc-custom">' +
+          '<div class="fc-custom-title">Add a custom word or phrase</div>' +
+          '<div class="fc-row">' +
+            '<input type="text" id="fcCustomEs" placeholder="Spanish (e.g. el pilón)" autocomplete="off">' +
+            '<input type="text" id="fcCustomEn" placeholder="English (optional)" autocomplete="off">' +
+            '<button type="button" class="fc-btn fc-practice" data-fc="custom-practice">+ Flashcard</button>' +
+            '<button type="button" class="fc-btn fc-known" data-fc="custom-known">✓ Known</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="fc-list-head"><strong id="fcCounts"></strong><button type="button" class="fc-btn" data-fc="download">Download JSON</button></div>' +
+        '<div class="fc-list" id="fcList"></div>' +
+        '<p class="fc-note">Words are always saved on this device first, so this works offline (e.g. on a plane). Queued words are sent automatically when the server is reachable. Both pages share this list when opened from the same site.</p>' +
+      '</div>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) closeModal();
+      var b = e.target.closest("[data-fc]");
+      if (!b) return;
+      var act = b.getAttribute("data-fc");
+      if (act === "close") closeModal();
+      else if (act === "save") { saveSettings(); setStatus("Settings saved."); }
+      else if (act === "test") testConnection();
+      else if (act === "sync") { saveSettings(); setStatus("Syncing…"); flush().then(function (r) {
+        var left = pendingCount();
+        setStatus(r.ok ? (r.sent ? "Synced " + r.sent + " word(s). ✓" : "Nothing to sync — everything is up to date.") : "Couldn't reach the server. " + left + " word(s) stay queued and will sync later.");
+      }); }
+      else if (act === "download") downloadJson();
+      else if (act === "custom-practice" || act === "custom-known") {
+        var es = document.getElementById("fcCustomEs").value.trim();
+        var en = document.getElementById("fcCustomEn").value.trim();
+        if (!es) { setStatus("Type a Spanish word first."); return; }
+        flag(es, act === "custom-known" ? "known" : "practice", { en: en, source: PAGE_SOURCE });
+        document.getElementById("fcCustomEs").value = "";
+        document.getElementById("fcCustomEn").value = "";
+        setStatus('"' + es + '" saved as ' + (act === "custom-known" ? "Known" : "Practice") + ".");
+      }
+      else if (act === "remove") removeItem(b.getAttribute("data-es"));
+      else if (act === "toggle") toggleItem(b.getAttribute("data-es"));
+    });
+    modal.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { e.stopPropagation(); closeModal(); }
+      if (e.key === "Enter" && e.target && e.target.id && e.target.id.indexOf("fcCustom") === 0) {
+        e.preventDefault(); e.stopPropagation();
+        modal.querySelector('[data-fc="custom-practice"]').click();
+      }
+    });
+  }
+  function setStatus(t) { var s = document.getElementById("fcStatus"); if (s) s.textContent = t; }
+  function saveSettings() {
+    reload();
+    var u = document.getElementById("fcServerUrl").value.trim();
+    data.serverUrl = u || DEFAULT_URL;
+    data.token = document.getElementById("fcToken").value.trim();
+    save(data);
+    document.getElementById("fcOpenApp").href = baseUrl() + "/";
+  }
+  function testConnection() {
+    saveSettings();
+    setStatus("Testing " + baseUrl() + "/health …");
+    fetchWithTimeout(baseUrl() + "/health", { method: "GET", headers: data.token ? { "Authorization": "Bearer " + data.token } : {} }, 6000)
+      .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }, function () { return { r: r, j: null }; }); })
+      .then(function (x) {
+        if (x.r.ok && x.j && x.j.ok === true) { setStatus("Connected ✓ — server is healthy. Syncing queued words…"); flush().then(function () { renderList(); }); }
+        else setStatus("Server responded (HTTP " + x.r.status + ") but not with { ok: true }.");
+      })
+      .catch(function () { setStatus("Couldn't reach " + baseUrl() + ". Words stay saved on this device."); });
+  }
+  function downloadJson() {
+    reload();
+    var blob = new Blob([JSON.stringify({ cards: data.items.map(payloadOf) }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "spanish-flashcard-sync.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function renderList() {
+    if (!modal) return;
+    reload();
+    var list = document.getElementById("fcList");
+    var known = data.items.filter(function (x) { return x.markedKnown; }).length;
+    var practice = data.items.length - known;
+    document.getElementById("fcCounts").textContent = data.items.length + " word(s): " + practice + " Practice · " + known + " Known · " + pendingCount() + " queued";
+    if (!data.items.length) { list.innerHTML = '<div class="fc-empty">No words flagged yet. Use <b>+ Flashcard</b> or <b>✓ Known</b> on a word.</div>'; return; }
+    var sorted = data.items.slice().sort(function (a, b) { return (b.addedAt || 0) - (a.addedAt || 0); });
+    list.innerHTML = sorted.map(function (it) {
+      var st = { known: !!it.markedKnown, synced: !!it.synced };
+      return '<div class="fc-item' + (it.markedKnown ? " is-known" : " is-practice") + '">' +
+        '<div class="fc-item-main"><span class="fc-item-es">' + esc(it.es) + "</span>" + (it.en ? ' <span class="fc-item-en">— ' + esc(it.en) + "</span>" : "") +
+        '<div class="fc-item-meta"><span class="fc-pill ' + (it.markedKnown ? "known" : "practice") + '">' + (it.markedKnown ? "Known" : "Practice") + "</span> " +
+        '<span class="fc-pill ' + (it.synced ? "synced" : "queued") + '">' + (it.synced ? "synced" : "queued") + "</span>" +
+        (it.exampleEs ? ' <span class="fc-item-ex">' + esc(it.exampleEs) + "</span>" : "") + "</div></div>" +
+        '<div class="fc-item-actions"><button type="button" class="fc-btn" data-fc="toggle" data-es="' + esc(it.es) + '">' + (it.markedKnown ? "→ Practice" : "→ Known") + "</button>" +
+        '<button type="button" class="fc-btn fc-danger" data-fc="remove" data-es="' + esc(it.es) + '" aria-label="Remove ' + esc(it.es) + '">Remove</button></div>' +
+      "</div>";
+    }).join("");
+  }
+  function openModal() {
+    if (!modal) buildModal();
+    reload();
+    document.getElementById("fcServerUrl").value = data.serverUrl;
+    document.getElementById("fcToken").value = data.token;
+    document.getElementById("fcOpenApp").href = baseUrl() + "/";
+    setStatus("");
+    renderList();
+    modal.hidden = false;
+    document.body.classList.add("fc-modal-open");
+  }
+  function closeModal() {
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove("fc-modal-open");
+  }
+
+  function refreshAll() {
+    updateBadge();
+    if (modal && !modal.hidden) renderList();
+    var nodes = document.querySelectorAll("[data-fc-word]");
+    for (var i = 0; i < nodes.length; i++) paintWord(nodes[i]);
+    var strips = document.querySelectorAll(".fc-vocab");
+    for (var j = 0; j < strips.length; j++) if (strips[j]._fcRefresh) strips[j]._fcRefresh();
+  }
+
+  // Paint state onto a chip / row control carrying data-fc-word
+  function paintWord(el) {
+    var st = stateOf(el.getAttribute("data-fc-word"));
+    el.classList.toggle("fc-is-practice", !!st && !st.known);
+    el.classList.toggle("fc-is-known", !!st && st.known);
+    var lab = el.querySelector(".fc-state");
+    if (lab) lab.textContent = stateLabel(st);
+    var pb = el.querySelector('[data-fc-act="practice"]');
+    var kb = el.querySelector('[data-fc-act="known"]');
+    if (pb) pb.setAttribute("aria-pressed", st && !st.known ? "true" : "false");
+    if (kb) kb.setAttribute("aria-pressed", st && st.known ? "true" : "false");
+  }
+
+  function initTopbar(container, beforeEl) {
+    syncBtn = document.createElement("button");
+    syncBtn.type = "button";
+    syncBtn.className = "btn fc-sync-btn";
+    syncBtn.id = "fcSyncBtn";
+    if (beforeEl) container.insertBefore(syncBtn, beforeEl); else container.appendChild(syncBtn);
+    syncBtn.addEventListener("click", openModal);
+    updateBadge();
+  }
+
+  window.addEventListener("online", function () { flush(); });
+  window.addEventListener("storage", function (e) { if (e.key === SYNC_KEY) refreshAll(); });
+  window.addEventListener("focus", function () { reload(); refreshAll(); });
+
+  window.FlashcardSync = {
+    flag: flag, remove: removeItem, stateOf: stateOf, stateLabel: stateLabel, flush: flush,
+    paintWord: paintWord, initTopbar: initTopbar, esc: esc, refreshAll: refreshAll,
+    isModalOpen: function () { return !!modal && !modal.hidden; },
+    getData: function () { reload(); return data; },
+    normKey: normKey
+  };
+  setTimeout(function () { flush(); }, 300);
+})();
+
+/* ===== Study guides: vocab tables / lists → Flashcards ===== */
+(function () {
+  "use strict";
+  var FS = window.FlashcardSync;
+  if (!FS) return;
+
+  function txt(el) {
+    if (!el) return "";
+    var c = el.cloneNode(true);
+    var junk = c.querySelectorAll(".fc-row-actions, del");
+    for (var i = 0; i < junk.length; i++) junk[i].parentNode.removeChild(junk[i]);
+    return c.textContent.replace(/\s+/g, " ").trim();
+  }
+  function heads(table) {
+    var ths = table.querySelectorAll("thead th");
+    return Array.prototype.map.call(ths, function (th) { return txt(th).toLowerCase(); });
+  }
+  function findCol(h, re, not) {
+    for (var i = 0; i < h.length; i++) if (re.test(h[i]) && !(not && not.test(h[i]))) return i;
+    return -1;
+  }
+  var PRONOUN = /^(yo|tú|tu|él|ella|usted|nosotros|vosotros|ellos|ellas|ustedes)$/i;
+
+  // Returns { esCol, enCol, extraCols:[...] } or null if not a vocab-style table
+  function classify(table) {
+    var h = heads(table);
+    if (!h.length) return null;
+    if (h.some(function (x) { return /^wrong$/.test(x); })) return null;
+    var rows = table.querySelectorAll("tbody tr");
+    if (!rows.length) return null;
+    var first = txt(rows[0].children[0]);
+    if (PRONOUN.test(first)) return null; // conjugation grid
+
+    var es = findCol(h, /^spanish$/);
+    if (es !== -1) {
+      var en = findCol(h, /^english$|^actually means$/);
+      if (en === -1) en = findCol(h, /meaning/);
+      if (en !== -1) return { esCol: es, enCol: en, extraCols: [] };
+    }
+    if (/^(por|para)$/.test(h[0]) && /^meaning$/.test(h[1] || "")) return { esCol: 0, enCol: 1, extraCols: [] };
+    if (/^adjective$/.test(h[0]) && /^with ser$/.test(h[1] || "")) return { esCol: 0, enCol: -1, extraCols: [] };
+    if (/^verb$/.test(h[0]) && /pretérito/.test(h[1] || "")) return { esCol: 0, enCol: -1, extraCols: [] };
+    if (/^verb$/.test(h[0])) {
+      var m = findCol(h, /meaning/);
+      if (m !== -1) {
+        var ex = findCol(h, /^example/);
+        return { esCol: 0, enCol: m, extraCols: ex !== -1 ? [ex] : [] };
+      }
+      if (/command/.test(h[1] || "") || /tú/.test(h[1] || "")) {
+        var ex2 = findCol(h, /^example/);
+        return { esCol: 0, enCol: -1, extraCols: ex2 !== -1 ? [ex2] : [] };
+      }
+      return null;
+    }
+    if (/^connector$/.test(h[1] || "") && /^meaning$/.test(h[2] || "")) {
+      var ex3 = findCol(h, /^example/);
+      return { esCol: 1, enCol: 2, extraCols: ex3 !== -1 ? [ex3] : [] };
+    }
+    if (/^adjective$/.test(h[0]) && /^comparative$/.test(h[1] || "")) return { esCol: 0, enCol: -1, extraCols: [1] };
+    if (/^form$/.test(h[0]) && /^job$/.test(h[1] || "")) {
+      var ex4 = findCol(h, /^example/);
+      return { esCol: 0, enCol: 1, extraCols: ex4 !== -1 ? [ex4] : [] };
+    }
+    return null;
+  }
+
+  function splitTerms(s) {
+    // "actual / actualmente" -> keep as is? split into separate words if both are single words
+    s = s.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (/\s\/\s/.test(s)) {
+      var parts = s.split(/\s\/\s/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (parts.every(function (x) { return x.split(" ").length <= 2; })) return parts;
+    }
+    return [s];
+  }
+
+  function actionsHtml(es, en, exEs) {
+    return '<span class="fc-row-actions" data-fc-word="' + FS.esc(es) + '"' + (en ? ' data-fc-en="' + FS.esc(en) + '"' : "") + (exEs ? ' data-fc-ex="' + FS.esc(exEs) + '"' : "") + '>' +
+      '<button type="button" class="fc-mini fc-practice" data-fc-act="practice" aria-pressed="false" title="Add “' + FS.esc(es) + '” to flashcards (From Homework pile)">+ Card</button>' +
+      '<button type="button" class="fc-mini fc-known" data-fc-act="known" aria-pressed="false" title="Mark “' + FS.esc(es) + '” as Known">✓ Known</button>' +
+      '<span class="fc-state"></span></span>';
+  }
+
+  function enhanceTables() {
+    var tables = document.querySelectorAll(".guide table");
+    var count = 0;
+    for (var t = 0; t < tables.length; t++) {
+      var table = tables[t];
+      if (table.getAttribute("data-fc-done")) continue;
+      var c = classify(table);
+      if (!c) {
+        var hh = heads(table);
+        if (!(hh.length >= 2 && hh[0] === "" && hh.slice(1).every(function (x) { return /^[a-záéíóúñ]+( \/ [a-záéíóúñ]+)?$/.test(x) && !/^(haber|pronoun|ending|endings|example|examples)$/.test(x); }))) continue;
+        c = { headerOnly: true };
+      }
+      table.setAttribute("data-fc-done", "1");
+      table.classList.add("fc-vocab-table");
+      var hs = heads(table);
+      if (hs.length >= 2 && hs[0] === "" && hs.slice(1).every(function (x) { return /^[a-záéíóúñ]+( \/ [a-záéíóúñ]+)?$/.test(x); }) && !hs.slice(1).some(function (x) { return /^(haber|pronoun|ending|endings|example|examples)$/.test(x); })) {
+        var ths = table.querySelectorAll("thead th");
+        for (var hi = 1; hi < ths.length; hi++) {
+          var term = txt(ths[hi]);
+          var hold = document.createElement("span");
+          hold.className = "fc-row-actions-group";
+          hold.innerHTML = actionsHtml(term, "", "");
+          ths[hi].appendChild(hold);
+          count++;
+        }
+      }
+      var rows = c.headerOnly ? [] : table.querySelectorAll("tbody tr");
+      for (var r = 0; r < rows.length; r++) {
+        var cells = rows[r].children;
+        var esCell = cells[c.esCol];
+        if (!esCell) continue;
+        var esText = txt(esCell);
+        if (!esText || /^[\d\s.,_—-]+$/.test(esText) || esText.indexOf("___") !== -1) continue;
+        var en = c.enCol !== -1 && cells[c.enCol] ? txt(cells[c.enCol]) : "";
+        var exEs = "";
+        c.extraCols.forEach(function (ci) { if (cells[ci]) { var v = txt(cells[ci]); if (v && !exEs) exEs = v; } });
+        var terms = splitTerms(esText);
+        var holder = document.createElement("span");
+        holder.className = "fc-row-actions-group";
+        holder.innerHTML = terms.map(function (term) { return actionsHtml(term, en, exEs); }).join("");
+        esCell.appendChild(holder);
+        count += terms.length;
+      }
+    }
+    return count;
+  }
+
+  function enhanceLists() {
+    var lists = document.querySelectorAll('.guide h3[id*="vocabulario"] + ul, .guide h2[id*="vocabulario"] + ul');
+    var count = 0;
+    for (var l = 0; l < lists.length; l++) {
+      var lis = lists[l].querySelectorAll("li");
+      for (var i = 0; i < lis.length; i++) {
+        var li = lis[i];
+        if (li.getAttribute("data-fc-done")) continue;
+        var strong = li.querySelector("strong");
+        if (!strong) continue;
+        var term = txt(strong).replace(/:$/, "").trim();
+        if (!term) continue;
+        var def = txt(li);
+        def = def.slice(def.indexOf(":") + 1).trim();
+        li.setAttribute("data-fc-done", "1");
+        var holder = document.createElement("span");
+        holder.innerHTML = actionsHtml(term, def, "");
+        li.appendChild(holder.firstChild);
+        count++;
+      }
+    }
+    return count;
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".fc-row-actions [data-fc-act]");
+    if (!b) return;
+    e.preventDefault();
+    var wrap = b.closest(".fc-row-actions");
+    var meta = { source: "study-guide" };
+    if (wrap.getAttribute("data-fc-en")) meta.en = wrap.getAttribute("data-fc-en");
+    if (wrap.getAttribute("data-fc-ex")) meta.exampleEs = wrap.getAttribute("data-fc-ex");
+    FS.flag(wrap.getAttribute("data-fc-word"), b.getAttribute("data-fc-act"), meta);
+  });
+
+  function run() {
+    enhanceTables();
+    enhanceLists();
+    var theme = document.getElementById("themeToggle");
+    var bar = theme ? theme.parentNode : document.querySelector(".topbar-row");
+    FS.initTopbar(bar, theme || null);
+    FS.refreshAll();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+})();
+
+</script>
+
 </body>
 </html>
