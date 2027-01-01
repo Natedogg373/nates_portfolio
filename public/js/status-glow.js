@@ -26,6 +26,9 @@ export const STATUS_GLOW_COLORS = {
  * @returns {"green"|"red"|"yellow"}
  */
 export function statusGlowForApp(app) {
+  if (app?.statusGlow === "green" || app?.statusGlow === "red" || app?.statusGlow === "yellow") {
+    return app.statusGlow;
+  }
   if (!app?.hosted) return "yellow";
   if (app.access === "shared" || app.access === "public") return "green";
   if (app.access === "password" || app.access === "private") return "red";
