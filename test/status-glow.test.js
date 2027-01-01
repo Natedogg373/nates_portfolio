@@ -32,7 +32,7 @@ const CATALOG_GLOW = {
   "trip-planner": "red",
   "flash-card": "yellow",
   "sous-chef": "yellow",
-  "financial-copilot": "yellow",
+  "financial-copilot": "red",
 };
 
 test("hosted shared or public apps glow green", () => {
