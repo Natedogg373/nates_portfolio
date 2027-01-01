@@ -14,7 +14,7 @@ const GLOW_BY_SLUG = {
   "trip-planner": "red",
   "flash-card": "yellow",
   "sous-chef": "yellow",
-  "financial-copilot": "yellow",
+  "financial-copilot": "red",
 };
 
 const GLOW_COLOR = {
@@ -139,7 +139,7 @@ for (const viewport of VIEWPORTS) {
       const samples = {
         green: "spanish-study-guides",
         red: "house-tracker",
-        yellow: "financial-copilot",
+        yellow: "flash-card",
       };
       const shadows = {};
 
@@ -167,7 +167,7 @@ for (const viewport of VIEWPORTS) {
         { name: "Spanish Study Guides", slug: "spanish-study-guides", glow: "green" },
         { name: "Tower and Dungeon Conquest", slug: "tower-and-dungeon-conquest", glow: "green" },
         { name: "House Tracker", slug: "house-tracker", glow: "red" },
-        { name: "Financial Copilot", slug: "financial-copilot", glow: "yellow" },
+        { name: "Financial Copilot", slug: "financial-copilot", glow: "red" },
       ];
 
       for (const { name, slug, glow } of cases) {

@@ -529,11 +529,14 @@
         ]
       },
       "tagline": "Local BYOK Plaid finance workbench.",
-      "access": "private",
-      "hosted": false,
+      "access": "password",
+      "hosted": true,
+      "loginUrl": "https://projectserver.tail6f8e33.ts.net:8447/login",
+      "publicUrl": "https://projectserver.tail6f8e33.ts.net:8447",
+      "privateUrl": "https://projectserver.tail6f8e33.ts.net:8447",
       "repoUrl": "https://github.com/Natedogg373/financial_copilot",
       "spec": {
-        "description": "Local bring-your-own-key personal finance app: Plaid Link \u2192 Postgres \u2192 Flask API \u2192 React UI. README: localhost only; the API has no authentication and must not be exposed to the internet. Not hosted here.",
+        "description": "Personal finance app: Plaid Link \u2192 Postgres \u2192 Flask API \u2192 React UI. Hosted on Nate's server and available over Tailscale behind a password. Not exposed to the public internet.",
         "features": [
           {
             "title": "Home",

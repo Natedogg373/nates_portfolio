@@ -133,7 +133,10 @@ test("catalog preserves the required app names and launcher assets", () => {
   const bySlug = Object.fromEntries(registry.apps.map((app) => [app.slug, app]));
   assert.equal(bySlug["house-tracker"].name, "House Tracker");
   assert.equal(bySlug["financial-copilot"].name, "Financial Copilot");
-  assert.equal(bySlug["financial-copilot"].access, "private");
+  assert.equal(bySlug["financial-copilot"].access, "password");
+  assert.equal(bySlug["financial-copilot"].hosted, true);
+  assert.equal(bySlug["financial-copilot"].publicUrl, "https://projectserver.tail6f8e33.ts.net:8447");
+  assert.equal(bySlug["financial-copilot"].loginUrl, "https://projectserver.tail6f8e33.ts.net:8447/login");
   assert.equal(
     bySlug["house-tracker"].loginUrl,
     "https://projectserver.tail6f8e33.ts.net/auth/login"
