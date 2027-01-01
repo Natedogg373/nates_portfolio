@@ -97,15 +97,25 @@ test("each app has a real Pages spec file and redirects do not strip the slug", 
 
 test("Spanish Study Guides static pages are hosted and cross-linked", () => {
   const guides = join(root, "public/spanish-study-guides/index.html");
+  const guidesAlias = join(root, "public/spanish-study-guides/spanish-study-guides.html");
   const homework = join(root, "public/spanish-study-guides/spanish-homework.html");
   assert.equal(existsSync(guides), true, "missing guides index.html");
+  assert.equal(existsSync(guidesAlias), true, "missing spanish-study-guides.html alias");
   assert.equal(existsSync(homework), true, "missing spanish-homework.html");
 
-  const guidesHtml = readFileSync(guides, "utf8");
+  const guidesHtml = readFileSync(guides);
+  const aliasHtml = readFileSync(guidesAlias);
   const homeworkHtml = readFileSync(homework, "utf8");
-  assert.match(guidesHtml, /href="spanish-homework\.html"/);
-  assert.match(homeworkHtml, /href="\.\/"/);
-  assert.doesNotMatch(homeworkHtml, /href="spanish-study-guides\.html"/);
+  assert.equal(Buffer.compare(guidesHtml, aliasHtml), 0, "guides alias must match index.html");
+  const guidesText = guidesHtml.toString("utf8");
+  assert.match(guidesText, /href="spanish-homework\.html"/);
+  assert.match(guidesText, /href="spanish-study-guides\.html"/);
+  assert.match(homeworkHtml, /href="spanish-study-guides\.html"/);
+  assert.match(guidesText, /href="https:\/\/nates-portfolio\.pages\.dev"/);
+  assert.match(homeworkHtml, /href="https:\/\/nates-portfolio\.pages\.dev"/);
+  assert.equal([...guidesText.matchAll(/role="tab"/g)].length, 16);
+  assert.match(guidesText, /spanishGuides\.activeTab/);
+  assert.match(homeworkHtml, /spanish_flight_homework_v1/);
 
   const registry = JSON.parse(readFileSync(join(root, "public/data/apps.json"), "utf8"));
   const app = registry.apps.find((a) => a.slug === "spanish-study-guides");
@@ -113,6 +123,8 @@ test("Spanish Study Guides static pages are hosted and cross-linked", () => {
   assert.equal(app.access, "shared");
   assert.equal(app.hosted, true);
   assert.equal(app.publicUrl, "/spanish-study-guides/");
+  assert.match(app.tagline, /515/);
+  assert.match(app.spec?.description ?? "", /no password gate/);
 });
 
 test("Tower and Dungeon Conquest is a shared hosted tailnet app with a compact node label", () => {
